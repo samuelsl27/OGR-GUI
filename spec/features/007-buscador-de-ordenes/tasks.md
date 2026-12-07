@@ -3,7 +3,7 @@
 En orden de dependencia. Cada tarea ≤ 30 min, tests primero, y se marca `[x]` al terminarla con la
 suite entera en verde. Una tarea cada vez.
 
-- [ ] **T1** La lectura y la búsqueda, sin widget — RF-5–RF-10, RF-26
+- [x] **T1** La lectura y la búsqueda, sin widget — RF-5–RF-10, RF-26
   - Hace: `ogr_ui.i18n.english_keys`; en `ogr_ui/command_search.py`, `fold`, `CommandEntry`,
     `entries` y `matching`.
   - Tests primero, en `tests/test_command_search_v021.py`, con una ventana del test:
