@@ -118,6 +118,8 @@ _CATALOG: dict[str, tuple[str, Optional[str]]] = {
     # --- Help ---------------------------------------------------------
     "help":              ("fa6s.circle-question", None),
     "about":             ("fa6s.info", None),
+    # 0.2.1 (spec 007): the command search, «Find Command...»
+    "find_command":      ("fa6s.magnifying-glass", None),
     # --- Status bar ---------------------------------------------------
     "snap":              ("fa6s.crosshairs", None),
     "ortho":             ("fa6s.square", None),

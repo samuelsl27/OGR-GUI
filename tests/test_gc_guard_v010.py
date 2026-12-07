@@ -73,6 +73,13 @@ def _garbage_dialog(watcher):
     return spy
 
 
+def _pyside_version():
+    """PySide6's version as numbers: ``(6, 12, 1)``."""
+    import re
+    import PySide6
+    return tuple(int(n) for n in re.findall(r"\d+", PySide6.__version__)[:3])
+
+
 def _collect_on_a_worker():
     t = threading.Thread(target=gc.collect, name="worker")
     t.start()
@@ -137,7 +144,14 @@ class TestTheGuard:
         """The control: without the guard the worker thread's collection
         destroys the dialog THERE (Qt forbids destroying a widget off the
         GUI thread), and the receiver on the main thread only hears of it
-        through a queued call."""
+        through a queued call.
+
+        0.2.1 — up to PySide6 6.12.0. From 6.12.1 shiboken itself hands
+        the destruction to the main thread: the dialog is already gone
+        when the worker returns, and the receiver heard it there, directly
+        (the CI found it on 2026-12-07, in every combination, on main too;
+        the guard's own tests are unchanged). The control says what each
+        version does, so that a change of shiboken is seen again."""
         from ogr_ui import gc_guard
         with _Collector():
             gc_guard.release()
@@ -149,9 +163,13 @@ class TestTheGuard:
             finally:
                 gc_guard.install()
             assert spy.count() == 1          # already destroyed...
-            assert watcher.threads == []     # ...somewhere else: queued
-            QApplication.processEvents()
-            assert watcher.threads == ["MainThread"]
+            if _pyside_version() >= (6, 12, 1):
+                # ...by shiboken on the main thread, directly
+                assert watcher.threads == ["MainThread"], watcher.threads
+            else:
+                assert watcher.threads == []     # ...somewhere else: queued
+                QApplication.processEvents()
+                assert watcher.threads == ["MainThread"]
             assert gc_guard.kept() == 0
 
     def test_release_off_the_main_thread_does_nothing(self):

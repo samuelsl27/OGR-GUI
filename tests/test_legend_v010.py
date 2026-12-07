@@ -282,11 +282,17 @@ class TestTheTitleIsNotCut:
             assert rect.height() >= 2 * line
 
     def test_a_short_title_takes_one_line(self):
-        from PySide6.QtGui import QFontMetrics
+        """One line: as tall as the same title with all the width in the
+        world. (0.2.1: it compared with ``QFontMetrics.height()``, the
+        height of the font asked for. Without a screen and without fonts,
+        once qtawesome has loaded its icon fonts, «FS» is drawn with a
+        fallback font of another height, and the test failed in a serial
+        run after any test that built an icon — the command search's, in
+        0.2.1.)"""
         with _legend() as legend:
             legend.configure(0.0, 1.0, None, title="FS")
             rect = legend.title_rect(legend.minimumWidth())
-            assert rect.height() == QFontMetrics(legend.title_font()).height()
+            assert rect.height() == legend.title_rect(10 ** 6).height()
 
     def test_the_title_font_is_one_point_smaller(self):
         with _legend() as legend:

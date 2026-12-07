@@ -86,6 +86,23 @@ def tr(key: str) -> str:
     return _DICTS.get(_LANG, {}).get(key, key)
 
 
+def english_keys(lang: str | None = None) -> dict[str, list[str]]:
+    """The way back of ``lang``'s dictionary (the active language by
+    default): ``{translation: [the English keys that give it]}``, the keys
+    in their order in the dictionary. Empty in English, whose texts are
+    their own keys.
+
+    0.2.1 (spec 007): the command search finds an action by its English
+    name, and the action keeps only the translated text."""
+    lang = lang or _LANG
+    back: dict[str, list[str]] = {}
+    if lang == "en":
+        return back
+    for key, text in _DICTS.get(lang, {}).items():
+        back.setdefault(text, []).append(key)
+    return back
+
+
 def add_translations(lang: str, mapping: dict[str, str]) -> list[str]:
     """Register a program's translations for ``lang``.
 
