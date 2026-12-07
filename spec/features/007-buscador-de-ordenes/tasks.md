@@ -52,7 +52,7 @@ suite entera en verde. Una tarea cada vez.
     - la fila de `AGENTS.md`.
   - Hecho cuando: los archivos dicen lo mismo que la spec y el plan, `test_version_v010` está en
     verde, y la suite entera está en verde.
-- [ ] **T5** Validación final — todos los RF
+- [x] **T5** Validación final — todos los RF
   - Hecho cuando:
     - cada RF tiene su test en verde en la tabla «Validación» de la spec;
     - la lista de diseño está marcada, con capturas en inglés y en español y en los dos temas;

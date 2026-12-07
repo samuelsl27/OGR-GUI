@@ -63,7 +63,7 @@ Matplotlib), con `ogr_ui` en lugar de `ogr_gui`.
 | Spec 004: la entrada X,Y con relativos, polares y coma decimal | OGR FEM2D | Hecha en la 0.1.3; adoptada por FEM2D con la `v0.1.3` (`41a6c5d`) |
 | Spec 005: los números en pantalla, siempre con punto decimal | OGR FEM2D (y OGR Data al adoptar) | Hecha en la 0.1.4; adoptada por FEM2D con la `v0.2.0` (`7f44ad4`) |
 | Spec 006: en la entrada X,Y, la coma separa y el punto es el decimal | OGR FEM2D (y Slip2D y OGR Data al adoptar) | Hecha en la 0.2.0, **incompatible**; adoptada por FEM2D con la `v0.2.0` (`7f44ad4`), avisado antes de la etiqueta |
-| Spec 007: el buscador de órdenes | OGR SupraBlock y OGR InfraBlock (por el `[gui]` de OGR-CoreBlock); cualquier programa que lo quiera | En curso para la 0.2.1; compatible. Al etiquetar, aviso a OGR-CoreBlock para que suba su `[gui]` |
+| Spec 007: el buscador de órdenes | OGR SupraBlock y OGR InfraBlock (por el `[gui]` de OGR-CoreBlock); cualquier programa que lo quiera | Hecha en la 0.2.1; compatible. Avisado OGR-CoreBlock para que suba su `[gui]` (`Block/Promps/2026_12_07_ogr_gui_avisa_coreblock_buscador_de_ordenes.md`); SupraBlock e InfraBlock lo reciben con su etiqueta siguiente |
 
 ## Pendiente de OGR Slip2D, para cuando lo adopte
 

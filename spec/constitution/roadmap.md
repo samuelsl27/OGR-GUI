@@ -13,12 +13,11 @@
 | [004 — La entrada X,Y con relativos, polares y coma decimal](../features/004-entrada-xy/spec.md) | 0.1.3 (2026-11-27) | La entrada X,Y lee `x; y` con coma decimal, `@dx, dy` y `@d<a` desde el punto que da el programa, y dice por qué rechaza lo que no puede leer (`ogr_ui/point_entry.py`) |
 | [005 — Los números en pantalla, siempre con punto decimal](../features/005-punto-decimal/spec.md) | 0.1.4 (2026-11-28) | El punto decimal siempre, en los dos idiomas y en cualquier máquina: `ogr_ui.numbers` (`format_number`, `read_number`) y la casilla `NumberBox`, en la que la coma no se escribe; los diálogos de contornos y de enganche, la leyenda, la barra y el gráfico XY |
 | [006 — En la entrada X,Y, la coma separa y el punto es el decimal](../features/006-coma-separa-coordenadas/spec.md) | 0.2.0 (2026-11-28) | Incompatible: la entrada X,Y lee solo `x.x,x.x`; deja de leer la coma decimal, el espacio solo y el punto y coma. D-7 enmendado. Con la gemela de Slip2D 0.1.506: `ContourSettings.automatic` en Viridis |
+| [007 — El buscador de órdenes](../features/007-buscador-de-ordenes/spec.md) | 0.2.1 (2026-12-07) | Ctrl+K y «Find Command...» / «Buscar orden...» (`ogr_ui.command_search`): encuentra por su nombre, en el idioma activo y en inglés (`tr_key` o el diccionario), sin mayúsculas ni tildes y tolerando la última letra, toda acción de la barra de menús real, dinámicas incluidas, y la ejecuta; las deshabilitadas, con su motivo y sin ejecutarse. `ogr_ui.testing.commands` para los tests. Lo piden OGR SupraBlock e InfraBlock |
 
 ## En curso
 
-| Spec | Versión | Qué |
-|---|---|---|
-| [007 — El buscador de órdenes](../features/007-buscador-de-ordenes/spec.md) | 0.2.1 | Ctrl+K y «Find Command...» / «Buscar orden...»: encuentra por su nombre, en el idioma activo y en inglés, sin mayúsculas ni tildes, toda acción de la barra de menús real y la ejecuta; las deshabilitadas, con su motivo y sin ejecutarse. Lo pide OGR SupraBlock (S-001, RF-28) el 2026-12-07 |
+Nada. La spec 007, del 2026-12-07, está hecha.
 
 ## Pendiente de decidir
 

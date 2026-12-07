@@ -1,6 +1,6 @@
 # Spec 007 — El buscador de órdenes
 
-> Estado: aprobada (2026-12-07). La propietaria aprobó la spec y que el plan, las tareas, la
+> Estado: hecha (2026-12-07, v0.2.1). Aprobada el 2026-12-07. La propietaria aprobó la spec y que el plan, las tareas, la
 > implementación y la versión sigan sin parar en cada puerta, salvo que algo choque con la spec o
 > con una regla.
 
@@ -348,4 +348,18 @@ Con la ventana real de OGR InfraBlock (su `_gui.program()`, contra este árbol),
 repositorio: en español, «calculo» da «Cálculo automático» y después «Calcular» (deshabilitada, con
 su motivo); «compute», «Calcular» y «Cálculo automático»; el reciente vacío sale con su motivo; en
 inglés, «compute» da «Compute» y «Auto Compute».
+
+CI de la [PR #10](https://github.com/samuelsl27/OGR-GUI/pull/10), commit `5f662bc`: en verde en Linux y
+Windows (Python 3.11, 3.12 y 3.13), en macOS (3.12) y la licencia. Antes falló en las siete
+combinaciones por el control de `test_gc_guard_v010` con PySide6 6.12.1, que fallaba también en
+`main` (ver el changelog); reproducido aquí con Python 3.13 y PySide6 6.12.1, donde la suite entera
+queda en 604 de 604 con el control según la versión.
+
+Las suites de los programas que fijan `ogr-gui`, contra este árbol (por delante en el `PYTHONPATH`):
+
+- **OGR FEM2D** (`42ce52c`), con `--jobs 4`: 1616 casos, 1615 en verde. Falla
+  `test_the_installed_one`, como tiene que fallar contra otro árbol (fija la v0.2.0). Una primera
+  corrida dio más fallos porque la sesión de FEM2D estaba cerrando su spec 013 a la vez (de
+  `3eae416` a `42ce52c` durante la corrida); su suite con su fijación, después, 1616 de 1616.
+- **OGR-CoreBlock** (`5f81f42`): 900 casos, 900 en verde, sus `test_ui_*` incluidos.
 
