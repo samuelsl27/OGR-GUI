@@ -196,9 +196,20 @@ class _Window:
             self.m_recent.addAction(a)
 
     def close(self):
+        """The window freed, and the cycles of this test (the lambdas of
+        its actions hold it) collected here, on the main thread: left for a
+        later collection, they could be freed on a worker thread, which is
+        what test_gc_guard_v010's control measures (rule 5)."""
+        import gc
+        from PySide6.QtCore import QCoreApplication, QEvent
         self.window.hide()
         self.window.deleteLater()
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
         self.app.processEvents()
+        self.window = self.field = self.m_recent = self.m_file = None
+        self.m_view = None
+        self.acts.clear()
+        gc.collect()
 
 
 @contextlib.contextmanager

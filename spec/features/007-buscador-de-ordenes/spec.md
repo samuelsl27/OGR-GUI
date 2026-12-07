@@ -202,29 +202,29 @@ Lo que añade la petición de OGR InfraBlock (cambio del 2026-12-07):
 Lista de comprobación (se marca al validar):
 
 **Toda pieza**
-- [ ] No importa el núcleo ni ningún programa; lo que es de un programa llega como argumento.
-- [ ] Sus textos pasan por `tr()` y tienen su español en `i18n/es.py`; ningún texto queda fuera del
+- [x] No importa el núcleo ni ningún programa; lo que es de un programa llega como argumento.
+- [x] Sus textos pasan por `tr()` y tienen su español en `i18n/es.py`; ningún texto queda fuera del
       censo sin una excepción con su porqué.
-- [ ] Sus colores salen de `theme_color()` o de la hoja; probada en los dos temas.
-- [ ] Probada sin pantalla, sin `exec()` y sin dejar estado (regla 5).
+- [x] Sus colores salen de `theme_color()` o de la hoja; probada en los dos temas.
+- [x] Probada sin pantalla, sin `exec()` y sin dejar estado (regla 5).
 
 **Acción y entrada de menú**
-- [ ] La acción del buscador la pone el programa en un menú (regla 3).
-- [ ] Las deshabilitadas, con su porqué, nunca ocultas.
-- [ ] El mismo icono y el mismo nombre en todos los programas.
+- [x] La acción del buscador la pone el programa en un menú (regla 3).
+- [x] Las deshabilitadas, con su porqué, nunca ocultas.
+- [x] El mismo icono y el mismo nombre en todos los programas.
 
 **Barra de estado, leyenda, gráfico** (lo que aplica a una lista)
-- [ ] El color nunca va solo.
-- [ ] Lo que no cabe se corta con «…» y se puede leer entero.
+- [x] El color nunca va solo.
+- [x] Lo que no cabe se corta con «…» y se puede leer entero.
 
 **Color, tema o icono**
-- [ ] Un icono nuevo de Font Awesome Free, atribuido en `THIRD_PARTY.md`.
+- [x] Un icono nuevo de Font Awesome Free, atribuido en `THIRD_PARTY.md`.
 
 **Texto**
-- [ ] Corto, en presente, sin claves internas ni signos de exclamación.
+- [x] Corto, en presente, sin claves internas ni signos de exclamación.
 
 **Y siempre**
-- [ ] Ninguno de los patrones de «Lo que no se hace».
+- [x] Ninguno de los patrones de «Lo que no se hace».
 
 No aplica: diálogo (el buscador no es un diálogo: no tiene botones ni nada que aplicar), proceso
 largo.
@@ -296,3 +296,56 @@ programa que no la llama no nota nada.
 ## Dudas abiertas
 
 - Ninguna.
+
+## Validación
+
+2026-12-07, en la rama `dev/007-buscador-de-ordenes`. Suite entera sin filtrar: **604 casos, 604 en
+verde, sin fugas**, en serie y con `--jobs 4` (Windows). Los tests son de
+`tests/test_command_search_v021.py` (55 casos).
+
+| RF | Test que lo cubre | Resultado |
+|---|---|---|
+| RF-1 | `TestTheAction.test_its_text_shortcut_icon_and_tip`, `test_in_spanish` | verde |
+| RF-2 | `TestCtrlK.test_from_a_field_of_the_window` | verde |
+| RF-3 | `TestCtrlK.test_after_a_dialog_is_closed` (aceptado, cancelado y con Escape); `TestTheHelperForTests.test_the_t31_of_the_block_programs` | verde |
+| RF-4 | `TestTheAction.test_chosen_from_its_menu_it_opens` | verde |
+| RF-5 | `TestWhatTheSearchReads.test_the_recent_files_without_dropping_the_menu_down` | verde |
+| RF-6 | `TestWhatTheSearchReads.test_the_menu_walk_less_what_cannot_be_seen`, `test_an_excluded_action_is_left_out`; `TestTheAction.test_it_is_not_one_of_the_commands_it_finds` | verde |
+| RF-7 | `TestWhatTheSearchReads.test_name_path_and_shortcut`; `TestFold` | verde |
+| RF-8 | `TestWhatItFinds.test_in_spanish_without_accents_or_case_and_in_english`, `test_a_word_must_be_in_one_name_not_spread_over_two`, `test_the_access_key_does_not_get_in_the_way`, `test_nothing_matches` | verde |
+| RF-9 | `TestTheEnglishOfATranslation`; `TestWhatTheSearchReads.test_in_spanish_with_its_english_names`; `TestWhatItFinds.test_by_an_english_key_with_the_same_translation` | verde |
+| RF-10 | `TestWhatItFinds.test_the_order_start_then_a_word_then_the_rest`, `test_nothing_typed_is_everything_in_menu_order` | verde |
+| RF-11 | `TestTypingAndMoving.test_the_list_follows_what_is_typed_and_the_first_is_selected` | verde |
+| RF-12 | `TestWhatTheSearchReads.test_disabled_with_its_reason_and_the_reason_of_its_menu`; `TestWhatEachRowSays.test_the_reason_of_a_disabled_one_and_its_tooltip`, `test_the_colours_come_from_the_theme_in_both` | verde |
+| RF-13 | `TestWhatEachRowSays.test_a_disabled_one_without_a_reason_says_so` (los dos idiomas) | verde |
+| RF-14 | `TestWhatTheSearchReads.test_checkable_and_checked`; `TestWhatEachRowSays.test_the_check_mark_of_a_checked_one` | verde |
+| RF-15 | `TestRunning.test_enter_runs_once_after_closing`, `test_a_click_runs_it`, `test_a_checkable_one_changes_as_from_its_menu`, `test_an_action_gone_before_it_runs_is_not_run` | verde |
+| RF-16 | `TestRunning.test_a_disabled_one_does_not_run_and_the_search_stays` | verde |
+| RF-17 | `TestTypingAndMoving.test_arrows_and_pages_move_the_selection_not_the_cursor` | verde |
+| RF-18 | `TestClosing.test_escape_closes_only_the_search` | verde |
+| RF-19 | `TestClosing.test_a_click_outside_closes_it_without_running`, `test_the_application_going_inactive_closes_it` | verde |
+| RF-20 | `TestClosing.test_escape_closes_only_the_search`, `test_the_focus_goes_to_the_window_if_its_widget_is_gone` | verde |
+| RF-21 | `TestCtrlK.test_again_with_it_open_selects_what_is_typed` | verde |
+| RF-22 | `TestTypingAndMoving.test_the_empty_state_and_the_hint_in_both_languages` | verde |
+| RF-23 | `TestTypingAndMoving.test_the_empty_state_and_the_hint_in_both_languages` | verde |
+| RF-24 | `TestTheRoomItTakes` (sus tres casos); `TestWhatEachRowSays.test_what_does_not_fit_is_cut_and_whole_in_the_tooltip` | verde |
+| RF-25 | `TestClosing.test_nothing_is_modal`; ningún test llama a `exec()` | verde |
+| RF-26 | `TestWhatTheSearchReads`, `TestWhatItFinds` (sin abrir nada) | verde |
+| RF-27 | `TestALooseLastLetter` | verde |
+| RF-28 | `TestTheEnglishKeyOfAnAction` | verde |
+| RF-29 | `TestTheHelperForTests` | verde |
+| RF-30 | `TestWhatEachRowSays.test_an_enabled_one_says_no_reason_even_with_a_status_tip` | verde |
+| NF rendimiento | `TestQuickEnough.test_three_hundred_actions_in_under_400_ms` | verde |
+
+Lista de diseño: marcada arriba, mirando la pieza. Capturas sin pantalla
+(`QT_QPA_FONTDIR=C:/Windows/Fonts`), en una ventana de 1366×768, en inglés y en español y en los dos
+temas: la lista entera con la selección en un reciente, la búsqueda «calcul» con la acción
+deshabilitada y su motivo debajo, y el estado vacío. El nombre deshabilitado se lee en gris y el
+motivo va escrito (D-9); la marca ✓ de «Show Toolbar»; la ruta y el atajo en el papel `muted`.
+Ningún principio falla.
+
+Con la ventana real de OGR InfraBlock (su `_gui.program()`, contra este árbol), sin tocar ese
+repositorio: en español, «calculo» da «Cálculo automático» y después «Calcular» (deshabilitada, con
+su motivo); «compute», «Calcular» y «Cálculo automático»; el reciente vacío sale con su motivo; en
+inglés, «compute» da «Compute» y «Auto Compute».
+

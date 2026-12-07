@@ -240,11 +240,14 @@ class RowDelegate(QStyledItemDelegate):
     MARK = "✓"
 
     def __init__(self, search):
+        # Its search is found through Qt (the list's parent), not kept in
+        # an attribute: the two would hold each other in a cycle only the
+        # collector frees, perhaps on another thread (see gc_guard).
         super().__init__(search.results)
-        self._search = search
 
     def entry(self, index):
-        shown = self._search.shown()
+        search = self.parent().parentWidget() if self.parent() else None
+        shown = search.shown() if search is not None else []
         row = index.row()
         return shown[row] if 0 <= row < len(shown) else None
 
