@@ -16,7 +16,9 @@
 
 ## En curso
 
-Nada. Las specs 005 y 006, del 2026-11-28, están hechas.
+| Spec | Versión | Qué |
+|---|---|---|
+| [007 — El buscador de órdenes](../features/007-buscador-de-ordenes/spec.md) | 0.2.1 | Ctrl+K y «Find Command...» / «Buscar orden...»: encuentra por su nombre, en el idioma activo y en inglés, sin mayúsculas ni tildes, toda acción de la barra de menús real y la ejecuta; las deshabilitadas, con su motivo y sin ejecutarse. Lo pide OGR SupraBlock (S-001, RF-28) el 2026-12-07 |
 
 ## Pendiente de decidir
 
