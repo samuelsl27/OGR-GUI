@@ -90,9 +90,10 @@ py -3.14 -m venv .venv                                  # Windows; en otro siste
 | `ogr_ui/background.py` | Tareas en un hilo, cancelables |
 | `ogr_ui/user_prefs.py` | `Preferences(programa, archivo)`: idioma y tema guardados |
 | `ogr_ui/disabled_reasons.py` | El motivo de una entrada deshabilitada, en la barra de estado |
+| `ogr_ui/command_search.py` | El buscador de órdenes (Ctrl+K) sobre la barra de menús real de una ventana |
 | `ogr_ui/dialog_size.py`, `button_floor.py`, `wheel_guard.py`, `gc_guard.py` | Las guardas |
 | `ogr_ui/xy_chart.py`, `file_folders.py`, `qt_catalog.py` | Gráfico XY no modal; la carpeta de cada diálogo; el catálogo de Qt |
-| `ogr_ui/testing/` | Las comprobaciones de las reglas 2 (`texts`) y 3 (`menus`) para los tests de cada programa |
+| `ogr_ui/testing/` | Las comprobaciones de las reglas 2 (`texts`) y 3 (`menus`) para los tests de cada programa; el buscador de órdenes con el teclado (`commands`) |
 | `tests/` | Un archivo por pieza |
 | `docs/` | Changelog y `consumidores.md` |
 | `spec/constitution/` | Misión, principios, stack, hoja de ruta y referencias de diseño |

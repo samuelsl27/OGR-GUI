@@ -44,7 +44,7 @@ suite entera en verde. Una tarea cada vez.
     recorta; `tr_key` gana al diccionario y una vacía no cuenta; el T31 de los dos programas con la
     ayuda; una habilitada con *status tip* no dice motivo.
   - Hecho cuando: esas clases y la suite entera están en verde.
-- [ ] **T4** Documentación de la versión — todos los RF
+- [x] **T4** Documentación de la versión — todos los RF
   - Hace:
     - la versión a `0.2.1.dev0`;
     - `docs/changelog/PENDIENTE_v0.2.1.md`: qué se encontró y qué hace un programa que lo quiera;
