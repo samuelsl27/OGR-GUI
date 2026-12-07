@@ -4,4 +4,5 @@
 call on its own package and its own window: :mod:`ogr_ui.testing.texts`
 (every visible text through ``tr()``, every key translated) and
 :mod:`ogr_ui.testing.menus` (every action in a menu, every disabled entry
-saying why)."""
+saying why). And, since 0.2.1, :mod:`ogr_ui.testing.commands`: the command
+search driven with the keyboard, without a screen."""

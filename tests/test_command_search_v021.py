@@ -393,3 +393,583 @@ class TestWhatItFinds:
         from ogr_ui.command_search import entries, matching
         with _language("en"), _window() as w:
             assert matching(entries(w.window), "qwerty") == []
+
+
+# ======================================================================
+# The search on the screen
+# ======================================================================
+@contextlib.contextmanager
+def _search(language="en"):
+    """``(window, search)``: the test's window shown and active, with the
+    search installed and its action in View."""
+    from PySide6.QtTest import QTest
+    from ogr_ui import command_search
+    ctx = _spanish() if language == "es" else _language("en")
+    with ctx, _window() as w:
+        search = command_search.install(w.window)
+        w.m_view.addAction(search.action)
+        w.window.show()
+        w.window.activateWindow()
+        QTest.qWaitForWindowActive(w.window, 2000)
+        w.field.setFocus()
+        w.app.processEvents()
+        try:
+            yield w, search
+        finally:
+            search.close()
+            w.app.processEvents()
+
+
+def _key(widget, key, modifier=None):
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+    QTest.keyClick(widget, key, modifier or Qt.KeyboardModifier.NoModifier)
+    QApplication.processEvents()
+
+
+def _settle():
+    """What the search leaves for the next turn of the event loop (the
+    action it runs, the focus it gives back)."""
+    for _ in range(3):
+        QApplication.processEvents()
+
+
+class TestTheAction:
+    """RF-1 and RF-4."""
+
+    def test_its_text_shortcut_icon_and_tip(self):
+        from PySide6.QtGui import QKeySequence
+        from ogr_ui import command_search
+        with _language("en"), _window() as w:
+            search = command_search.install(w.window)
+            act = search.action
+            assert act.text() == "Find Command..."
+            assert act.shortcut() == QKeySequence("Ctrl+K")
+            assert not act.icon().isNull()
+            assert act.toolTip() == "Find a menu command by its name and run it."
+            # on the window itself, so it answers wherever the focus is
+            assert act in w.window.actions()
+            # once per window
+            assert command_search.install(w.window) is search
+
+    def test_in_spanish(self):
+        from ogr_ui import command_search
+        with _spanish(), _window() as w:
+            act = command_search.install(w.window).action
+            assert act.text() == "Buscar orden..."
+            assert act.toolTip() == \
+                "Busca una orden de los menús por su nombre y la ejecuta."
+
+    def test_chosen_from_its_menu_it_opens(self):
+        with _search() as (w, search):
+            assert not search.isVisible()
+            search.action.trigger()
+            assert search.isVisible()
+            assert QApplication.focusWidget() is search.text_box
+
+    def test_it_is_not_one_of_the_commands_it_finds(self):
+        with _search() as (w, search):
+            search.open()
+            assert search.action not in [e.action for e in search.shown()]
+
+
+class TestCtrlK:
+    """RF-2 and RF-3: wherever the focus is, and after a dialog."""
+
+    def test_from_a_field_of_the_window(self):
+        from PySide6.QtCore import Qt
+        with _search() as (w, search):
+            assert QApplication.focusWidget() is w.field
+            _key(w.field, Qt.Key.Key_K, Qt.KeyboardModifier.ControlModifier)
+            assert search.isVisible()
+            assert QApplication.focusWidget() is search.text_box
+
+    def test_after_a_dialog_is_closed(self):
+        from PySide6.QtCore import Qt
+        from PySide6.QtTest import QTest
+        from PySide6.QtWidgets import QDialog, QLineEdit, QVBoxLayout
+        with _search() as (w, search):
+            for close in ("accept", "reject", "escape"):
+                dialog = QDialog(w.window)
+                QVBoxLayout(dialog).addWidget(QLineEdit(dialog))
+                dialog.show()
+                dialog.activateWindow()
+                assert QTest.qWaitForWindowActive(dialog, 2000)
+                if close == "escape":
+                    _key(dialog.focusWidget() or dialog, Qt.Key.Key_Escape)
+                else:
+                    getattr(dialog, close)()
+                _settle()
+                assert not dialog.isVisible()
+                # The platform gives the activation back to the window when
+                # its dialog closes; the one without a screen does not, so
+                # the test does what the platform does. What is under test
+                # is that the shortcut needs no particular widget of it.
+                # (activateWindow() would do nothing: the hidden dialog,
+                # a transient of the window, still counts as active.)
+                w.window.windowHandle().requestActivate()
+                _settle()
+                assert QTest.qWaitForWindowActive(w.window, 2000)
+                target = QApplication.focusWidget() or w.window
+                _key(target, Qt.Key.Key_K, Qt.KeyboardModifier.ControlModifier)
+                assert search.isVisible(), close
+                search.close()
+                _settle()
+                dialog.deleteLater()
+
+    def test_again_with_it_open_selects_what_is_typed(self):
+        from PySide6.QtCore import Qt
+        from PySide6.QtTest import QTest
+        with _search() as (w, search):
+            search.open()
+            QTest.keyClicks(search.text_box, "zoom")
+            _key(search.text_box, Qt.Key.Key_K,
+                 Qt.KeyboardModifier.ControlModifier)
+            assert search.isVisible()
+            assert search.text_box.selectedText() == "zoom"
+
+
+class TestTypingAndMoving:
+    """RF-11, RF-17, RF-22 and RF-23."""
+
+    def test_the_list_follows_what_is_typed_and_the_first_is_selected(self):
+        from PySide6.QtTest import QTest
+        with _search() as (w, search):
+            search.open()
+            assert _names(search.shown()) == NAMES_EN
+            assert search.current() is search.shown()[0]
+            QTest.keyClicks(search.text_box, "ex")
+            assert _names(search.shown()) == ["Export DXF...", "Exit",
+                                              "Zoom Extents", "Text Size"]
+            assert search.current().name == "Export DXF..."
+            assert search.results.count() == 4
+
+    def test_arrows_and_pages_move_the_selection_not_the_cursor(self):
+        from PySide6.QtCore import Qt
+        with _search() as (w, search):
+            search.open()
+            _key(search.text_box, Qt.Key.Key_Down)
+            _key(search.text_box, Qt.Key.Key_Down)
+            assert search.current().name == NAMES_EN[2]
+            _key(search.text_box, Qt.Key.Key_Up)
+            assert search.current().name == NAMES_EN[1]
+            _key(search.text_box, Qt.Key.Key_PageDown)
+            down = search.results.currentRow()
+            assert down > 2
+            _key(search.text_box, Qt.Key.Key_PageUp)
+            assert search.results.currentRow() < down
+            assert QApplication.focusWidget() is search.text_box
+
+    def test_the_empty_state_and_the_hint_in_both_languages(self):
+        from PySide6.QtTest import QTest
+        for lang, hint, empty in (
+                ("en", "Type the name of a command",
+                 "No command matches. Try fewer letters."),
+                ("es", "Escribe el nombre de una orden",
+                 "Ninguna orden coincide. Prueba con menos letras.")):
+            with _search(lang) as (w, search):
+                search.open()
+                assert search.text_box.placeholderText() == hint
+                assert search.empty.isHidden()
+                QTest.keyClicks(search.text_box, "qwerty")
+                assert search.shown() == []
+                assert search.results.isHidden()
+                assert not search.empty.isHidden()
+                assert search.empty.text() == empty
+                # Enter with nothing to run does nothing and closes nothing
+                from PySide6.QtCore import Qt
+                _key(search.text_box, Qt.Key.Key_Return)
+                assert search.isVisible() and w.ran == []
+
+    def test_spanish_and_english_names_in_the_open_search(self):
+        from PySide6.QtTest import QTest
+        with _search("es") as (w, search):
+            search.open()
+            QTest.keyClicks(search.text_box, "calculo")
+            assert [e.action for e in search.shown()] == [w.acts["compute"]]
+            search.text_box.clear()
+            QTest.keyClicks(search.text_box, "compute")
+            assert search.shown() == []     # not a name in either language
+            search.text_box.clear()
+            QTest.keyClicks(search.text_box, "calculation")
+            assert [e.action for e in search.shown()] == [w.acts["compute"]]
+
+
+class TestClosing:
+    """RF-18, RF-19 and RF-20."""
+
+    def test_escape_closes_only_the_search(self):
+        from PySide6.QtCore import Qt
+        from PySide6.QtGui import QKeySequence, QShortcut
+        with _search() as (w, search):
+            heard = []
+            esc = QShortcut(QKeySequence(Qt.Key.Key_Escape), w.window)
+            esc.activated.connect(lambda: heard.append("escape"))
+            w.field.setText("kept")
+            search.open()
+            _key(search.text_box, Qt.Key.Key_Escape)
+            _settle()
+            assert not search.isVisible()
+            assert heard == [] and w.ran == []
+            assert w.field.text() == "kept"
+            # the field had the focus, and has it again
+            assert QApplication.focusWidget() is w.field
+
+    def test_a_click_outside_closes_it_without_running(self):
+        from PySide6.QtCore import QPoint, Qt
+        from PySide6.QtTest import QTest
+        with _search() as (w, search):
+            search.open()
+            outside = search.mapFromGlobal(
+                w.window.mapToGlobal(QPoint(5, w.window.height() - 5)))
+            QTest.mouseClick(search, Qt.MouseButton.LeftButton,
+                             Qt.KeyboardModifier.NoModifier, outside)
+            _settle()
+            assert not search.isVisible() and w.ran == []
+
+    def test_the_application_going_inactive_closes_it(self):
+        from PySide6.QtCore import Qt
+        with _search() as (w, search):
+            search.open()
+            w.app.applicationStateChanged.emit(
+                Qt.ApplicationState.ApplicationInactive)
+            assert not search.isVisible() and w.ran == []
+
+    def test_the_focus_goes_to_the_window_if_its_widget_is_gone(self):
+        from PySide6.QtCore import Qt
+        with _search() as (w, search):
+            search.open()
+            w.field.hide()
+            _key(search.text_box, Qt.Key.Key_Escape)
+            _settle()
+            focus = QApplication.focusWidget()
+            assert focus is None or focus.window() is w.window
+            assert focus is not w.field
+
+    def test_nothing_is_modal(self):
+        with _search() as (w, search):
+            search.open()
+            assert not search.isModal()
+            assert QApplication.activeModalWidget() is None
+
+
+# ======================================================================
+# Running, and what each row says (RF-12–RF-16, RF-24)
+# ======================================================================
+class TestRunning:
+    def test_enter_runs_once_after_closing(self):
+        from PySide6.QtCore import Qt
+        from PySide6.QtTest import QTest
+        with _search() as (w, search):
+            search.open()
+            QTest.keyClicks(search.text_box, "zoom all")
+            assert search.current().action is w.acts["zoom_all"]
+            seen = []
+            w.acts["zoom_all"].triggered.connect(
+                lambda: seen.append(search.isVisible()))
+            _key(search.text_box, Qt.Key.Key_Return)
+            _settle()
+            assert w.ran == ["zoom_all"]
+            assert seen == [False]          # closed before it ran
+
+    def test_a_click_runs_it(self):
+        from PySide6.QtCore import Qt
+        from PySide6.QtTest import QTest
+        with _search() as (w, search):
+            search.open()
+            QTest.keyClicks(search.text_box, "new")
+            rect = search.results.visualItemRect(search.results.item(0))
+            QTest.mouseClick(search.results.viewport(),
+                             Qt.MouseButton.LeftButton,
+                             Qt.KeyboardModifier.NoModifier, rect.center())
+            _settle()
+            assert w.ran == ["new"] and not search.isVisible()
+
+    def test_a_checkable_one_changes_as_from_its_menu(self):
+        from PySide6.QtCore import Qt
+        from PySide6.QtTest import QTest
+        with _search() as (w, search):
+            search.open()
+            QTest.keyClicks(search.text_box, "toolbar")
+            _key(search.text_box, Qt.Key.Key_Return)
+            _settle()
+            assert not w.acts["toolbar"].isChecked()
+
+    def test_a_disabled_one_does_not_run_and_the_search_stays(self):
+        from PySide6.QtCore import Qt
+        from PySide6.QtTest import QTest
+        with _search() as (w, search):
+            search.open()
+            QTest.keyClicks(search.text_box, "calculation")
+            assert not search.current().enabled
+            _key(search.text_box, Qt.Key.Key_Return)
+            _settle()
+            assert w.ran == [] and search.isVisible()
+            assert search.text_box.text() == "calculation"
+            assert search.current().action is w.acts["compute"]
+            assert search.run_current() is False
+
+    def test_an_action_gone_before_it_runs_is_not_run(self):
+        from PySide6.QtCore import Qt
+        from PySide6.QtTest import QTest
+        with _search() as (w, search):
+            search.open()
+            QTest.keyClicks(search.text_box, "one.ogrsb")
+            QTest.keyClick(search.text_box, Qt.Key.Key_Return)
+            # the menu filled itself again and deleted it, before it ran
+            from shiboken6 import delete
+            for act in w.m_recent.actions():
+                delete(act)
+            _settle()
+            assert w.ran == []
+
+
+class TestWhatEachRowSays:
+    def _row(self, search, name, width=520):
+        from PySide6.QtGui import QFontMetrics
+        [entry] = [e for e in search.shown()
+                   if e.name == name or e.action is name]
+        row = search.shown().index(entry)
+        texts = search.delegate().texts(
+            entry, width, QFontMetrics(search.results.font()))
+        return entry, row, texts
+
+    def test_the_reason_of_a_disabled_one_and_its_tooltip(self):
+        with _search("es") as (w, search):
+            search.open()
+            entry, row, texts = self._row(search, "Ejecutar cálculo")
+            assert texts["reason"] == "Define antes un modelo."
+            assert texts["name"] == "Ejecutar cálculo"
+            assert texts["path"] == "Análisis"
+            tip = search.results.item(row).toolTip()
+            for part in ("Ejecutar cálculo", "Análisis",
+                         "Define antes un modelo.", entry.shortcut):
+                assert part in tip
+            # two lines: the name, and why under it
+            one = search.results.sizeHintForRow(0)
+            assert search.results.sizeHintForRow(row) > one
+
+    def test_a_disabled_one_without_a_reason_says_so(self):
+        for lang, said in (("en", "Not available now."),
+                           ("es", "No disponible ahora.")):
+            with _search(lang) as (w, search):
+                w.acts["options"].setEnabled(False)       # no status tip
+                search.open()
+                name = "Options..." if lang == "en" else "Opciones..."
+                entry = [e for e in search.shown()
+                         if e.action is w.acts["options"]][0]
+                _, _, texts = self._row(search, w.acts["options"])
+                assert entry.reason == "" and texts["reason"] == said, lang
+                assert name == entry.name
+
+    def test_an_enabled_one_says_no_reason_even_with_a_status_tip(self):
+        """RF-30: OGR InfraBlock's ``gate`` keeps what an enabled action
+        does in its status tip."""
+        with _search() as (w, search):
+            w.acts["open"].setStatusTip("Open a project from a file.")
+            search.open()
+            entry, _, texts = self._row(search, "Open...")
+            assert entry.enabled and entry.reason == ""
+            assert texts["reason"] == ""
+
+    def test_the_check_mark_of_a_checked_one(self):
+        with _search() as (w, search):
+            search.open()
+            assert self._row(search, "Show Toolbar")[2]["mark"] == "✓"
+            assert self._row(search, "Zoom All")[2]["mark"] == ""
+
+    def test_what_does_not_fit_is_cut_and_whole_in_the_tooltip(self):
+        with _search() as (w, search):
+            w.acts["text_size"].setText(
+                "A Very Long Name That Will Not Fit In The Narrow Row " * 3)
+            search.open()
+            entry = [e for e in search.shown()
+                     if e.action is w.acts["text_size"]][0]
+            _, row, texts = self._row(search, entry.name, width=200)
+            assert texts["name"].endswith("…")
+            assert entry.name in search.results.item(row).toolTip()
+
+    def test_the_colours_come_from_the_theme_in_both(self):
+        from PySide6.QtGui import QColor
+        from ogr_ui.themes import theme_color
+        for theme in ("light", "dark"):
+            with _theme(theme), _search() as (w, search):
+                search.open()
+                d = search.delegate()
+                pal = search.results.palette()
+                off = [e for e in search.shown() if not e.enabled][0]
+                on = [e for e in search.shown() if e.enabled][0]
+                c_off = d.colours(off, False, pal)
+                c_on = d.colours(on, False, pal)
+                assert c_off["name"] == QColor(theme_color("disabled", theme))
+                assert c_off["rest"] == QColor(theme_color("muted", theme))
+                assert c_on["name"] != c_off["name"]
+                # the empty state reads the muted role too
+                assert theme_color("muted", theme) in \
+                    search.empty.styleSheet()
+
+
+class TestTheRoomItTakes:
+    """RF-24: inside the window and its screen."""
+
+    def _inside(self, search, window):
+        """Inside the window, and inside the screen when the window is
+        (the screen without a display is 800 × 800)."""
+        from PySide6.QtCore import QRect
+        frame = QRect(window.mapToGlobal(window.rect().topLeft()),
+                      window.size())
+        mine = QRect(search.pos(), search.size())
+        assert frame.contains(mine), (frame, mine)
+        area = window.screen().availableGeometry()
+        assert area.contains(mine) or not area.contains(frame), (area, mine)
+
+    def test_at_1366_by_768_in_spanish(self):
+        with _search("es") as (w, search):
+            w.window.resize(1366, 768)
+            w.window.move(w.window.screen().availableGeometry().topLeft())
+            _settle()
+            search.open()
+            self._inside(search, w.window)
+            assert search.width() <= 640
+            assert search.results.isVisible()
+
+    def test_in_a_narrow_short_window(self):
+        with _search() as (w, search):
+            w.window.resize(400, 300)
+            _settle()
+            search.open()
+            self._inside(search, w.window)
+            assert search.width() < 400
+
+    def test_inside_the_screen_when_the_window_is_out_of_it(self):
+        with _search() as (w, search):
+            area = w.window.screen().availableGeometry()
+            w.window.resize(600, 400)
+            w.window.move(area.right() - 300, area.top() + 10)
+            _settle()
+            search.open()
+            from PySide6.QtCore import QRect
+            assert area.contains(QRect(search.pos(), search.size()))
+
+
+class TestQuickEnough:
+    def test_three_hundred_actions_in_under_400_ms(self):
+        import time
+        from PySide6.QtGui import QAction
+        with _search() as (w, search):
+            for i in range(30):
+                menu = w.window.menuBar().addMenu("Menu %d" % i)
+                for j in range(10):
+                    menu.addAction(QAction("Command %d.%d" % (i, j), menu))
+            start = time.perf_counter()
+            search.open()
+            _settle()
+            took = time.perf_counter() - start
+            assert len(search.shown()) >= 300
+            assert took < 0.4, took
+
+
+# ======================================================================
+# What OGR InfraBlock added (RF-27–RF-30)
+# ======================================================================
+class TestALooseLastLetter:
+    """RF-27: «calculo» finds «Calcular» (S-001 and I-001, T31)."""
+
+    def test_calculo_finds_calcular_after_the_exact_ones(self):
+        from PySide6.QtGui import QAction
+        from ogr_ui.command_search import entries, matching
+        with _spanish(), _window() as w:
+            calcular = QAction("Calcular", w.window)
+            w.m_view.addAction(calcular)
+            hits = [e.action for e in matching(entries(w.window), "calculo")]
+            # «Ejecutar cálculo» holds it whole; «Calcular» only cut
+            assert hits == [w.acts["compute"], calcular]
+
+    def test_short_words_are_not_cut(self):
+        from ogr_ui.command_search import entries, matching
+        with _language("en"), _window() as w:
+            assert matching(entries(w.window), "zoox") == []
+            assert matching(entries(w.window), "dxfx") == []
+
+
+class TestTheEnglishKeyOfAnAction:
+    """RF-28: ``tr_key`` before the dictionary."""
+
+    def test_the_property_wins(self):
+        from ogr_ui.command_search import TR_KEY, entries, matching
+        with _spanish(), _window() as w:
+            w.acts["compute"].setProperty(TR_KEY, "&Compute")
+            [entry] = [e for e in entries(w.window)
+                       if e.action is w.acts["compute"]]
+            assert entry.english == ("Compute",)
+            assert [e.action for e in matching(entries(w.window),
+                                               "compute")] == \
+                [w.acts["compute"]]
+
+    def test_an_empty_property_is_no_property(self):
+        from ogr_ui.command_search import TR_KEY, entries
+        with _spanish(), _window() as w:
+            w.acts["compute"].setProperty(TR_KEY, "")
+            [entry] = [e for e in entries(w.window)
+                       if e.action is w.acts["compute"]]
+            assert entry.english == ("Run Calculation",)
+
+    def test_the_search_action_has_its_own(self):
+        from ogr_ui import command_search
+        with _spanish(), _window() as w:
+            act = command_search.install(w.window).action
+            assert act.property(command_search.TR_KEY) == "Find Command..."
+
+
+class TestTheHelperForTests:
+    """RF-29: ``ogr_ui.testing.commands``, what T31 of S-001 and I-001
+    checks, with the keyboard only."""
+
+    def test_the_t31_of_the_block_programs(self):
+        from PySide6.QtWidgets import QDialog
+        from ogr_ui.testing import commands
+        with _search("es") as (w, search):
+            # found without opening anything
+            assert commands.names(commands.find(w.window, "calculo")) == \
+                ["Ejecutar cálculo"]
+            assert commands.names(commands.find(w.window, "calculation")) \
+                == ["Ejecutar cálculo"]
+            # a recent file
+            assert "one.ogrsb" in commands.names(commands.find(w.window, ""))
+            # typed in the open search
+            shown = commands.type_in(w.window, "calculo")
+            assert search.isVisible()
+            assert [(e.name, e.enabled, e.reason) for e in shown] == \
+                [("Ejecutar cálculo", False, "Define antes un modelo.")]
+            # disabled: not run, the search stays
+            assert commands.choose(w.window, "Ejecutar cálculo") is False
+            assert w.ran == [] and search.isVisible()
+            # Escape closes only the search
+            commands.escape(w.window)
+            assert not search.isVisible()
+            assert QApplication.focusWidget() is w.field
+            # an enabled one runs
+            commands.type_in(w.window, "nuevo")
+            assert commands.choose(w.window, "Nuevo") is True
+            assert w.ran == ["new"]
+            # Ctrl+K after a dialog
+            dialog = QDialog(w.window)
+            dialog.show()
+            dialog.reject()
+            w.window.windowHandle().requestActivate()
+            _settle()
+            commands.press_ctrl_k(QApplication.focusWidget() or w.window)
+            assert search.isVisible()
+            assert commands.shown(w.window) == search.shown()
+            commands.escape(w.window)
+            assert commands.shown(w.window) == []
+            dialog.deleteLater()
+
+    def test_choose_what_is_not_shown(self):
+        from ogr_ui.testing import commands
+        with _search() as (w, search):
+            assert commands.choose(w.window, "New") is False   # closed
+            commands.open_search(w.window)
+            commands.type_in(w.window, "zoom")
+            assert commands.choose(w.window, "New") is False
+            assert search.isVisible()

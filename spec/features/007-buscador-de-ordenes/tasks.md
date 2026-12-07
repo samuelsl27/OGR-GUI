@@ -14,7 +14,7 @@ suite entera en verde. Una tarea cada vez.
       orden; los tres grupos del orden;
     - `english_keys` en los dos idiomas y con dos claves de la misma traducción.
   - Hecho cuando: esas clases, `test_layering_v010` y la suite entera están en verde.
-- [ ] **T2** El buscador: la acción, abrir, escribir y cerrar — RF-1–RF-4, RF-11, RF-17–RF-23, RF-25
+- [x] **T2** El buscador: la acción, abrir, escribir y cerrar — RF-1–RF-4, RF-11, RF-17–RF-23, RF-25
   - Hace: `CommandSearch` e `install`; la clave de icono `find_command`; los textos nuevos con su
     español.
   - Tests primero, con el teclado de `QTest`:
@@ -26,7 +26,7 @@ suite entera en verde. Una tarea cada vez.
     - el texto guía y el estado vacío, en los dos idiomas.
   - Hecho cuando: esas clases, `test_i18n_v010`, `test_text_census_v010`, `test_themes_icons_v010`
     y la suite entera están en verde.
-- [ ] **T3** Ejecutar y lo que dice cada fila — RF-12–RF-16, RF-24, NF rendimiento
+- [x] **T3** Ejecutar y lo que dice cada fila — RF-12–RF-16, RF-24, NF rendimiento
   - Hace: Intro y clic ejecutan después de cerrar; una deshabilitada no; el delegado con la marca,
     la ruta, el atajo y el motivo; los cortes y el *tooltip*; el tamaño y la posición.
   - Tests primero:
@@ -36,6 +36,13 @@ suite entera en verde. Una tarea cada vez.
     - el papel del color en los dos temas;
     - el tamaño a 1366×768 y a 400 px;
     - 300 acciones en menos de 400 ms.
+  - Hecho cuando: esas clases y la suite entera están en verde.
+- [x] **T3b** Lo que añade OGR InfraBlock (cambio de la spec del 2026-12-07) — RF-27–RF-30
+  - Hace: la tolerancia de la última letra; `tr_key`; `ogr_ui/testing/commands.py`; el *status tip*
+    de una habilitada no es motivo.
+  - Tests primero: «calculo» encuentra «Calcular» después de las exactas y una palabra corta no se
+    recorta; `tr_key` gana al diccionario y una vacía no cuenta; el T31 de los dos programas con la
+    ayuda; una habilitada con *status tip* no dice motivo.
   - Hecho cuando: esas clases y la suite entera están en verde.
 - [ ] **T4** Documentación de la versión — todos los RF
   - Hace:
@@ -53,4 +60,4 @@ suite entera en verde. Una tarea cada vez.
     - las suites de OGR FEM2D y de OGR-CoreBlock se han corrido contra este árbol;
     - la CI de la PR está en verde en Linux, Windows y macOS.
 
-Todos los RF de la spec (RF-1–RF-26) están en alguna tarea.
+Todos los RF de la spec (RF-1–RF-30) están en alguna tarea.

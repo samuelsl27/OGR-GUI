@@ -29,6 +29,8 @@ ES: dict[str, str] = {
         'Tolerancias de captura',
     'Click to toggle %s':
         'Clic para alternar %s',
+    'Commands':
+        'Órdenes',
     'Computing...':
         'Calculando...',
     'Constraints':
@@ -51,6 +53,10 @@ ES: dict[str, str] = {
         'Relleno',
     'Filled (with lines)':
         'Relleno con líneas',
+    'Find a menu command by its name and run it.':
+        'Busca una orden de los menús por su nombre y la ejecuta.',
+    'Find Command...':
+        'Buscar orden...',
     'Fit to results':
         'Ajustar a los resultados',
     'Greyscale':
@@ -95,8 +101,12 @@ ES: dict[str, str] = {
         'Mínimo:',
     'Mode:':
         'Modo:',
+    'No command matches. Try fewer letters.':
+        'Ninguna orden coincide. Prueba con menos letras.',
     'None':
         'Ninguno',
+    'Not available now.':
+        'No disponible ahora.',
     'Number format':
         'Formato numérico',
     'Number of intervals:':
@@ -151,6 +161,8 @@ ES: dict[str, str] = {
         'Las tolerancias van en PÍXELES DE PANTALLA. El lienzo las convierte a unidades del modelo, que es lo que mantiene el forzado igual de cómodo a cualquier zoom; una tolerancia en metros sería más difícil de usar cuanto más se alejara la vista.',
     'Type a point and press Enter: x, y with a decimal point, @dx, dy from the last point, or @distance<angle in degrees.':
         'Escribe un punto y pulsa Intro: x, y con punto decimal, @dx, dy desde el último punto, o @distancia<ángulo en grados.',
+    'Type the name of a command':
+        'Escribe el nombre de una orden',
     'Vertex:':
         'Vértice:',
     'Vertical:':

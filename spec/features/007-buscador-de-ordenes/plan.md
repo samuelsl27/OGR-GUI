@@ -46,13 +46,25 @@ Sin código. Cada apartado dice qué RF cubre.
 | El tamaño: el ancho, 640 px o el de la ventana menos 32 si es menor, y nunca menos de 320; la lista, hasta 12 filas, y menos si la ventana no da para ello. Arriba, centrado sobre la ventana, bajo la barra de menús, y dentro de la pantalla disponible | Un tamaño fijo: no cabría en una ventana pequeña | RF-24 |
 | Los textos se leen con `tr()` cada vez que se abre: el texto guía, el estado vacío, el motivo por defecto y los nombres accesibles. El texto de la acción se pone al instalarla, como el resto de acciones de un programa (los programas se reinician al cambiar de idioma) | Escuchar el cambio de idioma: el buscador tendría que quitarse de la lista de oyentes al cerrarse la ventana (regla 5), para nada | RF-23, NF idiomas |
 | El buscador se cierra también si la aplicación deja de estar activa (`applicationStateChanged`) | Fiarlo a la emergente: en algunas plataformas una emergente sobrevive a un cambio de aplicación | RF-19 |
+| Al cerrarse, y antes de ejecutar, el buscador vuelve a activar la ventana si no quedó activa otra (ni un modal, ni otra aplicación). Se encontró al probarlo: sin pantalla, una emergente cerrada deja activa una ventana oculta y el foco no vuelve | Fiarlo a la plataforma: en Windows lo hace, pero no se puede probar, y si una plataforma no lo hace Ctrl+K dejaría de responder justo después (B7) | RF-3, RF-20 |
+| El sitio, con `setGeometry` y no con `move`: `move` coloca el marco, y la plataforma sin pantalla dibuja uno de 2 px también alrededor de una emergente, que la sacaba de la pantalla | `move` con el marco calculado: depende de la plataforma | RF-24 |
+
+Lo que añadió la petición de OGR InfraBlock (cambio de la spec del 2026-12-07):
+
+| Decisión | Alternativa descartada y por qué | RF |
+|---|---|---|
+| La tolerancia, solo por la última letra y solo en palabras de cinco letras o más; lo encontrado así va en un cuarto grupo, después de los otros tres | Raíces del español (quitar «-ar», «-o», «-ado»...): depende del idioma y del inglés no sirve. Una distancia de edición: encuentra demasiado con palabras cortas y es la búsqueda difusa que queda fuera | RF-27 |
+| `tr_key` es una propiedad de Qt de la acción (`setProperty("tr_key", "Compute")`), con el nombre en `command_search.TR_KEY`. Si la tiene, es su único nombre inglés; si no, el diccionario | Una clase de acción propia de `ogr_ui`: obligaría a los programas a crear sus acciones con ella. Juntar los dos: la propiedad ya dice cuál es | RF-28 |
+| El motivo, del *status tip* solo de una acción deshabilitada (ya era así desde T1); un test con el `gate` de InfraBlock lo fija | Una propiedad `reason` aparte: los dos `gate` ya dejan el motivo en el *status tip* | RF-30 |
+| La ayuda de los tests, `ogr_ui/testing/commands.py`: funciones sobre la ventana del programa (`find`, `names`, `open_search`, `type_in`, `shown`, `choose`, `escape`, `press_ctrl_k`) que usan el teclado de `QTest` y dan las vueltas al bucle de eventos que el buscador necesita | Que cada programa escriba la suya: dos copias de lo mismo, y cada una se rompería por su lado al cambiar el buscador | RF-29 |
 
 ## Módulos
 
 Dentro de `ogr_ui`, sin importar el núcleo ni ningún programa:
 
-- `ogr_ui/command_search.py` — nuevo: `CommandEntry`, `entries`, `matching`, `fold`,
-  `CommandSearch`, `install`.
+- `ogr_ui/command_search.py` — nuevo: `CommandEntry`, `entries`, `matching`, `fold`, `plain`,
+  `TR_KEY`, `RowDelegate`, `CommandSearch`, `install`.
+- `ogr_ui/testing/commands.py` — nuevo: la ayuda de los tests (RF-29).
 - `ogr_ui/i18n/__init__.py` — `english_keys(lang=None)`.
 - `ogr_ui/i18n/es.py` — los textos nuevos (abajo).
 - `ogr_ui/resources/icons.py` — la clave `find_command`.
@@ -88,6 +100,16 @@ assert not found[0].enabled and found[0].reason    # deshabilitada, con su motiv
 
 # El widget, para los tests que lo quieran abrir:
 search.open(); search.text_box ...; search.shown() -> [CommandEntry, ...]; search.isVisible()
+
+# El inglés en la acción, si el programa lo tiene a mano (RF-28):
+action.setProperty(command_search.TR_KEY, "Compute")
+
+# La ayuda de los tests (RF-29):
+from ogr_ui.testing import commands
+commands.find(window, "calculo")            # sin abrir nada
+commands.type_in(window, "calculo")         # abierto, con el teclado: lo que muestra
+commands.choose(window, "Calcular")         # Intro: True si se ejecutó
+commands.escape(window); commands.press_ctrl_k(widget)
 ```
 
 ## Compatibilidad

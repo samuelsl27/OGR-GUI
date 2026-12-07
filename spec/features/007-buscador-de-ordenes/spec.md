@@ -10,12 +10,30 @@ Ningún programa de la suite tiene un buscador de órdenes: ni OGR Slip2D, ni OG
 Para llegar a una orden hay que saber en qué menú está. La sesión de OGR SupraBlock lo pide por
 escrito el 2026-12-07 (`Block/Promps/2026_12_07_suprablock_pide_ogr_gui_buscador_de_ordenes.md`),
 para la RF-28 y la RF-29 de su spec S-001 (decisión 36, aprobada por la propietaria ese día). Es
-dependencia **dura** de su RF-28, y OGR InfraBlock pide lo mismo en su I-001 (RF-3).
+dependencia **dura** de su RF-28, y OGR InfraBlock pide lo mismo en su I-001 (RF-28).
 
 La evidencia del escrito: en el programa de referencia de los programas de bloques, la cinta dejaba
 de responder y el buscador era lo único que funcionaba (su B7: «una orden, un sitio fiable»). Lo
 usarían todos los programas, no solo los de bloques, así que es una pieza de `ogr_ui` y no de
 `ogr_coreblock.ui`: se mueve, no se copia.
+
+La sesión de OGR InfraBlock se suma el mismo día con su propio escrito
+(`Block/Promps/2026_12_07_infrablock_pide_ogr_gui_buscador_de_ordenes.md`, I-001, RF-28, RF-29 y
+RF-34, tarea T31): la misma pieza, y lo que encontró al conectarla. La propietaria pide tratar las
+dos peticiones juntas (2026-12-07). Lo que añade, y esta spec recoge (cambio de la spec, fase 7,
+del mismo día):
+
+- su `gate` deja en el *status tip* de una acción **habilitada** lo que hace (su propiedad `tip`),
+  así que un *status tip* no vacío no quiere decir «deshabilitada»: el motivo se lee solo de una
+  acción deshabilitada (RF-30);
+- crea sus acciones desde una tabla con la clave inglesa de `tr()` y las rehace al cambiar de
+  idioma sin reiniciar: el inglés puede viajar en una propiedad de la acción, `tr_key`, y el
+  diccionario queda para las que no la tienen (RF-28);
+- sus tests (T31) necesitan una forma pequeña y estable de abrirlo, escribir, leer lo que muestra
+  y ejecutar sin ratón, mejor en `ogr_ui.testing`, que usarían los dos programas (RF-29);
+- los dos escritos esperan que «calculo» encuentre «Calcular» (T31 de S-001 y de I-001): con «lo
+  escrito está en el nombre» no lo encuentra, porque «calculo» no está en «calcular». Se añade una
+  búsqueda que tolera la última letra de una palabra larga, después de las exactas (RF-27).
 
 Lo que el escrito fija y la propietaria ya decidió:
 
@@ -37,7 +55,7 @@ Lo que se encontró al leer los programas, y que la spec recoge:
 
 ## Usuarios / actores
 
-- OGR SupraBlock y OGR InfraBlock, que lo piden (S-001, RF-28; I-001, RF-3) y lo reciben por el
+- OGR SupraBlock y OGR InfraBlock, que lo piden (S-001, RF-28; I-001, RF-28) y lo reciben por el
   `[gui]` de OGR-CoreBlock.
 - OGR-CoreBlock, que sube su fijación de `ogr-gui`.
 - OGR FEM2D, OGR Slip2D y OGR Data, cuando quieran ponerlo en su ventana.
@@ -84,9 +102,9 @@ Lo que encuentra:
 - **RF-8** (evento): CUANDO se escriba en el buscador, EL SISTEMA mostrará solo las acciones cuyo
   nombre en el idioma activo o en inglés contenga cada una de las palabras escritas, en cualquier
   orden, sin distinguir mayúsculas, tildes ni la marca `&`.
-- **RF-9** (ubicuo): EL SISTEMA tomará como nombre inglés de una acción la clave de `tr()` cuya
-  traducción en el idioma activo es su nombre; una acción sin clave (el nombre de un archivo
-  reciente) se busca por su nombre tal como se ve.
+- **RF-9** (ubicuo): EL SISTEMA tomará como nombre inglés de una acción el de RF-28 si lo tiene, y
+  si no, la clave de `tr()` cuya traducción en el idioma activo es su nombre; una acción sin
+  ninguno de los dos (el nombre de un archivo reciente) se busca por su nombre tal como se ve.
 - **RF-10** (ubicuo): EL SISTEMA ordenará los resultados así: primero los nombres que empiezan por
   lo escrito, luego los que tienen una palabra que empieza por ello y luego el resto; dentro de cada
   grupo, en el orden de los menús. Sin nada escrito, todas las acciones en el orden de los menús.
@@ -138,6 +156,20 @@ Para los programas y sus tests:
 - **RF-26** (ubicuo): EL SISTEMA dará a los programas, sin ventana a la vista, la lista de lo que el
   buscador ofrece en una ventana y lo que encuentra para un texto, para que sus tests comprueben
   sus propias órdenes.
+
+Lo que añade la petición de OGR InfraBlock (cambio del 2026-12-07):
+
+- **RF-27** (no deseado): SI una palabra escrita de cinco letras o más no está en el nombre,
+  ENTONCES EL SISTEMA la buscará también sin su última letra («calculo» encuentra «Calcular» y
+  «Cálculo»), y pondrá las acciones encontradas así después de todas las demás.
+- **RF-28** (opcional): DONDE una acción tenga la propiedad `tr_key` con un texto, EL SISTEMA tomará
+  ese texto, sin la marca `&`, como su nombre inglés.
+- **RF-29** (ubicuo): EL SISTEMA dará a los tests de los programas, en `ogr_ui.testing`, una forma
+  de abrir el buscador de una ventana, escribir en él con el teclado, leer lo que muestra (nombre,
+  si está habilitada, motivo), elegir una acción por su nombre con Intro y cerrarlo con Escape, sin
+  ratón y sin pantalla.
+- **RF-30** (estado): MIENTRAS una acción esté habilitada, EL SISTEMA no tomará su *status tip* como
+  motivo, aunque lo tenga.
 
 ## Requisitos no funcionales
 
@@ -205,7 +237,9 @@ programa que no la llama no nota nada.
 - **OGR-CoreBlock**: sube la fijación de su extra `[gui]` a la etiqueta que lo traiga.
 - **OGR SupraBlock y OGR InfraBlock**: con la etiqueta siguiente de OGR-CoreBlock, una llamada al
   crear la ventana, y la acción que devuelve en su menú («View» / «Ver», según S-001) y en su barra.
-  Ctrl+K no puede ser el atajo de otra acción suya.
+  Ctrl+K no puede ser el atajo de otra acción suya. Si dan a cada acción su `tr_key` (RF-28), el
+  inglés no depende del diccionario. OGR InfraBlock puede quedarse con su `gate` (RF-30). Sus tests
+  usan la ayuda de `ogr_ui.testing` (RF-29).
 - **OGR FEM2D, OGR Slip2D, OGR Data**: nada, hasta que quieran ponerlo.
 
 ## Casos límite
@@ -232,13 +266,18 @@ programa que no la llama no nota nada.
 - El idioma cambia con el buscador cerrado: al abrirlo, sus textos y los nombres son los del idioma
   activo.
 - Una ventana sin ninguna acción en sus menús: el buscador abre y dice el estado vacío.
+- Un programa que rehace su ventana al cambiar de idioma (OGR InfraBlock, RF-33 de I-001) instala
+  el buscador en la ventana nueva: su acción nace en el idioma nuevo.
+- «calcula» (siete letras) encuentra también «Calcular» y «Cálculo» por RF-27; una palabra de
+  cuatro letras o menos no se recorta («zoom» no encuentra «Zoo»).
 
 ## Fuera de alcance
 
 - Buscar fuera de la barra de menús: barras de herramientas, menús contextuales, el lienzo, paneles,
   o acciones que no están en un menú (la regla 3 dice que no debería haberlas).
 - Buscar por la ruta del menú («Archivo» no lista todo el menú Archivo) o por el *tooltip*.
-- Una búsqueda difusa (letras sueltas en orden, errores de tecleo) y ordenar por lo más usado.
+- Una búsqueda difusa (letras sueltas en orden, errores de tecleo) y ordenar por lo más usado; la
+  única tolerancia es la de RF-27.
 - Recordar lo último que se buscó o lo último que se ejecutó entre aperturas.
 - Ventanas que no son una ventana principal con barra de menús (un diálogo).
 - Ejecutar una orden con argumentos o encadenar órdenes.
@@ -250,8 +289,8 @@ programa que no la llama no nota nada.
 - La lista de diseño marcada, con capturas del buscador en inglés y en español y en los dos temas,
   con una acción deshabilitada y el estado vacío a la vista.
 - El changelog de la versión dice qué se encontró y qué tiene que hacer cada programa que lo quiera.
-- La respuesta a OGR SupraBlock en su escrito, con la versión y los nombres finales; el aviso a
-  OGR-CoreBlock para que suba su `[gui]`.
+- La respuesta a OGR SupraBlock y a OGR InfraBlock en sus escritos, con la versión y los nombres
+  finales; el aviso a OGR-CoreBlock para que suba su `[gui]`.
 - `docs/consumidores.md` y `roadmap.md` al día.
 
 ## Dudas abiertas
