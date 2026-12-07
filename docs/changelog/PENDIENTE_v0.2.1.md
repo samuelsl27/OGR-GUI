@@ -64,6 +64,19 @@ Lo que hace el buscador:
   corrida en serie fallaba detrás de cualquier test que construyera un icono. Hasta ahora ninguno
   iba antes; `test_command_search_v021` sí (la acción lleva su icono). Ahora compara con el mismo
   título sin límite de anchura, que es lo que quiere decir «una línea». La leyenda no cambia.
+- **PySide6 6.12.1 cambió lo que mide el control de la guarda del recolector** (regla 6, no es del
+  buscador; decidido por la propietaria el 2026-12-07: el control, según la versión, en esta
+  versión). La CI de la PR falló en las siete combinaciones en
+  `test_gc_guard_v010::test_without_it_the_worker_destroys_it`, y también fallaba ya en `main`: la
+  CI instala PySide6 6.12.1, publicado después de la última CI verde (2026-11-28). Desde esa versión,
+  sin la guarda, shiboken ya no destruye en el hilo del trabajador el diálogo que el recolector
+  encuentra allí: lo destruye en el hilo principal, y el receptor lo oye allí directamente. Con la
+  6.12.0 sigue como antes. Los tests de la guarda en sí pasan con las dos. El control dice ahora lo
+  que hace cada versión. Va a la hoja de ruta: con PySide6 6.12.1, ¿hace falta todavía la guarda?
+  De paso, el primer intento de arreglo (antes de reproducirlo con Python 3.13 y PySide6 6.12.1)
+  quitó un ciclo entre el delegado de la lista y el buscador, y hace que cada test del buscador
+  recoja sus ciclos en el hilo principal. No era la causa, pero se queda: no deja basura de Qt para
+  un recolector en otro hilo.
 - **`move()` coloca el marco de una emergente**, que la plataforma sin pantalla dibuja de 2 px: el
   buscador se salía de la pantalla por esos 2 px. Se coloca con `setGeometry`.
 

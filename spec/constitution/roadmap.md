@@ -35,6 +35,7 @@ Lo que se encontró al hacer la 0.1.0 o al escribir las
 | «Fit to results» | Que se deshabilite cuando los valores no son del campo elegido | D-4, D-9 |
 | Traductores de Qt | Que `switch_qt_translator` borre el que quita (hoy queda uno muerto por cambio de idioma). Igual en Slip2D | — |
 | El mínimo del espaciado de la rejilla | El diálogo de enganche pide `lo=1e-6` con 4 decimales, y Qt lo redondea a 0: se puede escribir un espaciado 0. Igual en Slip2D. Encontrado con la spec 005 | Regla 7; D-7 |
+| La guarda del recolector con PySide6 6.12.1 | Desde la 6.12.1, shiboken destruye en el hilo principal lo que el recolector encuentra en otro hilo (el control de `test_gc_guard_v010` lo mide desde la 0.2.1). Ver si `gc_guard` sigue haciendo falta, y desde qué versión mínima de PySide6. Igual en Slip2D | — |
 | Notas largas en diálogos estrechos | `hold_wrapped_height` mide a la anchura mínima: con una nota muy larga y una anchura mínima pequeña, la altura puede pasar de la pantalla | D-10 |
 
 ## Para después
