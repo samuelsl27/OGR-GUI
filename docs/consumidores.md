@@ -13,7 +13,7 @@ más que para su runner de tests, que entra por el extra `[test]`.
 | Programa | Repositorio | `ogr-gui` que fija | Desde | Suite entera |
 |---|---|---|---|---|
 | OGR FEM2D | `samuelsl27/OGR-FEM2D` | `v0.2.0` | 2026-11-28 (`7f44ad4`; antes, la `v0.1.3` desde el 2026-11-27, `41a6c5d`, y la `v0.1.0` desde el 2026-11-24, `c49831d`) | `python tests/_runner.py` |
-| OGR-CoreBlock | `samuelsl27/OGR-CoreBlock` | `v0.2.0`, en su extra `[gui]` | su `v0.1.0` (`5a008a5`) | `python tests/_runner.py` |
+| OGR-CoreBlock | `samuelsl27/OGR-CoreBlock` | `v0.2.1`, en su extra `[gui]` | su `v0.1.1` (`76021c7`, 2026-12-08) | `python tests/_runner.py` |
 
 - **La verdad es el `pyproject.toml` de cada programa**
   (`ogr-gui @ git+https://github.com/samuelsl27/OGR-GUI@vX.Y.Z`). Esta tabla la repite para que se
@@ -25,7 +25,8 @@ más que para su runner de tests, que entra por el extra `[test]`.
 - **OGR-CoreBlock** fija `ogr-gui` en su extra `[gui]` (los widgets de `ogr_coreblock.ui`), y
   **es el único de los programas de bloques que la fija**: OGR SupraBlock y OGR InfraBlock la
   reciben con la etiqueta de OGR-CoreBlock que fijan (decisión de la propietaria del 2026-12-06).
-  Entró en esta tabla el 2026-12-07, con la spec 007; ya fijaba la `v0.2.0`.
+  Entró en esta tabla el 2026-12-07, con la spec 007; ya fijaba la `v0.2.0`. Subió a la `v0.2.1`
+  con su `v0.1.1` (2026-12-08); SupraBlock e InfraBlock la reciben cuando fijen esa etiqueta.
 - **«Suite entera»** es el comando que el `AGENTS.md` del programa da para publicar, con el Python
   de su `.venv` y desde su carpeta.
 
@@ -63,7 +64,7 @@ Matplotlib), con `ogr_ui` en lugar de `ogr_gui`.
 | Spec 004: la entrada X,Y con relativos, polares y coma decimal | OGR FEM2D | Hecha en la 0.1.3; adoptada por FEM2D con la `v0.1.3` (`41a6c5d`) |
 | Spec 005: los números en pantalla, siempre con punto decimal | OGR FEM2D (y OGR Data al adoptar) | Hecha en la 0.1.4; adoptada por FEM2D con la `v0.2.0` (`7f44ad4`) |
 | Spec 006: en la entrada X,Y, la coma separa y el punto es el decimal | OGR FEM2D (y Slip2D y OGR Data al adoptar) | Hecha en la 0.2.0, **incompatible**; adoptada por FEM2D con la `v0.2.0` (`7f44ad4`), avisado antes de la etiqueta |
-| Spec 007: el buscador de órdenes | OGR SupraBlock y OGR InfraBlock (por el `[gui]` de OGR-CoreBlock); cualquier programa que lo quiera | Hecha en la 0.2.1; compatible. Avisado OGR-CoreBlock para que suba su `[gui]` (`Block/Promps/2026_12_07_ogr_gui_avisa_coreblock_buscador_de_ordenes.md`); SupraBlock e InfraBlock lo reciben con su etiqueta siguiente |
+| Spec 007: el buscador de órdenes | OGR SupraBlock y OGR InfraBlock (por el `[gui]` de OGR-CoreBlock); cualquier programa que lo quiera | Hecha en la 0.2.1; compatible. OGR-CoreBlock la fija en su `[gui]` desde su `v0.1.1` (`Block/Promps/2026_12_07_ogr_gui_avisa_coreblock_buscador_de_ordenes.md`); SupraBlock e InfraBlock la reciben al fijar esa etiqueta (su T31) |
 
 ## Pendiente de OGR Slip2D, para cuando lo adopte
 
