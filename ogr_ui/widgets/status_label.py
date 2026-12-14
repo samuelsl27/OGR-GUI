@@ -20,7 +20,12 @@ content (``adjustSize()``) grew the same.
   on one line up to 60 of them, and is one line of its font high, whatever
   its text (so both grow with a larger system font);
 * shows a text with line breaks on one line, with « · » for each run of
-  breaks.
+  breaks;
+* paints itself: all of that line that fits from the start, ending in «…»
+  when it does not fit (or only «…» when not even a letter does), with the
+  colour, the font and the alignment of a label, enabled or not.
+
+What is painted is :meth:`StatusLabel.shown_text`.
 
 ``text()`` is always the text the program gave. The label is one line:
 ``setWordWrap`` does not change its size.
@@ -31,7 +36,8 @@ from __future__ import annotations
 
 import re
 
-from PySide6.QtCore import QSize, Qt
+from PySide6.QtCore import QEvent, QSize, Qt
+from PySide6.QtGui import QPainter, QPalette
 from PySide6.QtWidgets import QLabel
 
 #: The narrowest the label gets, in average characters of its font (RF-2).
@@ -40,6 +46,8 @@ MIN_CHARS = 6
 MAX_CHARS = 60
 #: What a run of line breaks is shown as (RF-11).
 BREAK = " · "
+#: The end of a cut text (RF-6).
+ELLIPSIS = "…"
 
 _BREAKS = re.compile(r"[\r\n  ]+")
 
@@ -65,6 +73,8 @@ class StatusLabel(QLabel):
         self.setTextInteractionFlags(Qt.NoTextInteraction)
         self._source = None     # (text, format) the line below is from
         self._line = ""
+        self._cut_key = None    # (line, width, font) the cut below is for
+        self._cut = ""
 
     # ------------------------------------------------------------------
     def _one_line(self) -> str:
@@ -98,3 +108,56 @@ class StatusLabel(QLabel):
         width = min(fm.horizontalAdvance(line[:cap]), cap)
         width = max(width, MIN_CHARS * fm.averageCharWidth())
         return QSize(width, fm.height()) + self._margins()
+
+    # ------------------------------------------------------------------
+    def _text_rect(self):
+        m = self.margin()
+        return self.contentsRect().adjusted(m, m, -m, -m)
+
+    def shown_text(self) -> str:
+        """What the label paints at its present width: its text on one
+        line, whole if it fits, else all that fits from the start and
+        «…» (RF-6). Made again when the text, the width or the font
+        change (RF-7)."""
+        line = self._one_line()
+        width = self._text_rect().width()
+        key = (line, width, self.font().toString())
+        if key != self._cut_key:
+            self._cut_key = key
+            self._cut = self._elide(line, width)
+        return self._cut
+
+    def _elide(self, line: str, width: int) -> str:
+        if not line:
+            return ""
+        fm = self.fontMetrics()
+        # Eliding a huge line measures all of it (96 ms for a million
+        # characters). When no character is narrower than one pixel, a
+        # prefix one character longer than the width in pixels does not
+        # fit either, and Qt cuts it where it would cut the whole.
+        cut = None
+        if len(line) > width + 1:
+            head = line[:max(width, 0) + 1]
+            cut = fm.elidedText(head, Qt.ElideRight, max(width, 0))
+            if cut == head:     # narrow characters: the prefix fitted
+                cut = None
+        if cut is None:
+            cut = fm.elidedText(line, Qt.ElideRight, max(width, 0))
+        return cut if cut else ELLIPSIS
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        painter = QPainter(self)
+        try:
+            self.drawFrame(painter)
+            self.style().drawItemText(
+                painter, self._text_rect(), int(self.alignment()),
+                self.palette(), self.isEnabled(), self.shown_text(),
+                QPalette.WindowText)
+        finally:
+            painter.end()
+
+    def changeEvent(self, event) -> None:  # noqa: N802
+        super().changeEvent(event)
+        if event.type() in (QEvent.FontChange, QEvent.StyleChange):
+            self.updateGeometry()
+            self.update()

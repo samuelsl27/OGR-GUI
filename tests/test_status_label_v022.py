@@ -135,6 +135,7 @@ class TestTheSizesOfTheLabel:
     def test_it_is_a_label(self):
         from PySide6.QtWidgets import QLabel
         from ogr_ui.widgets import StatusLabel
+        _app()
         lab = StatusLabel("FS = 1.25")
         try:
             assert isinstance(lab, QLabel)
@@ -207,3 +208,172 @@ class TestTheSizesOfTheLabel:
         from PySide6.QtCore import Qt
         with _window() as (w, bar, lab):
             assert lab.textInteractionFlags() == Qt.NoTextInteraction
+
+
+# ======================================================================
+@contextlib.contextmanager
+def _label(text="", width=200):
+    """A StatusLabel of the test, alone, ``width`` pixels wide."""
+    from ogr_ui.widgets import StatusLabel
+    _app()      # a widget before the application is a fatal error of Qt
+    lab = StatusLabel(text)
+    lab.resize(width, lab.minimumSizeHint().height())
+    try:
+        yield lab
+    finally:
+        lab.deleteLater()
+        _app().processEvents()
+
+
+@contextlib.contextmanager
+def _theme(name):
+    from ogr_ui.resources import icons
+    from ogr_ui.themes import apply_theme
+    app = _app()
+    sheet, palette = app.styleSheet(), app.palette()
+    apply_theme(app, name)
+    try:
+        yield
+    finally:
+        app.setStyleSheet(sheet)
+        app.setPalette(palette)
+        icons.reset_cache()
+
+
+def _room(lab):
+    return lab.contentsRect().width() - 2 * lab.margin()
+
+
+def _has_colour(image, colour, tol=40):
+    """Whether some pixel of ``image`` is within ``tol`` of ``colour`` in
+    each channel: the core of a stroke of large text is drawn in the pen's
+    colour, its edges blended with the background."""
+    for y in range(image.height()):
+        for x in range(image.width()):
+            c = image.pixelColor(x, y)
+            if (abs(c.red() - colour.red()) <= tol
+                    and abs(c.green() - colour.green()) <= tol
+                    and abs(c.blue() - colour.blue()) <= tol):
+                return True
+    return False
+
+
+class TestWhatDoesNotFitIsCut:
+    """RF-6, RF-7: all that fits from the start, ending in «…»; cut again
+    when the text, the width or the font change."""
+
+    SPANISH = ("El bloque número 3 vuelca según la muestra 17; "
+               "el bloque número 7 desliza según la muestra 18")
+
+    def test_a_long_text_starts_as_the_whole_and_ends_in_an_ellipsis(self):
+        with _label(HUGE, 300) as lab:
+            shown = lab.shown_text()
+            assert shown.endswith("…"), shown
+            assert HUGE.startswith(shown[:-1]), shown
+            assert lab.fontMetrics().horizontalAdvance(shown) <= _room(lab)
+            assert len(shown) > 10, shown
+
+    def test_a_wider_label_shows_more_and_then_all(self):
+        with _label(self.SPANISH, 150) as lab:
+            narrow = lab.shown_text()
+            lab.resize(300, lab.height())
+            wider = lab.shown_text()
+            assert len(wider) > len(narrow), (narrow, wider)
+            whole = lab.fontMetrics().horizontalAdvance(self.SPANISH)
+            lab.resize(whole + 2 * lab.margin() + 4, lab.height())
+            assert lab.shown_text() == self.SPANISH
+
+    def test_a_new_text_or_a_larger_font_is_cut_again(self):
+        with _label(self.SPANISH, 250) as lab:
+            before = lab.shown_text()
+            f = lab.font()
+            f.setPointSizeF(f.pointSizeF() * 2)
+            lab.setFont(f)
+            larger = lab.shown_text()
+            assert len(larger) < len(before), (before, larger)
+            lab.setText("FS = 1.25")
+            assert lab.shown_text() == "FS = 1.25"
+
+    def test_spanish_letters_are_never_split(self):
+        text = "\n".join(self.SPANISH for _ in range(20))
+        with _label(text) as lab:
+            for width in range(30, 400, 7):
+                lab.resize(width, lab.height())
+                shown = lab.shown_text()
+                if shown != "…":
+                    assert shown.endswith("…"), shown
+                    assert lab._one_line().startswith(shown[:-1]), shown
+
+    def test_less_room_than_six_characters(self):
+        with _label(self.SPANISH) as lab:
+            lab.resize(lab.minimumSizeHint().width() // 2, lab.height())
+            shown = lab.shown_text()
+            assert shown.endswith("…") and len(shown) <= 4, shown
+            lab.resize(1, lab.height())
+            assert lab.shown_text() == "…"
+
+    def test_an_empty_text_shows_nothing(self):
+        with _label("", 1) as lab:
+            assert lab.shown_text() == ""
+
+
+class TestItIsPaintedLikeALabel:
+    """RF-13: the colour and the font of the theme and of its sheet."""
+
+    def test_the_warning_colour_of_each_theme(self):
+        from PySide6.QtGui import QColor, QPalette
+        from ogr_ui.themes import theme_color
+        for theme in ("light", "dark"):
+            with _theme(theme), _label("WWWW", 200) as lab:
+                colour = QColor(theme_color("warning"))
+                lab.setStyleSheet("color: %s; font-size: 28px; "
+                                  "font-weight: bold;" % colour.name())
+                lab.resize(lab.sizeHint())
+                lab.ensurePolished()
+                assert lab.palette().color(QPalette.WindowText) == colour, theme
+                image = lab.grab().toImage()
+                assert _has_colour(image, colour), theme
+
+    def test_a_disabled_label_paints_with_the_disabled_colours(self):
+        from PySide6.QtGui import QColor, QPalette
+        with _label("WWWW", 200) as lab:
+            f = lab.font()
+            f.setPixelSize(28)
+            f.setBold(True)
+            lab.setFont(f)
+            p = QPalette(lab.palette())
+            red, blue = QColor("#ff0000"), QColor("#0000ff")
+            p.setColor(QPalette.Active, QPalette.WindowText, red)
+            p.setColor(QPalette.Inactive, QPalette.WindowText, red)
+            p.setColor(QPalette.Disabled, QPalette.WindowText, blue)
+            lab.setPalette(p)
+            lab.resize(lab.sizeHint())
+            assert _has_colour(lab.grab().toImage(), red, 10)
+            lab.setEnabled(False)
+            image = lab.grab().toImage()
+            assert _has_colour(image, blue, 10)
+            assert not _has_colour(image, red, 10)
+
+    def test_the_bar_still_cuts_its_message_where_the_label_begins(self):
+        with _window(width=800) as (w, bar, lab):
+            lab.setText(HUGE)
+            _app().processEvents()
+            bar.showMessage("A message long enough to reach the label " * 5)
+            assert 0 < bar.message_room() <= lab.x(), (bar.message_room(), lab.x())
+            assert bar.currentMessage() != super(type(bar), bar).currentMessage()
+            assert super(type(bar), bar).currentMessage().endswith("…")
+
+
+class TestAMillionCharacters:
+    """NF: given and painted in less than 400 ms (D-5, Doherty)."""
+
+    def test_given_and_painted_within_the_threshold(self):
+        import time
+        with _label("", 300) as lab:
+            lab.grab()
+            t0 = time.perf_counter()
+            lab.setText(HUGE)
+            lab.sizeHint()
+            lab.grab()
+            took = time.perf_counter() - t0
+            assert took < 0.4, took

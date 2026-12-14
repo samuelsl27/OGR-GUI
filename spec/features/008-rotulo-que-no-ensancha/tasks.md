@@ -22,7 +22,7 @@ suite entera en verde. Una tarea cada vez.
     - el mínimo, 6 caracteres medios, y el alto, una línea, con texto vacío y enorme; el preferido,
       el del texto corto, y el tope con uno largo; con la letra al doble, los dos se doblan.
   - Hecho cuando: esas clases, `test_layering_v010` y la suite entera están en verde.
-- [ ] **T3** El corte y el pintado — RF-6, RF-7, RF-13, NF rendimiento
+- [x] **T3** El corte y el pintado — RF-6, RF-7, RF-13, NF rendimiento
   - Hace: `paintEvent` (el marco de la base y el texto cortado con `drawItemText`, la alineación,
     la paleta y el estado), el corte guardado, `resizeEvent`, `changeEvent` y `shown_text()`.
   - Tests primero:
