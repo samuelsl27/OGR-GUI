@@ -45,7 +45,7 @@ suite entera en verde. Una tarea cada vez.
       `MarkdownText`, `**FS**` se ve «FS»; `<b></b>` es vacío;
     - el nombre accesible es el texto sin marcas, y el que pone el programa manda.
   - Hecho cuando: esas clases y la suite entera están en verde.
-- [ ] **T5** La ayuda emergente — RF-8, RF-9, RF-15
+- [x] **T5** La ayuda emergente — RF-8, RF-9, RF-15
   - Hace: `event` con `QEvent.ToolTip`, la ayuda compuesta en HTML, el límite de 20 líneas y del
     ancho de la pantalla, y `shown_tool_tip()`.
   - Tests primero:

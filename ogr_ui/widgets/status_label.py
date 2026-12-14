@@ -28,14 +28,21 @@ content (``adjustSize()``) grew the same.
   breaks;
 * paints itself: all of that line that fits from the start, ending in «…»
   when it does not fit (or only «…» when not even a letter does), with the
-  colour, the font and the alignment of a label, enabled or not.
+  colour, the font and the alignment of a label, enabled or not;
+* while its text is cut, gives it whole in its tooltip, without marks and
+  with its line breaks, and under it the tooltip the program gave, if any:
+  at most its first 20 lines, each cut with «…» at the width of the
+  screen, and a line «…» if there are more (a tooltip with SupraBlock's
+  10 000 notes would be taller than the screen). While the text is whole,
+  the tooltip is the program's, or none.
 
-What is painted is :meth:`StatusLabel.shown_text`.
-
-``text()`` is always the text the program gave, marks and breaks
-included, and a screen reader reads it whole without its marks (that of a
-``QLabel``), unless the program gives an accessible name of its own. The label is one line:
-``setWordWrap`` does not change its size.
+What is painted is :meth:`StatusLabel.shown_text`, and what a tooltip would
+show now, :meth:`StatusLabel.shown_tool_tip`. ``toolTip()`` and
+``setToolTip()`` stay the program's. ``text()`` is always the text the
+program gave, marks and breaks included, and a screen reader reads it whole
+without its marks (as it reads a ``QLabel``), unless the program gives an
+accessible name of its own. The label is one line: ``setWordWrap`` does not
+change its size.
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -44,9 +51,9 @@ from __future__ import annotations
 import re
 
 from PySide6.QtCore import QEvent, QSize, Qt
-from PySide6.QtGui import QPainter, QPalette, QTextDocumentFragment
+from PySide6.QtGui import QFontMetrics, QPainter, QPalette, QTextDocumentFragment
 from PySide6.QtGui import Qt as QtGui_Qt
-from PySide6.QtWidgets import QLabel
+from PySide6.QtWidgets import QLabel, QToolTip
 
 #: The narrowest the label gets, in average characters of its font (RF-2).
 MIN_CHARS = 6
@@ -56,8 +63,13 @@ MAX_CHARS = 60
 BREAK = " · "
 #: The end of a cut text (RF-6).
 ELLIPSIS = "…"
+#: The most lines of the whole text a tooltip gives (RF-15).
+TIP_LINES = 20
+#: Room kept on the screen for the tooltip's own margins, in pixels.
+TIP_MARGIN_PX = 32
 
-_BREAKS = re.compile(r"[\r\n  ]+")
+_BREAKS = re.compile("[\r\n\u2028\u2029]+")
+_LINE = re.compile("\r\n|[\r\n\u2028\u2029]")
 
 
 def one_line(text: str) -> str:
@@ -84,6 +96,30 @@ def without_marks(text: str, fmt=Qt.AutoText) -> str:
     return text
 
 
+def elide(fm: QFontMetrics, line: str, width: int) -> str:
+    """All of ``line`` that fits in ``width`` pixels of ``fm`` from the
+    start, with «…» when it does not fit, and «…» alone when not even a
+    letter does; ``""`` for an empty line.
+
+    Eliding a huge line measures all of it (96 ms for a million
+    characters). When no character is narrower than one pixel, a prefix one
+    character longer than the width in pixels does not fit either, and Qt
+    cuts it where it would cut the whole; with narrower characters the
+    prefix may fit, and then the whole is cut."""
+    if not line:
+        return ""
+    width = max(width, 0)
+    cut = None
+    if len(line) > width + 1:
+        head = line[:width + 1]
+        cut = fm.elidedText(head, Qt.ElideRight, width)
+        if cut == head:
+            cut = None
+    if cut is None:
+        cut = fm.elidedText(line, Qt.ElideRight, width)
+    return cut if cut else ELLIPSIS
+
+
 class StatusLabel(QLabel):
     """A one-line label whose size does not depend on its text (spec 008)."""
 
@@ -100,10 +136,10 @@ class StatusLabel(QLabel):
 
     # ------------------------------------------------------------------
     def _prepare(self) -> None:
-        """The text without marks and on one line, made again only when ``text()`` or
-        ``textFormat()`` changed: ``QLabel.setText``, ``clear`` and
-        ``setNum`` are C++ calls a Python override would not hear of, and
-        each already asks for a new size and a repaint."""
+        """The text without marks and on one line, made again only when
+        ``text()`` or ``textFormat()`` changed: ``QLabel.setText``,
+        ``clear`` and ``setNum`` are C++ calls a Python override would not
+        hear of, and each already asks for a new size and a repaint."""
         source = (self.text(), self.textFormat())
         if source != self._source:
             self._source = source
@@ -155,26 +191,47 @@ class StatusLabel(QLabel):
         key = (line, width, self.font().toString())
         if key != self._cut_key:
             self._cut_key = key
-            self._cut = self._elide(line, width)
+            self._cut = elide(self.fontMetrics(), line, width)
         return self._cut
 
-    def _elide(self, line: str, width: int) -> str:
-        if not line:
-            return ""
-        fm = self.fontMetrics()
-        # Eliding a huge line measures all of it (96 ms for a million
-        # characters). When no character is narrower than one pixel, a
-        # prefix one character longer than the width in pixels does not
-        # fit either, and Qt cuts it where it would cut the whole.
-        cut = None
-        if len(line) > width + 1:
-            head = line[:max(width, 0) + 1]
-            cut = fm.elidedText(head, Qt.ElideRight, max(width, 0))
-            if cut == head:     # narrow characters: the prefix fitted
-                cut = None
-        if cut is None:
-            cut = fm.elidedText(line, Qt.ElideRight, max(width, 0))
-        return cut if cut else ELLIPSIS
+    def is_cut(self) -> bool:
+        """Whether the label shows less than its text on one line."""
+        return self.shown_text() != self._one_line()
+
+    def shown_tool_tip(self) -> str:
+        """The tooltip the label would show now: while the text is cut, the
+        whole text (its first 20 lines, each at most the width of the
+        screen) and under it the program's tooltip, as HTML; while it is
+        whole, the program's tooltip as it gave it, or ``""`` (RF-8, RF-9,
+        RF-15)."""
+        own = self.toolTip()
+        if not self.is_cut():
+            return own
+        fm = QFontMetrics(QToolTip.font())
+        screen = self.screen()
+        room = (screen.availableGeometry().width() if screen is not None
+                else 1024) - TIP_MARGIN_PX
+        lines = _LINE.split(self.plain_text(), TIP_LINES)
+        shown = [elide(fm, ln, room) for ln in lines[:TIP_LINES]]
+        if len(lines) > TIP_LINES:
+            shown.append(ELLIPSIS)
+        # escaped, so that Qt never reads a text with «<» as format
+        tip = QtGui_Qt.convertFromPlainText("\n".join(shown),
+                                            Qt.WhiteSpaceNormal)
+        if own:
+            tip += own if QtGui_Qt.mightBeRichText(own) else \
+                QtGui_Qt.convertFromPlainText(own, Qt.WhiteSpaceNormal)
+        return tip
+
+    # ------------------------------------------------------------------
+    def event(self, event) -> bool:
+        """A tooltip asked for while the text is cut shows the composed one;
+        any other, as in a QLabel (the program's, or the parent's when it
+        has none)."""
+        if event.type() == QEvent.ToolTip and self.is_cut():
+            QToolTip.showText(event.globalPos(), self.shown_tool_tip(), self)
+            return True
+        return super().event(event)
 
     def paintEvent(self, event) -> None:  # noqa: N802
         painter = QPainter(self)

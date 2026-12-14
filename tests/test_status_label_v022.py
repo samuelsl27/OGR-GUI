@@ -393,7 +393,7 @@ class TestTheText:
     def test_runs_of_breaks_are_one_dot_and_none_at_the_ends(self):
         cases = {"a\n\nb\n": "a · b",
                  "\na\r\nb": "a · b",
-                 "a b c": "a · b · c",
+                 "a\u2028b\u2029c": "a · b · c",
                  "a \n  b": "a · b",
                  "  spaced  ": "  spaced  "}
         for text, want in cases.items():
@@ -440,3 +440,92 @@ class TestTheText:
             lab.setAccessibleName("Overturning blocks")
             name = QAccessible.queryAccessibleInterface(lab).text(QAccessible.Name)
             assert name == "Overturning blocks"
+
+
+def _plain(html):
+    from PySide6.QtGui import QTextDocumentFragment
+    return QTextDocumentFragment.fromHtml(html).toPlainText()
+
+
+class TestTheTooltip:
+    """RF-8, RF-9, RF-15: the whole text while it is cut, and the program's
+    own tooltip under it."""
+
+    NOTES = "Block 3 overturns\nBlock 7 overturns\nBlock 9 slides"
+    OWN = "Blocks that overturn"
+
+    def test_cut_and_no_tooltip_of_its_own(self):
+        with _label(self.NOTES, 60) as lab:
+            assert lab.shown_text().endswith("…")
+            assert _plain(lab.shown_tool_tip()) == self.NOTES
+            assert lab.toolTip() == ""
+
+    def test_cut_and_a_tooltip_of_its_own_under_it(self):
+        with _label(self.NOTES, 60) as lab:
+            lab.setToolTip(self.OWN)
+            assert _plain(lab.shown_tool_tip()) == self.NOTES + "\n" + self.OWN
+            assert lab.toolTip() == self.OWN
+            lab.setToolTip("Notes of the last run")
+            assert _plain(lab.shown_tool_tip()).endswith("\nNotes of the last run")
+
+    def test_whole_it_is_the_programs_or_none(self):
+        with _label(self.NOTES, 2000) as lab:
+            assert not lab.shown_text().endswith("…")
+            assert lab.shown_tool_tip() == ""
+            lab.setToolTip(self.OWN)
+            assert lab.shown_tool_tip() == self.OWN
+
+    def test_marks_of_the_program_stay_and_the_text_is_escaped(self):
+        with _label("a < b and " * 20, 60) as lab:
+            lab.setToolTip("<b>Note</b>")
+            tip = lab.shown_tool_tip()
+            assert "a &lt; b" in tip and "<b>Note</b>" in tip, tip
+            assert _plain(tip).endswith("\nNote")
+        with _label("<b>FS 1.05</b> " + "Block 3; " * 20, 60) as lab:
+            assert _plain(lab.shown_tool_tip()).startswith("FS 1.05 Block 3")
+
+    def test_twenty_lines_and_then_an_ellipsis(self):
+        lines = ["Block %d overturns" % i for i in range(1, 22)]
+        with _label("\n".join(lines), 60) as lab:
+            lab.setToolTip(self.OWN)
+            got = _plain(lab.shown_tool_tip()).split("\n")
+            assert got == lines[:20] + ["…", self.OWN], got
+        with _label("\n".join(lines[:20]), 60) as lab:
+            got = _plain(lab.shown_tool_tip()).split("\n")
+            assert got == lines[:20], got
+
+    def test_a_line_wider_than_the_screen_is_cut(self):
+        from PySide6.QtGui import QFontMetrics
+        from PySide6.QtWidgets import QToolTip
+        with _label(HUGE, 60) as lab:
+            lab.setToolTip(self.OWN + " " + "x" * 50)
+            got = _plain(lab.shown_tool_tip()).split("\n")
+            assert len(got) == 2, len(got)
+            assert got[0].endswith("…") and HUGE.startswith(got[0][:-1])
+            room = lab.screen().availableGeometry().width() - 32
+            assert QFontMetrics(QToolTip.font()).horizontalAdvance(got[0]) <= room
+            assert len(got[0]) > 20
+            assert got[1] == self.OWN + " " + "x" * 50
+
+    def test_a_real_tooltip_event_shows_it_and_whole_the_programs(self):
+        from PySide6.QtCore import QEvent, QPoint
+        from PySide6.QtGui import QHelpEvent
+        from PySide6.QtWidgets import QToolTip
+        with _label(self.NOTES, 60) as lab:
+            lab.show()
+            _app().processEvents()
+            try:
+                ev = QHelpEvent(QEvent.ToolTip, QPoint(5, 5), lab.mapToGlobal(QPoint(5, 5)))
+                QApplication.sendEvent(lab, ev)
+                assert QToolTip.isVisible()
+                assert _plain(QToolTip.text()) == self.NOTES
+                # whole, the event is a QLabel's: the program's tooltip
+                lab.resize(2000, lab.height())
+                lab.setToolTip(self.OWN)
+                ev = QHelpEvent(QEvent.ToolTip, QPoint(5, 5), lab.mapToGlobal(QPoint(5, 5)))
+                QApplication.sendEvent(lab, ev)
+                assert QToolTip.isVisible()
+                assert QToolTip.text() == self.OWN
+            finally:
+                QToolTip.hideText()
+                _app().processEvents()
