@@ -228,7 +228,9 @@ Ningún principio falla.
 - **OGR-CoreBlock** (`eb7d01f`): 1205 casos, 1205 en verde, sus `test_ui_*` incluidos.
 
 **CI** de la [PR #12](https://github.com/samuelsl27/OGR-GUI/pull/12): la propietaria decidió fusionar
-sin esperarla (2026-12-14), con la suite entera en verde aquí y las de los dos programas.
+sin esperarla (2026-12-14), con la suite entera en verde aquí y las de los dos programas. Terminó
+después, sobre el commit `925adfd` (el de la etiqueta), en verde en Linux y Windows (Python 3.11,
+3.12 y 3.13), en macOS (3.12) y la licencia.
 
 ## Dudas abiertas
 
