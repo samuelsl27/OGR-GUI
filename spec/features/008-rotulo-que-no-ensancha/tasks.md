@@ -35,7 +35,7 @@ suite entera en verde. Una tarea cada vez.
     - en `ElidingStatusBar`, el mensaje temporal se corta donde empieza el rótulo;
     - dar 1 000 000 de caracteres y pintar en una imagen, en menos de 400 ms.
   - Hecho cuando: esas clases y la suite entera están en verde.
-- [ ] **T4** El texto: lo dado, los saltos y las marcas — RF-10–RF-12, RF-14
+- [x] **T4** El texto: lo dado, los saltos y las marcas — RF-10–RF-12, RF-14
   - Hace: quitar las marcas según `textFormat()` (`RichText`, `AutoText` con
     `Qt.mightBeRichText`, `MarkdownText`; `PlainText` no) y los casos límite de los saltos.
   - Tests primero:

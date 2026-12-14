@@ -19,6 +19,11 @@ content (``adjustSize()``) grew the same.
 * is at least 6 average characters of its font wide and prefers its text
   on one line up to 60 of them, and is one line of its font high, whatever
   its text (so both grow with a larger system font);
+* shows a text with marks without them (``<b>FS 1.05</b>`` is «FS 1.05»),
+  when a plain label would paint it with format: always with
+  ``Qt.RichText``, never with ``Qt.PlainText``, by ``Qt.mightBeRichText``
+  with ``Qt.AutoText`` (the default), and Markdown's with
+  ``Qt.MarkdownText``;
 * shows a text with line breaks on one line, with « · » for each run of
   breaks;
 * paints itself: all of that line that fits from the start, ending in «…»
@@ -27,7 +32,9 @@ content (``adjustSize()``) grew the same.
 
 What is painted is :meth:`StatusLabel.shown_text`.
 
-``text()`` is always the text the program gave. The label is one line:
+``text()`` is always the text the program gave, marks and breaks
+included, and a screen reader reads it whole without its marks (that of a
+``QLabel``), unless the program gives an accessible name of its own. The label is one line:
 ``setWordWrap`` does not change its size.
 
 Author: Samuel Sáez López (UPCT)
@@ -37,7 +44,8 @@ from __future__ import annotations
 import re
 
 from PySide6.QtCore import QEvent, QSize, Qt
-from PySide6.QtGui import QPainter, QPalette
+from PySide6.QtGui import QPainter, QPalette, QTextDocumentFragment
+from PySide6.QtGui import Qt as QtGui_Qt
 from PySide6.QtWidgets import QLabel
 
 #: The narrowest the label gets, in average characters of its font (RF-2).
@@ -63,6 +71,19 @@ def one_line(text: str) -> str:
     return BREAK.join(p for p in pieces if p)
 
 
+def without_marks(text: str, fmt=Qt.AutoText) -> str:
+    """``text`` as a plain ``QLabel`` with ``fmt`` would show it, without
+    its marks: what it would paint with format loses them, and the rest is
+    returned as it is. Paragraphs and ``<br>`` become line breaks."""
+    if fmt == Qt.PlainText:
+        return text
+    if fmt == Qt.MarkdownText:
+        return QTextDocumentFragment.fromMarkdown(text).toPlainText()
+    if fmt == Qt.RichText or QtGui_Qt.mightBeRichText(text):
+        return QTextDocumentFragment.fromHtml(text).toPlainText()
+    return text
+
+
 class StatusLabel(QLabel):
     """A one-line label whose size does not depend on its text (spec 008)."""
 
@@ -71,22 +92,32 @@ class StatusLabel(QLabel):
         # With marks in a huge text, the mouse over a label with text
         # interaction makes Qt lay out the whole document (plan 008)
         self.setTextInteractionFlags(Qt.NoTextInteraction)
-        self._source = None     # (text, format) the line below is from
-        self._line = ""
+        self._source = None     # (text, format) the two below are from
+        self._plain = ""        # the text without its marks, breaks kept
+        self._line = ""         # and on one line
         self._cut_key = None    # (line, width, font) the cut below is for
         self._cut = ""
 
     # ------------------------------------------------------------------
-    def _one_line(self) -> str:
-        """The text on one line, made again only when ``text()`` or
+    def _prepare(self) -> None:
+        """The text without marks and on one line, made again only when ``text()`` or
         ``textFormat()`` changed: ``QLabel.setText``, ``clear`` and
         ``setNum`` are C++ calls a Python override would not hear of, and
         each already asks for a new size and a repaint."""
         source = (self.text(), self.textFormat())
         if source != self._source:
             self._source = source
-            self._line = one_line(source[0])
+            self._plain = without_marks(*source)
+            self._line = one_line(self._plain)
+
+    def _one_line(self) -> str:
+        self._prepare()
         return self._line
+
+    def plain_text(self) -> str:
+        """The text without its marks, its line breaks kept."""
+        self._prepare()
+        return self._plain
 
     def _margins(self) -> QSize:
         m = self.contentsMargins()

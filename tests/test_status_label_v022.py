@@ -377,3 +377,66 @@ class TestAMillionCharacters:
             lab.grab()
             took = time.perf_counter() - t0
             assert took < 0.4, took
+
+
+class TestTheText:
+    """RF-10, RF-11, RF-12, RF-14: what it gives back, its breaks and its
+    marks."""
+
+    def test_the_text_is_what_was_given_cut_or_not(self):
+        for text in ("<b>FS 1.05</b>", "Block 3\nBlock 7\n", HUGE):
+            with _label(text, 60) as lab:
+                assert lab.text() == text
+                lab.resize(5000, lab.height())
+                assert lab.text() == text
+
+    def test_runs_of_breaks_are_one_dot_and_none_at_the_ends(self):
+        cases = {"a\n\nb\n": "a · b",
+                 "\na\r\nb": "a · b",
+                 "a b c": "a · b · c",
+                 "a \n  b": "a · b",
+                 "  spaced  ": "  spaced  "}
+        for text, want in cases.items():
+            with _label(text, 2000) as lab:
+                assert lab.shown_text() == want, (text, lab.shown_text())
+
+    def test_marks_are_taken_out(self):
+        cases = {"<b>FS 1.05</b>": "FS 1.05",
+                 "FS 1.2 <i>(note)</i>": "FS 1.2 (note)",
+                 "<p>Block 3</p><p>Block 7</p>": "Block 3 · Block 7",
+                 "a < b": "a < b",
+                 "<b></b>": ""}
+        for text, want in cases.items():
+            with _label(text, 2000) as lab:
+                assert lab.shown_text() == want, (text, lab.shown_text())
+
+    def test_the_format_of_the_label_decides_as_in_a_plain_one(self):
+        from PySide6.QtCore import Qt
+        with _label("<b>FS</b>", 2000) as lab:
+            lab.setTextFormat(Qt.PlainText)
+            assert lab.shown_text() == "<b>FS</b>"
+            # with RichText, HTML: an entity is its character, as in a
+            # plain label (where «a < b» is not whole either)
+            lab.setTextFormat(Qt.RichText)
+            lab.setText("x &lt; y")
+            assert lab.shown_text() == "x < y"
+            lab.setTextFormat(Qt.MarkdownText)
+            lab.setText("**FS** 1.05")
+            assert lab.shown_text() == "FS 1.05"
+
+    def test_the_sizes_are_those_of_the_text_without_marks(self):
+        with _label("<b>Filter: blocks with FS below 1.5</b>") as lab:
+            plain = "Filter: blocks with FS below 1.5"
+            assert lab.sizeHint().width() == \
+                lab.fontMetrics().horizontalAdvance(plain) + _hmargins(lab)
+
+    def test_a_screen_reader_reads_the_whole_text_without_marks(self):
+        from PySide6.QtGui import QAccessible
+        with _label("<b>FS 1.05</b> " + "Block 3 overturns; " * 50, 60) as lab:
+            lab.show()
+            name = QAccessible.queryAccessibleInterface(lab).text(QAccessible.Name)
+            assert name.startswith("FS 1.05 Block 3"), name[:40]
+            assert len(name) > 900 and "<b>" not in name
+            lab.setAccessibleName("Overturning blocks")
+            name = QAccessible.queryAccessibleInterface(lab).text(QAccessible.Name)
+            assert name == "Overturning blocks"
