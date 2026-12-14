@@ -1,6 +1,7 @@
 # Spec 008 — Un rótulo de la barra que no ensancha la ventana
 
-> Estado: aprobada (2026-12-14).
+> Estado: hecha (2026-12-14, v0.2.2). Aprobada el 2026-12-14. La propietaria aprobó la spec, el
+> plan y las tareas, y después que se hicieran todas las tareas sin parar en cada puerta.
 
 ## Contexto y objetivo
 
@@ -103,19 +104,24 @@ Principios de las [referencias de diseño](../../constitution/referencias-de-dis
 Lista de comprobación (se marca al validar):
 
 **Toda pieza**
-- [ ] No importa el núcleo ni ningún programa; lo que es de un programa llega como argumento.
-- [ ] Sus textos pasan por `tr()` y tienen su español en `i18n/es.py`; ningún texto queda fuera del
-      censo (`testing/texts`) sin una excepción con su porqué.
-- [ ] Sus colores salen de `theme_color()`; probada en los dos temas.
-- [ ] Probada sin pantalla, sin `exec()` y sin dejar estado (regla 5).
+- [x] No importa el núcleo ni ningún programa; lo que es de un programa llega como argumento
+      (`test_layering_v010`; el texto, la ayuda y el estilo los da el programa).
+- [x] Sus textos pasan por `tr()` y tienen su español en `i18n/es.py`; ningún texto queda fuera del
+      censo (`testing/texts`) sin una excepción con su porqué. No tiene textos suyos: «…» y « · »
+      son signos, y el censo no cambia.
+- [x] Sus colores salen de `theme_color()`; probada en los dos temas. No tiene colores suyos: pinta
+      con la paleta y la hoja que le dan; `warning` medido en los píxeles en los dos temas.
+- [x] Probada sin pantalla, sin `exec()` y sin dejar estado (regla 5).
 
 **Barra de estado, leyenda, gráfico**
-- [ ] El color nunca va solo; la leyenda lleva números, unidad y lo que representa.
-- [ ] Lo que no cabe se corta con «…» y se puede leer entero.
-- [ ] Un gráfico informativo es no modal.
+- [x] El color nunca va solo; la leyenda lleva números, unidad y lo que representa. No aplica: el
+      rótulo no usa el color; el que pone el programa va siempre con su texto.
+- [x] Lo que no cabe se corta con «…» y se puede leer entero: en la ayuda, hasta 20 líneas (RF-15);
+      el resto, en `text()` y donde el programa lo ofrezca.
+- [x] Un gráfico informativo es no modal. No aplica: no es un gráfico.
 
 **Y siempre**
-- [ ] Ninguno de los patrones de «Lo que no se hace».
+- [x] Ninguno de los patrones de «Lo que no se hace».
 
 ## Qué cambia para los programas
 
@@ -173,6 +179,56 @@ programa que no la usa no nota nada.
 - La lista de diseño marcada.
 - El changelog de la 0.2.2 dice qué se encontró (las cifras de arriba) y qué tiene que cambiar cada
   programa; `docs/consumidores.md` al día.
+
+## Validación
+
+2026-12-14, en la rama `dev/008-rotulo-que-no-ensancha` (Windows, PySide6 del `.venv`). La suite
+entera, sin filtrar y sin fugas, da **639 casos y 639 en verde**, en serie y con `--jobs 4`. Los
+tests son los 35 casos de `tests/test_status_label_v022.py`. Cada clase se vio en rojo antes del
+código, menos las de color (`TestItIsPaintedLikeALabel`), que comprueban que el rótulo sigue
+pintando como un `QLabel` y pasan también con el de partida.
+
+| RF | Test que lo cubre | Resultado |
+|---|---|---|
+| RF-1 | `TestTheSizesOfTheLabel.test_it_is_a_label`; `TestTheText.test_the_text_is_what_was_given_cut_or_not` | verde |
+| RF-2 | `TestTheSizesOfTheLabel.test_the_minimum_is_six_average_characters_and_one_line`; `TestTheWindowDoesNotGrow.test_ten_characters_or_a_million_give_the_same_minimum` | verde |
+| RF-3 | `TestTheSizesOfTheLabel.test_the_preferred_width_is_the_text_up_to_sixty`, `test_a_short_text_prefers_the_minimum`; `TestTheWindowDoesNotGrow.test_a_window_fitted_to_its_content_stops_at_the_cap` | verde |
+| RF-4 | `TestTheSizesOfTheLabel.test_the_minimum_is_six_average_characters_and_one_line`, `test_line_breaks_are_measured_on_one_line` | verde |
+| RF-5 | `TestTheWindowDoesNotGrow` (sus cuatro casos, con el control de un `QLabel` corriente) | verde |
+| RF-6 | `TestWhatDoesNotFitIsCut.test_a_long_text_starts_as_the_whole_and_ends_in_an_ellipsis`, `test_spanish_letters_are_never_split`, `test_less_room_than_six_characters`, `test_an_empty_text_shows_nothing` | verde |
+| RF-7 | `TestWhatDoesNotFitIsCut.test_a_wider_label_shows_more_and_then_all`, `test_a_new_text_or_a_larger_font_is_cut_again`; `TestTheSizesOfTheLabel.test_a_larger_font_widens_both_with_it`, `test_a_change_not_made_through_python_is_seen` | verde |
+| RF-8 | `TestTheTooltip.test_cut_and_no_tooltip_of_its_own`, `test_cut_and_a_tooltip_of_its_own_under_it`, `test_marks_of_the_program_stay_and_the_text_is_escaped`, `test_a_real_tooltip_event_shows_it_and_whole_the_programs` | verde |
+| RF-9 | `TestTheTooltip.test_whole_it_is_the_programs_or_none`, `test_a_real_tooltip_event_shows_it_and_whole_the_programs` | verde |
+| RF-10 | `TestTheText.test_the_text_is_what_was_given_cut_or_not` | verde |
+| RF-11 | `TestTheText.test_runs_of_breaks_are_one_dot_and_none_at_the_ends`; `TestTheSizesOfTheLabel.test_line_breaks_are_measured_on_one_line`; `TestTheTooltip.test_twenty_lines_and_then_an_ellipsis` (la ayuda conserva los saltos) | verde |
+| RF-12 | `TestTheText.test_marks_are_taken_out`, `test_the_format_of_the_label_decides_as_in_a_plain_one`, `test_the_sizes_are_those_of_the_text_without_marks` | verde |
+| RF-13 | `TestItIsPaintedLikeALabel.test_the_warning_colour_of_each_theme`, `test_a_disabled_label_paints_with_the_disabled_colours` | verde |
+| RF-14 | `TestTheText.test_a_screen_reader_reads_the_whole_text_without_marks` | verde |
+| RF-15 | `TestTheTooltip.test_twenty_lines_and_then_an_ellipsis`, `test_a_line_wider_than_the_screen_is_cut` | verde |
+| NF rendimiento | `TestAMillionCharacters.test_given_and_painted_within_the_threshold` | verde |
+| Caso límite: la barra | `TestItIsPaintedLikeALabel.test_the_bar_still_cuts_its_message_where_the_label_begins` | verde |
+
+**La lista de diseño** está marcada arriba, mirando la pieza. Hay capturas sin pantalla
+(`QT_QPA_FONTDIR=C:/Windows/Fonts`) en los dos temas, de una `OgrStatusBar` de 1366 px con 10 000
+avisos de vuelco en un rótulo de color `warning` con su ayuda propia:
+- La ventana pide 642 px de mínimo, los de la barra de serie.
+- El rótulo enseña «Bloque 1 vuelca en la muestra 0 · Bloque 2 vuelca en la muestr…» al final de la
+  barra.
+- La ayuda da 20 líneas, «…» y, debajo, «Bloques que vuelcan».
+- La ayuda toma la hoja del rótulo, como la de un `QLabel` corriente (Qt la hereda del widget): en
+  el tema oscuro su texto sale en el color `warning`, legible sobre el fondo de la ayuda.
+
+Ningún principio falla.
+
+**Las suites de los programas que fijan `ogr-gui`**, contra este árbol (por delante en el
+`PYTHONPATH`; `ogr_ui` 0.2.2.dev0 desde `GUI/OGR-GUI`):
+
+- **OGR FEM2D** (`44630ec`), con `--jobs 4`: 2401 casos, 2400 en verde. Falla
+  `test_the_installed_one`, como tiene que fallar contra otro árbol (fija la v0.2.0).
+- **OGR-CoreBlock** (`eb7d01f`): 1205 casos, 1205 en verde, sus `test_ui_*` incluidos.
+
+**CI** de la [PR #12](https://github.com/samuelsl27/OGR-GUI/pull/12): la propietaria decidió fusionar
+sin esperarla (2026-12-14), con la suite entera en verde aquí y las de los dos programas.
 
 ## Dudas abiertas
 

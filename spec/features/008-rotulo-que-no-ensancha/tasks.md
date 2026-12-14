@@ -65,7 +65,7 @@ suite entera en verde. Una tarea cada vez.
     - la fila de `ogr_ui/widgets/` en la tabla «Estructura» de `AGENTS.md`.
   - Hecho cuando: los archivos dicen lo mismo que la spec y el plan, y la suite entera está en
     verde.
-- [ ] **T7** Validación final — todos los RF
+- [x] **T7** Validación final — todos los RF
   - Hecho cuando:
     - cada RF tiene su test en verde en la tabla «Validación» de la spec;
     - la lista de diseño está marcada, con capturas en los dos temas de una barra con un texto

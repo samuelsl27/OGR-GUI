@@ -1,4 +1,4 @@
-# OGR GUI 0.2.2 — sin publicar
+# OGR GUI 0.2.2 — 2026-12-14
 
 Un cambio compatible, la [spec 008](../../spec/features/008-rotulo-que-no-ensancha/spec.md): **un
 rótulo de la barra que no ensancha la ventana**. Lo avisó OGR SupraBlock el 2026-12-14
