@@ -98,6 +98,7 @@ class TestTheWindowDoesNotGrow:
 
     def test_the_control_a_plain_label_does_grow(self):
         from PySide6.QtWidgets import QLabel
+        _app()      # a widget before the application is a fatal error of Qt
         with _window(QLabel(), width=800) as (w, bar, lab):
             short = self._hints(lab, w, "FS = 1.25")
             huge = self._hints(lab, w, HUGE)

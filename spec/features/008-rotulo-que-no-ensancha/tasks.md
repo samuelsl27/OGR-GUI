@@ -57,7 +57,7 @@ suite entera en verde. Una tarea cada vez.
       ayuda del programa, entera, debajo;
     - un evento de ayuda real enseña la compuesta, y sin nada que enseñar no se ve ninguna.
   - Hecho cuando: esas clases y la suite entera están en verde.
-- [ ] **T6** Documentación de la versión — todos los RF
+- [x] **T6** Documentación de la versión — todos los RF
   - Hace:
     - `docs/changelog/PENDIENTE_v0.2.2.md` completo: qué se encontró, qué hace la pieza y qué tiene
       que cambiar cada programa (OGR-CoreBlock, SupraBlock, InfraBlock), como dice la spec;
