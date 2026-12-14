@@ -8,7 +8,7 @@ suite entera en verde. Una tarea cada vez.
     `docs/changelog/PENDIENTE_v0.2.2.md` con lo que se encontró (las cifras del defecto, de la
     spec).
   - Hecho cuando: `test_version_v010` y la suite entera están en verde.
-- [ ] **T2** Los tamaños: la ventana no crece — RF-1–RF-5
+- [x] **T2** Los tamaños: la ventana no crece — RF-1–RF-5
   - Hace: `StatusLabel(QLabel)` en `ogr_ui/widgets/status_label.py`, exportada desde
     `ogr_ui.widgets`, con su `minimumSizeHint` y su `sizeHint`. El texto de una línea solo con los
     saltos de RF-11 (las marcas, en T4), guardado y rehecho cuando cambian `text()` o
