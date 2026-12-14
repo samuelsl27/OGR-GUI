@@ -17,7 +17,9 @@
 
 ## En curso
 
-Nada. La spec 007, del 2026-12-07, está hecha.
+| Spec | Estado | Qué |
+|---|---|---|
+| [008 — Un rótulo de la barra que no ensancha la ventana](../features/008-rotulo-que-no-ensancha/spec.md) | Aprobada (2026-12-14) | Un rótulo de una línea que no ensancha la ventana: mínimo de 6 caracteres y preferido de hasta 60, corta con «…» y da el texto entero en su ayuda. Lo avisa OGR SupraBlock (R01-36: con 10 000 avisos la ventana pedía 2 247 240 px y el programa abortaba); lo necesita también OGR InfraBlock |
 
 ## Pendiente de decidir
 
