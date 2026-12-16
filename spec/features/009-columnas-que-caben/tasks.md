@@ -37,7 +37,7 @@ suite entera en verde. Una tarea cada vez.
   - Hace: el changelog completo, `docs/consumidores.md`, `roadmap.md`, la tabla «Estructura» de
     `AGENTS.md` y el docstring de `ogr_ui.testing`.
   - Hecho cuando: dicen lo mismo que la spec y el plan, y la suite entera está en verde.
-- [ ] **T8** Validación final — todos los RF
+- [x] **T8** Validación final — todos los RF
   - Hecho cuando: cada RF tiene su test en verde en la tabla «Validación» de la spec; la lista de
     diseño está marcada; la suite entera pasa sin filtrar y sin fugas, en serie y con `--jobs 4`; las
     suites de OGR FEM2D y de OGR-CoreBlock se han corrido contra este árbol; la CI de la PR está en

@@ -1,4 +1,4 @@
-# OGR GUI 0.2.3 — sin publicar
+# OGR GUI 0.2.3 — 2026-12-16
 
 Un cambio compatible, la [spec 009](../../spec/features/009-columnas-que-caben/spec.md): **columnas
 de tabla que se leen enteras**. Lo pidió OGR SupraBlock el 2026-12-16
@@ -91,6 +91,10 @@ Lo que hacen las de los tests:
   cuadratín. El ajuste y el detector miden igual, así que los tests pasan también así (comprobado con
   la carpeta de letras escondida), pero no miden lo que vería el ingeniero: por eso
   `interface_fonts()`.
+- **Las suites de los programas, contra el árbol de la 0.2.3**: OGR FEM2D, 2962 de 2965 (el que
+  falla por fijar otra versión y dos de tiempos que, solos, pasan); OGR-CoreBlock, 1222 de 1231 (uno
+  que necesita git y ocho de tiempos con la máquina ocupada, que no se repitieron: la propietaria
+  decidió cerrar sin esperar a tenerla libre). El detalle, en la validación de la spec.
 - **Ajustar 100 000 filas y 10 columnas** tarda unos 125 ms en este PC (la primera vez, 187), con la
   muestra de 500 filas.
 

@@ -1,7 +1,7 @@
 # Spec 009 — Columnas de tabla que se leen enteras
 
-> Estado: aprobada (2026-12-16). La propietaria pasó la petición de SupraBlock y pidió el encargo
-> entero, hasta cerrar la petición, sin parar en cada puerta.
+> Estado: hecha (2026-12-16, v0.2.3). Aprobada el 2026-12-16: la propietaria pasó la petición de
+> SupraBlock y pidió el encargo entero, hasta cerrar la petición, sin parar en cada puerta.
 
 ## Contexto y objetivo
 
@@ -157,18 +157,24 @@ Principios de las [referencias de diseño](../../constitution/referencias-de-dis
 Lista de comprobación (se marca al validar):
 
 **Toda pieza**
-- [ ] No importa el núcleo ni ningún programa; lo que es de un programa llega como argumento.
-- [ ] Sus textos pasan por `tr()` y tienen su español en `i18n/es.py`; ningún texto queda fuera del
-      censo (`testing/texts`) sin una excepción con su porqué.
-- [ ] Sus colores salen de `theme_color()`; probada en los dos temas.
-- [ ] Probada sin pantalla, sin `exec()` y sin dejar estado (regla 5).
+- [x] No importa el núcleo ni ningún programa; lo que es de un programa llega como argumento
+      (`test_layering_v010`; la tabla, sus columnas elásticas y sus suelos los da el programa).
+- [x] Sus textos pasan por `tr()` y tienen su español en `i18n/es.py`; ningún texto queda fuera del
+      censo (`testing/texts`) sin una excepción con su porqué. No tiene textos suyos: «…» es un
+      signo, y el censo no cambia.
+- [x] Sus colores salen de `theme_color()`; probada en los dos temas. No tiene colores suyos: la
+      cabecera la pinta la hoja del tema; las medidas, probadas en los dos.
+- [x] Probada sin pantalla, sin `exec()` y sin dejar estado (regla 5): las letras, el tema y la hoja
+      se restauran.
 
 **Tabla, lista**
-- [ ] Lo que no cabe se corta con «…» y se puede leer entero.
-- [ ] Una ventana no cambia de tamaño mientras se usa (la tabla se desplaza).
+- [x] Lo que no cabe se corta con «…» y se puede leer entero: la cabecera estrechada a mano, línea
+      a línea, y entera en su ayuda (RF-14); la entrada de una lista, en su ayuda (RF-17).
+- [x] Una ventana no cambia de tamaño mientras se usa: sin sitio, la tabla se desplaza (RF-7); con
+      `adjust`, se abre 8 caracteres más ancha que su contenido.
 
 **Y siempre**
-- [ ] Ninguno de los patrones de «Lo que no se hace».
+- [x] Ninguno de los patrones de «Lo que no se hace».
 
 ## Qué cambia para los programas
 
@@ -221,7 +227,71 @@ programa que no la usa no nota nada.
 
 ## Validación
 
-(Se escribe al validar.)
+2026-12-16, en la rama `dev/009-columnas-que-caben` (Windows, PySide6 6.12.0 del `.venv`). La suite
+entera, sin filtrar y sin fugas, da **669 casos y 669 en verde**, en serie y con `--jobs 4`. Los
+tests nuevos son los 30 casos de `tests/test_columns_v023.py`, con Segoe UI cargada por
+`interface_fonts`; con la carpeta de letras escondida (Qt sin ninguna letra) pasan también.
+
+| RF | Test que lo cubre | Resultado |
+|---|---|---|
+| RF-1 | `TestTheWidthOfEachColumn.test_it_fits_a_table_only_and_once` | verde |
+| RF-2 | `TestTheControlsCutAndTheFittingDoesNot` (sus tres casos); `TestTheHeader.test_nineteen_long_headers_control_and_fitting`, `test_a_header_without_spaces_takes_its_width`, `test_on_one_line_when_the_program_says_so` | verde |
+| RF-3 | `TestTheWidthOfEachColumn.test_a_wide_row_out_of_sight_counts`, `test_a_large_table_is_measured_on_a_sample_and_the_rows_named` | verde |
+| RF-4 | `TestTheControlsCutAndTheFittingDoesNot.test_a_number_box_whose_text_grows`; `TestWhenItMeasuresAgain.test_boxes_that_change_what_they_show_in_both_themes` | verde |
+| RF-5 | `TestTheWidthOfEachColumn.test_a_floor_for_a_column_with_no_rows` | verde |
+| RF-6 | `TestTheWidthOfEachColumn.test_the_room_left_is_shared_among_all_one_or_none`; `TestTheControlsCutAndTheFittingDoesNot.test_a_last_section_stretched_and_the_room_shared` | verde |
+| RF-7 | `TestTheWidthOfEachColumn.test_without_room_the_table_scrolls_and_cuts_nothing`; `TestTheControlsCutAndTheFittingDoesNot.test_a_stretched_column` | verde |
+| RF-8 | `TestWhenItMeasuresAgain.test_a_new_model_rows_and_headers` | verde |
+| RF-9 | `TestWhenItMeasuresAgain.test_boxes_that_change_what_they_show_in_both_themes`; `TestTheControlsCutAndTheFittingDoesNot.test_a_number_box_whose_text_grows` (con las señales bloqueadas) | verde |
+| RF-10 | `TestWhenItMeasuresAgain.test_a_larger_font`; `TestTheWidthOfEachColumn.test_the_room_left_is_shared_among_all_one_or_none` (el tamaño) | verde |
+| RF-11 | `TestWhenItMeasuresAgain.test_a_width_dragged_is_kept_until_the_columns_change` | verde |
+| RF-12 | `TestTheHeader.test_on_two_lines_and_the_model_keeps_it_whole_in_both_themes`, `test_nineteen_long_headers_control_and_fitting`, `test_on_one_line_when_the_program_says_so` | verde |
+| RF-13 | `TestTheHeader.test_on_two_lines_and_the_model_keeps_it_whole_in_both_themes` | verde |
+| RF-14 | `TestTheHeader.test_a_header_narrowed_by_hand_says_itself_whole`, `test_each_line_is_cut_with_an_ellipsis` | verde |
+| RF-15 | `TestTheHeader.test_a_header_of_the_program_is_kept`, `test_hidden_columns_sorting_and_a_hidden_header_are_kept` | verde |
+| RF-16 | `TestTheWidthOfEachColumn.test_the_table_asks_for_its_content_and_its_window_opens_at_it` | verde |
+| RF-17 | `TestTheList.test_as_wide_as_its_longest_entry_each_whole_in_its_tooltip` | verde |
+| RF-18 | `TestTheDetector` (sus cuatro primeros casos) | verde |
+| RF-19 | `TestTheDetector.test_the_fonts_are_put_back` | verde |
+| NF rendimiento | `TestTheWidthOfEachColumn.test_a_hundred_thousand_rows_within_the_threshold` (unos 125 ms en este PC) | verde |
+| Casos límite | `TestWhenItMeasuresAgain.test_a_table_deleted_with_its_fitting_pending`; `TestTheWidthOfEachColumn.test_it_fits_a_table_only_and_once` (dos llamadas) | verde |
+
+**Lo que se encontró al validar**: Qt mide una sección de la cabecera en negrita
+(`QHeaderView::sectionSizeFromContents`), porque pinta así la sección resaltada. La copia de
+SupraBlock medía sin negrita: 180 px para «Force to Prevent Toppling (kN/m)» cuando Qt pide 191. La
+pieza y el detector miden como Qt (`header_font`); lo comprueba
+`test_on_one_line_when_the_program_says_so`, que compara con la medida de Qt.
+
+**La lista de diseño** está marcada arriba, mirando la pieza. Hay capturas sin pantalla con Segoe UI
+9, en los dos temas, de una tabla de 1100 px con siete columnas: tres cabeceras de fuerzas en dos
+líneas, una casilla numérica con «-123456.75 kPa», una lista con «Joint 4 (45/052) · cohesion (kPa)»
+que se queda con lo que sobra, y una fila elegida (su cabecera en negrita cabe). `cuts` no encuentra
+nada en ninguna de las dos.
+
+**Las suites de los programas que fijan `ogr-gui`**, contra este árbol (por delante en el
+`PYTHONPATH`; `ogr_ui` 0.2.3.dev0 desde `GUI/OGR-GUI`):
+
+- **OGR FEM2D** (`3f62ef3`), con `--jobs 4`: 2965 casos, 2962 en verde. Falla
+  `test_the_installed_one`, como tiene que fallar contra otro árbol (fija la v0.2.0). Fallaron
+  también `test_the_default_grace_stops_between_stages` y `test_during_the_ssr`, de tiempos, con la
+  suite de OGR-CoreBlock corriendo a la vez; sus dos archivos, solos, dan 11 de 11.
+- **OGR-CoreBlock** (`c1416a6`, su `main`, exportado sin git porque su copia de trabajo tenía cambios
+  de otra sesión): 1231 casos, 1222 en verde. Los 9 que fallan no son de `ogr_ui`: ocho son de
+  tiempos (el runner avisaba «CPU 100 % busy», con la suite de FEM2D a la vez) y
+  `test_the_listing_uses_git_and_falls_back_to_the_tree` necesita git.
+  **Los ocho de tiempos no se repitieron solos.** Son `test_geometry_batches` (el de cien
+  partes), `test_rule9` (dos, el del millón de caracteres y el del repositorio entero), `test_statistics_batches`, `test_strength_batches`,
+  `test_support_batches`, `test_ui_editors_timing` y `test_ui_stereonet_output` (el arrastre con
+  veinte planos: 1380 ms para 30 pasos, con 1 s de tope). Para repetirlos hacía falta la máquina
+  libre, y otras sesiones lanzaban sus suites de FEM2D y de CoreBlock una tras otra. Un intento con
+  solo esos archivos coincidió con la suite de CoreBlock de otra sesión durante unos 20 s, y fallaron
+  los dos de geometría (el de cien partes y el de sesenta): no vale como corrida limpia, y pudo enturbiar los tiempos de aquella. La
+  propietaria decidió cerrar sin esperar (2026-12-16). Ninguno de los ocho mide una tabla: son de
+  cálculo, de la regla 9, del editor de bulones y de la estereográfica. Queda que OGR-CoreBlock los vea
+  en verde al subir su `[gui]` a la `v0.2.3`.
+
+**CI** de la [PR #14](https://github.com/samuelsl27/OGR-GUI/pull/14), sobre el commit `cb6b5dd`: en
+verde en Linux y Windows (Python 3.11, 3.12 y 3.13), en macOS (3.12) y la licencia.
 
 ## Dudas abiertas
 
