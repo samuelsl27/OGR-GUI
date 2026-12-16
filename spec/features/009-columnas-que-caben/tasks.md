@@ -33,7 +33,7 @@ suite entera en verde. Una tarea cada vez.
   - Tests primero: la lista tan ancha como su entrada más larga, la ayuda de cada una, y otra vez al
     añadir una.
   - Hecho cuando: esa clase y la suite entera están en verde.
-- [ ] **T7** Documentación de la versión — todos los RF
+- [x] **T7** Documentación de la versión — todos los RF
   - Hace: el changelog completo, `docs/consumidores.md`, `roadmap.md`, la tabla «Estructura» de
     `AGENTS.md` y el docstring de `ogr_ui.testing`.
   - Hecho cuando: dicen lo mismo que la spec y el plan, y la suite entera está en verde.
