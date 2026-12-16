@@ -3,7 +3,7 @@
 En orden de dependencia. Cada tarea ≤ 30 min, tests primero, y se marca `[x]` al terminarla con la
 suite entera en verde. Una tarea cada vez.
 
-- [ ] **T1** La versión de desarrollo — ninguno (preparación)
+- [x] **T1** La versión de desarrollo — ninguno (preparación)
   - Hace: `0.2.3.dev0` en `pyproject.toml` y en `ogr_ui/__init__.py`, y el esqueleto de
     `docs/changelog/PENDIENTE_v0.2.3.md` con lo que se encontró.
   - Hecho cuando: `test_version_v010` y la suite entera están en verde.
