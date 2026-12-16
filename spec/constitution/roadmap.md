@@ -18,7 +18,10 @@
 
 ## En curso
 
-Nada. La spec 008, del 2026-12-14, está hecha.
+- [Spec 009 — Columnas de tabla que se leen enteras](../features/009-columnas-que-caben/spec.md)
+  (0.2.3): `ogr_ui.columns` (`fit_columns`, la cabecera en dos líneas, `open_at_table_size`,
+  `fit_list`) y `ogr_ui.testing.columns` (`cuts`, `interface_fonts`). Lo pide OGR SupraBlock
+  (R01-14), con copia a InfraBlock y a OGR-CoreBlock.
 
 ## Pendiente de decidir
 
