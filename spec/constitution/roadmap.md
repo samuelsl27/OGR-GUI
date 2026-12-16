@@ -15,10 +15,11 @@
 | [006 — En la entrada X,Y, la coma separa y el punto es el decimal](../features/006-coma-separa-coordenadas/spec.md) | 0.2.0 (2026-11-28) | Incompatible: la entrada X,Y lee solo `x.x,x.x`; deja de leer la coma decimal, el espacio solo y el punto y coma. D-7 enmendado. Con la gemela de Slip2D 0.1.506: `ContourSettings.automatic` en Viridis |
 | [007 — El buscador de órdenes](../features/007-buscador-de-ordenes/spec.md) | 0.2.1 (2026-12-07) | Ctrl+K y «Find Command...» / «Buscar orden...» (`ogr_ui.command_search`): encuentra por su nombre, en el idioma activo y en inglés (`tr_key` o el diccionario), sin mayúsculas ni tildes y tolerando la última letra, toda acción de la barra de menús real, dinámicas incluidas, y la ejecuta; las deshabilitadas, con su motivo y sin ejecutarse. `ogr_ui.testing.commands` para los tests. Lo piden OGR SupraBlock e InfraBlock |
 | [008 — Un rótulo de la barra que no ensancha la ventana](../features/008-rotulo-que-no-ensancha/spec.md) | 0.2.2 (2026-12-14) | `ogr_ui.widgets.StatusLabel`: un rótulo de una línea cuyo tamaño no depende de su texto (mínimo de 6 caracteres, preferido hasta 60), que corta con «…», enseña los saltos como « · » y sin marcas, y da el texto entero en su ayuda mientras se ve cortado (20 líneas como mucho, al ancho de la pantalla). Lo avisa OGR SupraBlock (R01-36: con 10 000 avisos la ventana pedía 2 247 240 px y el programa abortaba) |
+| [009 — Columnas de tabla que se leen enteras](../features/009-columnas-que-caben/spec.md) | 0.2.3 (2026-12-16) | `ogr_ui.columns`: `fit_columns(tabla)` da a cada columna el ancho de su contenido y de su cabecera (una casilla de una celda, por lo que enseña), reparte lo que sobra entre las columnas que se elijan, se desplaza si falta sitio, pinta en dos líneas la cabecera más ancha que su contenido y conserva el ancho que arrastra el usuario; `open_at_table_size` y `fit_list`. `ogr_ui.testing.columns` (`cuts`, `interface_fonts`) para los tests. Lo pide OGR SupraBlock (R01-14: «0 kF», «Facto…», 19 columnas en 3 061 px) |
 
 ## En curso
 
-Nada. La spec 008, del 2026-12-14, está hecha.
+Nada. La spec 009, del 2026-12-16, está hecha.
 
 ## Pendiente de decidir
 

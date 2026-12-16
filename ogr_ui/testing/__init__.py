@@ -5,4 +5,6 @@ call on its own package and its own window: :mod:`ogr_ui.testing.texts`
 (every visible text through ``tr()``, every key translated) and
 :mod:`ogr_ui.testing.menus` (every action in a menu, every disabled entry
 saying why). And, since 0.2.1, :mod:`ogr_ui.testing.commands`: the command
-search driven with the keyboard, without a screen."""
+search driven with the keyboard, without a screen; since 0.2.3,
+:mod:`ogr_ui.testing.columns`: what a table or a list does not show whole,
+and the interface font of Windows off screen."""
