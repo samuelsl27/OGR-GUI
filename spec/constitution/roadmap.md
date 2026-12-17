@@ -16,17 +16,12 @@
 | [007 — El buscador de órdenes](../features/007-buscador-de-ordenes/spec.md) | 0.2.1 (2026-12-07) | Ctrl+K y «Find Command...» / «Buscar orden...» (`ogr_ui.command_search`): encuentra por su nombre, en el idioma activo y en inglés (`tr_key` o el diccionario), sin mayúsculas ni tildes y tolerando la última letra, toda acción de la barra de menús real, dinámicas incluidas, y la ejecuta; las deshabilitadas, con su motivo y sin ejecutarse. `ogr_ui.testing.commands` para los tests. Lo piden OGR SupraBlock e InfraBlock |
 | [008 — Un rótulo de la barra que no ensancha la ventana](../features/008-rotulo-que-no-ensancha/spec.md) | 0.2.2 (2026-12-14) | `ogr_ui.widgets.StatusLabel`: un rótulo de una línea cuyo tamaño no depende de su texto (mínimo de 6 caracteres, preferido hasta 60), que corta con «…», enseña los saltos como « · » y sin marcas, y da el texto entero en su ayuda mientras se ve cortado (20 líneas como mucho, al ancho de la pantalla). Lo avisa OGR SupraBlock (R01-36: con 10 000 avisos la ventana pedía 2 247 240 px y el programa abortaba) |
 | [009 — Columnas de tabla que se leen enteras](../features/009-columnas-que-caben/spec.md) | 0.2.3 (2026-12-16) | `ogr_ui.columns`: `fit_columns(tabla)` da a cada columna el ancho de su contenido y de su cabecera (una casilla de una celda, por lo que enseña), reparte lo que sobra entre las columnas que se elijan, se desplaza si falta sitio, pinta en dos líneas la cabecera más ancha que su contenido y conserva el ancho que arrastra el usuario; `open_at_table_size` y `fit_list`. `ogr_ui.testing.columns` (`cuts`, `interface_fonts`) para los tests. Lo pide OGR SupraBlock (R01-14: «0 kF», «Facto…», 19 columnas en 3 061 px) |
+| [010 — Buscar por más que el nombre, y la lupa que sigue al tema](../features/010-buscar-por-mas-que-el-nombre/spec.md) | 0.2.4 (2026-12-17) | `search_words` en una acción: palabras en inglés, comparadas también traducidas, después de todo lo que se encuentra por el nombre y nunca a la vista; la lupa del buscador se rehace al cambiar el tema en vivo. Lo piden OGR SupraBlock (R01-19: «CSV» no encontraba «Importar juntas...») y OGR InfraBlock (I-001 T33: la lupa negra sobre la barra oscura) |
+| [011 — La última carpeta del programa y la ventana de un proyecto nuevo](../features/011-carpeta-y-ventana-del-programa/spec.md) | 0.2.4 (2026-12-17) | `file_folders.attach(window, preferences, project_path)`: la carpeta de la ventana, la del proyecto, la última del programa y Documentos; `ogr_ui.window_places` abre la ventana de un proyecto nuevo con el tamaño y el estado de la usada la última, desplazada 32 px, o como la última cerrada. Lo pide OGR SupraBlock (R01-15), con copia a InfraBlock |
 
 ## En curso
 
-Dos specs para la 0.2.4, aprobadas el 2026-12-17 y hechas en la rama `dev/010-011-buscador-carpetas-y-ventanas`, sin etiquetar:
-
-| Spec | Qué | Lo pide |
-|---|---|---|
-| [010 — Buscar por más que el nombre, y la lupa que sigue al tema](../features/010-buscar-por-mas-que-el-nombre/spec.md) | `search_words` en una acción, buscadas después del nombre y sin enseñarse; la lupa del buscador se rehace al cambiar el tema en vivo | OGR SupraBlock (R01-19, 2026-12-16); OGR InfraBlock (I-001 T33, 2026-12-08) |
-| [011 — La última carpeta del programa y la ventana de un proyecto nuevo](../features/011-carpeta-y-ventana-del-programa/spec.md) | `file_folders` con el gancho `project_path` y la última carpeta del programa en sus `Preferences`; una pieza que coloca una ventana de proyecto nueva como la usada la última | OGR SupraBlock (R01-15, 2026-12-16), con copia a InfraBlock |
-
-La spec 009, del 2026-12-16, está hecha.
+Nada. Las specs 010 y 011, del 2026-12-17, están hechas.
 
 ## Pendiente de decidir
 

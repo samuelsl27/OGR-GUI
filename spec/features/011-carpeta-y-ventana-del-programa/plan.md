@@ -37,7 +37,7 @@ Sin código. Cada apartado dice qué RF cubre.
 - `ogr_ui/file_folders.py` — `attach`, `LAST_FOLDER_KEY`, los cuatro pasos.
 - `ogr_ui/window_places.py` — nuevo.
 - `ogr_ui/__init__.py` y `pyproject.toml` — 0.2.4.dev0 al empezar y 0.2.4 al etiquetar.
-- `docs/changelog/PENDIENTE_v0.2.4.md`, `docs/consumidores.md`, `roadmap.md` y la tabla «Estructura» de `AGENTS.md`.
+- `docs/changelog/PENDIENTE_v0.2.4.md` (`CHANGELOG_v0.2.4.md` al etiquetar), `docs/consumidores.md`, `roadmap.md` y la tabla «Estructura» de `AGENTS.md`.
 - `ogr_ui/i18n/es.py` — nada: no hay textos.
 
 ## Interfaces

@@ -15,7 +15,7 @@ suite entera en verde. Una tarea cada vez. Sale en la 0.2.4 con la spec 010.
   - Tests primero: `TestTheWindowOfANewProject`.
   - Hecho cuando: esa clase y la suite entera están en verde.
 - [x] **T4** Documentación de la versión — las specs 010 y 011
-  - Hace: `docs/changelog/PENDIENTE_v0.2.4.md`, `docs/consumidores.md`, `roadmap.md` y la tabla «Estructura» de
+  - Hace: `docs/changelog/PENDIENTE_v0.2.4.md` (`CHANGELOG_v0.2.4.md` al etiquetar), `docs/consumidores.md`, `roadmap.md` y la tabla «Estructura» de
     `AGENTS.md`.
   - Hecho cuando: dicen lo mismo que las specs y los planes, y la suite entera está en verde.
 - [x] **T5** Validación final — todos los RF

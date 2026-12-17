@@ -1,4 +1,4 @@
-# OGR GUI 0.2.4 — sin etiquetar (rama `dev/010-011-buscador-carpetas-y-ventanas`)
+# OGR GUI 0.2.4 — 2026-12-17
 
 Dos cambios compatibles, los tres avisos a OGR-GUI que seguían abiertos en `Block/Promps/` el 2026-12-17
 (comprobados contra la 0.2.3: ninguno estaba hecho):

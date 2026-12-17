@@ -1,6 +1,6 @@
 # Spec 011 — La última carpeta del programa y la ventana de un proyecto nuevo
 
-> Estado: hecha (2026-12-17, para la 0.2.4, sin etiquetar). Aprobada el 2026-12-17. La propietaria aprobó la spec y que el plan, las tareas, la implementación y la
+> Estado: hecha (2026-12-17, v0.2.4). Aprobada el 2026-12-17. La propietaria aprobó la spec y que el plan, las tareas, la implementación y la
 > versión sigan sin parar en cada puerta, salvo que algo choque con la spec o con una regla.
 
 ## Contexto y objetivo
