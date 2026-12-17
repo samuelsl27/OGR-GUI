@@ -59,6 +59,9 @@ SPANISH = {
     "Mesh &Quality": "&Calidad de la malla",
     "Define a model first.": "Define antes un modelo.",
     "Requires a mesh.": "Necesita una malla.",
+    # spec 010: an action with words to find it by, and one of the words
+    "Import Joints...": "Importar juntas...",
+    "stereonet": "estereográfica",
 }
 
 #: The names the search shows in English, in menu order.
@@ -984,3 +987,198 @@ class TestTheHelperForTests:
             commands.type_in(w.window, "zoom")
             assert commands.choose(w.window, "New") is False
             assert search.isVisible()
+
+
+# ======================================================================
+# 0.2.4 (spec 010): words to find an action by, and the magnifier that
+# follows a theme changed live
+# ======================================================================
+def _words_window(w):
+    """The test's window with «Import Joints...» in File, found by «CSV»
+    and «stereonet» (both in the test's Spanish, ``SPANISH``)."""
+    from PySide6.QtGui import QAction
+    from ogr_ui.command_search import SEARCH_WORDS
+    from ogr_ui.i18n import tr
+    act = QAction(tr("Import Joints..."), w.window)
+    act.setProperty(SEARCH_WORDS, ["CSV", "stereonet"])
+    w.m_file.addAction(act)
+    return act
+
+
+class TestSearchWords:
+    """Spec 010, RF-1 to RF-10 (R01-19 of OGR SupraBlock)."""
+
+    def test_a_list_found_in_english_and_by_its_translation(self):
+        from ogr_ui.command_search import entries, matching
+        with _spanish(), _window() as w:
+            act = _words_window(w)
+            found = entries(w.window)
+            for typed in ("csv", "CSV", "stereonet", "estereografica",
+                          "Estereográfica"):
+                assert [e.action for e in matching(found, typed)] == [act], \
+                    typed
+
+    def test_one_text_with_several_words(self):
+        from ogr_ui.command_search import SEARCH_WORDS, entries, matching
+        with _language("en"), _window() as w:
+            act = _words_window(w)
+            act.setProperty(SEARCH_WORDS, "CSV stereonet")
+            found = entries(w.window)
+            assert [e.action for e in matching(found, "stereonet")] == [act]
+            assert [e.action for e in matching(found, "csv")] == [act]
+
+    def test_the_name_and_the_words_together(self):
+        from ogr_ui.command_search import entries, matching
+        with _spanish(), _window() as w:
+            act = _words_window(w)
+            found = entries(w.window)
+            assert [e.action for e in matching(found, "importar csv")] == \
+                [act]
+            assert [e.action for e in matching(found, "import csv")] == \
+                [act]
+            # a word in neither: nothing
+            assert matching(found, "importar dxf") == []
+
+    def test_after_everything_found_by_the_name(self):
+        from PySide6.QtGui import QAction
+        from ogr_ui.command_search import SEARCH_WORDS, entries, matching
+        with _spanish(), _window() as w:
+            act = _words_window(w)
+            act.setProperty(SEARCH_WORDS, ["calcula", "Zoom"])
+            calcular = QAction("Calcular", w.window)
+            w.m_view.addAction(calcular)
+            found = entries(w.window)
+            hits = [e.action for e in matching(found, "calculo")]
+            # the words are not cut by their last letter (RF-6)
+            assert act not in hits
+            hits = [e.action for e in matching(found, "calcula")]
+            # «Calcular» by its name, «Ejecutar cálculo» by its name less a
+            # letter (RF-27 of spec 007), and only then by the words
+            assert hits == [calcular, w.acts["compute"], act], hits
+            hits = [e.action for e in matching(found, "zoom")]
+            assert hits[-1] is act
+            assert w.acts["zoom_all"] in hits[:-1]
+
+    def test_the_order_of_the_menus_among_them(self):
+        from PySide6.QtGui import QAction
+        from ogr_ui.command_search import SEARCH_WORDS, entries, matching
+        with _language("en"), _window() as w:
+            first = QAction("Alpha", w.window)
+            first.setProperty(SEARCH_WORDS, "sheet")
+            w.m_file.insertAction(w.acts["new"], first)
+            second = QAction("Beta", w.window)
+            second.setProperty(SEARCH_WORDS, "sheet")
+            w.m_view.addAction(second)
+            found = entries(w.window)
+            assert [e.action for e in matching(found, "sheet")] == \
+                [first, second]
+
+    def test_never_shown(self):
+        from ogr_ui.command_search import entries, matching
+        from ogr_ui.testing import commands
+        with _spanish(), _window() as w:
+            act = _words_window(w)
+            [entry] = [e for e in entries(w.window) if e.action is act]
+            assert entry.names == ("Importar juntas...", "Import Joints...")
+            assert set(entry.words) >= {"CSV", "stereonet", "estereográfica"}
+            assert commands.names(commands.find(w.window, "csv")) == \
+                ["Importar juntas..."]
+            assert [e.name for e in matching(entries(w.window), "csv")] == \
+                ["Importar juntas..."]
+
+    def test_not_in_the_row_or_its_tooltip(self):
+        from PySide6.QtGui import QFontMetrics
+        with _search("es") as (w, search):
+            _words_window(w)
+            search.open()
+            search.text_box.setText("csv")
+            [entry] = search.shown()
+            texts = search.delegate().texts(
+                entry, 520, QFontMetrics(search.results.font()))
+            tip = search.results.item(0).toolTip()
+            for shown in list(texts.values()) + [tip]:
+                for word in ("CSV", "stereonet", "estereográfica"):
+                    assert word not in (shown or ""), (word, shown)
+
+    def test_a_disabled_one_with_its_reason(self):
+        from ogr_ui.command_search import entries, matching
+        from ogr_ui.disabled_reasons import gate
+        with _spanish(), _window() as w:
+            act = _words_window(w)
+            gate(act, False, "Abre antes un proyecto.")
+            [entry] = matching(entries(w.window), "csv")
+            assert entry.action is act
+            assert not entry.enabled
+            assert entry.reason == "Abre antes un proyecto."
+
+    def test_what_is_not_words_is_left_out(self):
+        from ogr_ui.command_search import SEARCH_WORDS, entries, matching
+        with _language("en"), _window() as w:
+            act = _words_window(w)
+            for bad in ("", "   ", 3, [], [""], [4, None], {"a": "csv"}):
+                act.setProperty(SEARCH_WORDS, bad)
+                [entry] = [e for e in entries(w.window) if e.action is act]
+                assert entry.words == (), bad
+                assert matching(entries(w.window), "csv") == [], bad
+                assert [e.action for e in matching(entries(w.window),
+                                                   "joints")] == [act]
+            # the texts of a list kept, what is not one left out
+            act.setProperty(SEARCH_WORDS, ["CSV", 4, ""])
+            [entry] = [e for e in entries(w.window) if e.action is act]
+            assert entry.words == ("CSV",)
+
+    def test_never_the_status_tip(self):
+        from ogr_ui.command_search import SEARCH_WORDS, entries, matching
+        with _language("en"), _window() as w:
+            act = _words_window(w)
+            act.setProperty(SEARCH_WORDS, None)
+            act.setStatusTip("Joint orientations from a CSV table.")
+            w.acts["compute"].setStatusTip("Needs a CSV table.")
+            assert matching(entries(w.window), "csv") == []
+            assert matching(entries(w.window), "orientations") == []
+
+
+def _lightness(qicon):
+    """The mean lightness of the opaque pixels of ``qicon`` at 32 × 32."""
+    image = qicon.pixmap(32, 32).toImage()
+    total = count = 0
+    for y in range(image.height()):
+        for x in range(image.width()):
+            c = image.pixelColor(x, y)
+            if c.alpha() > 128:
+                total += c.lightness()
+                count += 1
+    assert count, "an empty icon"
+    return total / count
+
+
+class TestTheIconFollowsTheTheme:
+    """Spec 010, RF-11 and RF-12 (OGR InfraBlock, I-001 T33): the
+    magnifier is made again when the theme changes live."""
+
+    def _check(self, shown):
+        from ogr_ui import command_search
+        from ogr_ui.resources.icons import icon
+        from ogr_ui.themes import apply_theme
+        with _language("en"), _window() as w, _theme("light"):
+            search = command_search.install(w.window)
+            if shown:
+                w.window.show()
+            _settle()
+            assert _lightness(search.action.icon()) < 128
+            apply_theme(w.app, "dark")
+            _settle()
+            assert _lightness(search.action.icon()) > 128
+            assert search.action.icon().pixmap(32, 32).toImage() == \
+                icon("find_command").pixmap(32, 32).toImage()
+            apply_theme(w.app, "light")
+            _settle()
+            assert _lightness(search.action.icon()) < 128
+            assert search.action.icon().pixmap(32, 32).toImage() == \
+                icon("find_command").pixmap(32, 32).toImage()
+
+    def test_with_the_window_shown(self):
+        self._check(shown=True)
+
+    def test_with_the_window_not_shown_yet(self):
+        self._check(shown=False)

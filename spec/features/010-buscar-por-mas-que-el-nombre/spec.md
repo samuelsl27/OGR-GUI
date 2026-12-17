@@ -1,6 +1,7 @@
 # Spec 010 — El buscador de órdenes: palabras de búsqueda y la lupa que sigue al tema
 
-> Estado: borrador (2026-12-17)
+> Estado: hecha (2026-12-17, para la 0.2.4, sin etiquetar). Aprobada el 2026-12-17. La propietaria aprobó la spec y que el plan, las tareas, la implementación y la
+> versión sigan sin parar en cada puerta, salvo que algo choque con la spec o con una regla.
 
 ## Contexto y objetivo
 
@@ -91,13 +92,13 @@ Principios de las [referencias de diseño](../../constitution/referencias-de-dis
 Lista de comprobación (se marca al validar):
 
 **Toda pieza**
-- [ ] No importa el núcleo ni ningún programa; las palabras las da el programa en su acción.
-- [ ] Sus textos pasan por `tr()` y tienen su español en `i18n/es.py`; no añade textos visibles.
-- [ ] Sus colores salen de `theme_color()`; probada en los dos temas y al pasar de uno a otro en vivo.
-- [ ] Probada sin pantalla, sin `exec()` y sin dejar estado (regla 5).
+- [x] No importa el núcleo ni ningún programa; las palabras las da el programa en su acción.
+- [x] Sus textos pasan por `tr()` y tienen su español en `i18n/es.py`; no añade textos visibles.
+- [x] Sus colores salen de `theme_color()`; probada en los dos temas y al pasar de uno a otro en vivo.
+- [x] Probada sin pantalla, sin `exec()` y sin dejar estado (regla 5).
 
 **Y siempre**
-- [ ] Ninguno de los patrones de «Lo que no se hace».
+- [x] Ninguno de los patrones de «Lo que no se hace».
 
 ## Qué cambia para los programas
 
@@ -135,3 +136,25 @@ Lista de comprobación (se marca al validar):
 ## Dudas abiertas
 
 - Ninguna.
+
+## Validación
+
+2026-12-17, en la rama `dev/010-011-buscador-carpetas-y-ventanas` (Windows, PySide6 6.12.0 del `.venv`). La suite entera, sin filtrar y sin fugas, da **698 casos y 698 en verde**, en serie y con `--jobs 4`; la de OGR-CoreBlock (`main`, `2a3f9f6`) contra este árbol, **1250 de 1250**. Los
+tests nuevos son las clases `TestSearchWords` (10 casos) y `TestTheIconFollowsTheTheme` (2) de
+`tests/test_command_search_v021.py`. Con la línea que rehace la lupa quitada, los dos de la lupa fallan.
+
+| RF | Test que lo cubre | Resultado |
+|---|---|---|
+| RF-1 | `TestSearchWords.test_one_text_with_several_words` | verde |
+| RF-2 | `TestSearchWords.test_a_list_found_in_english_and_by_its_translation` | verde |
+| RF-3 | `TestSearchWords.test_a_list_found_in_english_and_by_its_translation` (inglés, español, mayúsculas y tildes) | verde |
+| RF-4 | `TestSearchWords.test_the_name_and_the_words_together` | verde |
+| RF-5 | `TestSearchWords.test_after_everything_found_by_the_name`, `test_the_order_of_the_menus_among_them` | verde |
+| RF-6 | `TestSearchWords.test_after_everything_found_by_the_name` («calculo» no encuentra «calcula») | verde |
+| RF-7 | `TestSearchWords.test_never_shown`, `test_not_in_the_row_or_its_tooltip` | verde |
+| RF-8 | `TestSearchWords.test_a_disabled_one_with_its_reason` | verde |
+| RF-9 | `TestSearchWords.test_what_is_not_words_is_left_out` | verde |
+| RF-10 | `TestSearchWords.test_never_the_status_tip` | verde |
+| RF-11 | `TestTheIconFollowsTheTheme.test_with_the_window_shown`, `test_with_the_window_not_shown_yet` | verde |
+| RF-12 | Los mismos: la imagen de la lupa es la de un icono creado en ese tema | verde |
+| Compatibilidad | Los 55 casos de la 0.2.1 en el mismo archivo, sin cambios | verde |

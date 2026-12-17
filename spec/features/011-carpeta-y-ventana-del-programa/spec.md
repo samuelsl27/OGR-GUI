@@ -1,6 +1,7 @@
 # Spec 011 — La última carpeta del programa y la ventana de un proyecto nuevo
 
-> Estado: borrador (2026-12-17)
+> Estado: hecha (2026-12-17, para la 0.2.4, sin etiquetar). Aprobada el 2026-12-17. La propietaria aprobó la spec y que el plan, las tareas, la implementación y la
+> versión sigan sin parar en cada puerta, salvo que algo choque con la spec o con una regla.
 
 ## Contexto y objetivo
 
@@ -102,18 +103,18 @@ Principios de las [referencias de diseño](../../constitution/referencias-de-dis
 Lista de comprobación (se marca al validar):
 
 **Toda pieza**
-- [ ] No importa el núcleo ni ningún programa; las preferencias, el gancho del proyecto y la ventana usada la última
+- [x] No importa el núcleo ni ningún programa; las preferencias, el gancho del proyecto y la ventana usada la última
       los da el programa.
-- [ ] Sus textos pasan por `tr()` y tienen su español en `i18n/es.py`; no añade textos visibles.
-- [ ] Sus colores salen de `theme_color()`; no tiene colores.
-- [ ] Probada sin pantalla, sin `exec()` y sin dejar estado (regla 5): ninguna preferencia fuera de
+- [x] Sus textos pasan por `tr()` y tienen su español en `i18n/es.py`; no añade textos visibles.
+- [x] Sus colores salen de `theme_color()`; no tiene colores.
+- [x] Probada sin pantalla, sin `exec()` y sin dejar estado (regla 5): ninguna preferencia fuera de
       `OGR_SETTINGS_DIR`.
 
 **Ventana, diálogo**
-- [ ] Una ventana no cambia de tamaño mientras se usa: la pieza coloca solo la que aún no se ha enseñado.
+- [x] Una ventana no cambia de tamaño mientras se usa: la pieza coloca solo la que aún no se ha enseñado.
 
 **Y siempre**
-- [ ] Ninguno de los patrones de «Lo que no se hace».
+- [x] Ninguno de los patrones de «Lo que no se hace».
 
 ## Qué cambia para los programas
 
@@ -154,3 +155,29 @@ en la 0.2.3 (RF-3, RF-8); la colocación de ventanas es nueva y solo la nota qui
 ## Dudas abiertas
 
 - Ninguna.
+
+## Validación
+
+2026-12-17, en la rama `dev/010-011-buscador-carpetas-y-ventanas` (Windows, PySide6 6.12.0 del `.venv`). La suite entera, sin filtrar y sin fugas, da **698 casos y 698 en verde**, en serie y con `--jobs 4`; la de OGR-CoreBlock (`main`, `2a3f9f6`) contra este árbol, **1250 de 1250**. Los
+tests nuevos están en `tests/test_folders_and_windows_v024.py` (17 casos); los de `file_folders` de la 0.2.3
+(`tests/test_xy_chart_files_v010.py`) siguen sin cambios y en verde.
+
+| RF | Test que lo cubre | Resultado |
+|---|---|---|
+| RF-1 | `TestTheProgramsLastFolder.test_the_four_steps_in_order` | verde |
+| RF-2 | `TestTheProgramsLastFolder.test_the_hook_before_project_file_path` | verde |
+| RF-3 | `test_xy_chart_files_v010.TestWhereAFileDialogStarts.test_then_the_folder_of_the_saved_project` | verde |
+| RF-4 | `TestTheProgramsLastFolder.test_the_dialogs_remember_it_for_the_program` | verde |
+| RF-5 | `TestTheProgramsLastFolder.test_the_program_folder_outlives_the_window` (`remember_folder` con un proyecto) | verde |
+| RF-6 | `TestTheProgramsLastFolder.test_the_program_folder_outlives_the_window` (en el INI de `OGR_SETTINGS_DIR`) | verde |
+| RF-7 | `TestTheProgramsLastFolder.test_a_folder_that_is_gone_is_passed_over_and_kept` | verde |
+| RF-8 | `TestTheProgramsLastFolder.test_without_preferences_as_in_0_2_3`; `test_xy_chart_files_v010`, sin cambios | verde |
+| RF-9 | `test_xy_chart_files_v010.TestTheDialogs.test_the_dialog_has_the_owner_it_is_given` | verde |
+| RF-10 | `TestTheWindowOfANewProject.test_like_the_one_used_last_moved_down_and_right`, `test_maximized_like_it_with_its_normal_size`, `test_a_minimized_one_gives_its_size_not_its_state` | verde |
+| RF-11 | `TestTheWindowOfANewProject.test_cascaded_inside_the_area_or_at_its_corner` | verde |
+| RF-12 | `TestTheWindowOfANewProject.test_with_none_open_the_last_one_closed` | verde |
+| RF-13 | `TestTheWindowOfANewProject.test_one_closed_off_every_screen_comes_back_to_one` | verde |
+| RF-14 | `TestTheWindowOfANewProject.test_the_first_on_a_large_screen_and_on_a_small_one`, `test_the_first_in_the_screen_of_the_tests`, `test_a_saved_geometry_that_does_not_read_is_the_first_time` | verde |
+| RF-15 | `TestTheWindowOfANewProject.test_with_none_open_the_last_one_closed` (`remember_project_window`) | verde |
+| RF-16 | `TestTheWindowOfANewProject.test_like_the_one_used_last_moved_down_and_right` (`used` lo da el test) | verde |
+| Casos límite | `TestTheProgramsLastFolder.test_attached_again_replaces_what_it_had`; `TestTheWindowOfANewProject.test_nothing_is_written_without_preferences` | verde |

@@ -19,7 +19,7 @@
 
 ## En curso
 
-Dos specs para la 0.2.4, en borrador (2026-12-17), a la espera de la aprobación de la propietaria:
+Dos specs para la 0.2.4, aprobadas el 2026-12-17 y hechas en la rama `dev/010-011-buscador-carpetas-y-ventanas`, sin etiquetar:
 
 | Spec | Qué | Lo pide |
 |---|---|---|
