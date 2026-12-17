@@ -19,7 +19,14 @@
 
 ## En curso
 
-Nada. La spec 009, del 2026-12-16, está hecha.
+Dos specs para la 0.2.4, en borrador (2026-12-17), a la espera de la aprobación de la propietaria:
+
+| Spec | Qué | Lo pide |
+|---|---|---|
+| [010 — Buscar por más que el nombre, y la lupa que sigue al tema](../features/010-buscar-por-mas-que-el-nombre/spec.md) | `search_words` en una acción, buscadas después del nombre y sin enseñarse; la lupa del buscador se rehace al cambiar el tema en vivo | OGR SupraBlock (R01-19, 2026-12-16); OGR InfraBlock (I-001 T33, 2026-12-08) |
+| [011 — La última carpeta del programa y la ventana de un proyecto nuevo](../features/011-carpeta-y-ventana-del-programa/spec.md) | `file_folders` con el gancho `project_path` y la última carpeta del programa en sus `Preferences`; una pieza que coloca una ventana de proyecto nueva como la usada la última | OGR SupraBlock (R01-15, 2026-12-16), con copia a InfraBlock |
+
+La spec 009, del 2026-12-16, está hecha.
 
 ## Pendiente de decidir
 
