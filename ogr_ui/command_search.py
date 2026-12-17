@@ -22,6 +22,13 @@ The piece knows nothing of the program: it reads the menu bar. What it
 reads is :func:`entries`, and what it finds :func:`matching`; a program's
 tests can call both without opening anything.
 
+0.2.4 (spec 010). A program may give an action words to find it by, in
+English, which the search looks for after the names and never shows
+(:data:`SEARCH_WORDS`; R01-19 of OGR SupraBlock: «CSV» did not find
+«Import Joints...»). And the magnifier of the search's action is made
+again when the theme changes live (OGR InfraBlock, I-001 T33): it kept
+the colour of the theme it was made in, black on the dark bar.
+
 Author: Samuel Sáez López (UPCT)
 """
 from __future__ import annotations
@@ -85,6 +92,9 @@ class CommandEntry:
     reason: str = ""
     checkable: bool = False
     checked: bool = False
+    #: Spec 010: the words to find it by (:data:`SEARCH_WORDS`), in
+    #: English and in the active language; never shown, nor in ``names``.
+    words: tuple = ()
 
     @property
     def names(self) -> tuple:
@@ -100,6 +110,29 @@ class CommandEntry:
 #: The property a program may give an action with its English ``tr()``
 #: key (spec 007, RF-28, asked for by OGR InfraBlock).
 TR_KEY = "tr_key"
+
+
+#: The property a program may give an action with words to find it by
+#: after its name (spec 010, asked for by OGR SupraBlock, R01-19): one
+#: English text, or a list of them, each translated by ``tr()`` too.
+SEARCH_WORDS = "search_words"
+
+
+def _search_words(act) -> tuple:
+    """The words of ``act`` (:data:`SEARCH_WORDS`): each text in English
+    and in the active language, plain, once each. What is not a text or a
+    list of texts is no words (RF-9)."""
+    own = act.property(SEARCH_WORDS)
+    if isinstance(own, str):
+        own = [own]
+    if not isinstance(own, (list, tuple)):
+        return ()
+    found = []
+    for text in own:
+        if not isinstance(text, str) or not plain(text):
+            continue
+        found += [plain(text), plain(tr(text))]
+    return tuple(dict.fromkeys(found))
 
 
 def _english(act, back: dict) -> tuple:
@@ -159,7 +192,8 @@ def entries(window, exclude: Iterable = ()) -> list:
                 shortcut=act.shortcut().toString(
                     QKeySequence.SequenceFormat.NativeText),
                 enabled=enabled, reason=reason,
-                checkable=act.isCheckable(), checked=act.isChecked()))
+                checkable=act.isCheckable(), checked=act.isChecked(),
+                words=_search_words(act)))
 
     for act in window.menuBar().actions():
         sub = act.menu()
@@ -193,10 +227,12 @@ def matching(found: Iterable, text: str) -> list:
     """The entries of ``found`` whose shown name or one of whose English
     names holds every word of ``text``, in any order, folded
     (:func:`fold`). First those whose name starts with ``text``, then
-    those with a word that does, then the rest, and last those found only
+    those with a word that does, then the rest, then those found only
     with a word of :data:`LOOSE_FROM` letters or more cut by its last
-    letter (RF-27); each group in the order of ``found``. With nothing
-    typed, all of them as they are."""
+    letter (RF-27), and last those whose words are each in one of its names
+    or in its :data:`SEARCH_WORDS`, never cut (spec 010); each group in
+    the order of ``found``. With nothing typed, all of them as they
+    are."""
     query = fold(text)
     found = list(found)
     if not query:
@@ -205,6 +241,7 @@ def matching(found: Iterable, text: str) -> list:
     ranked = []
     for entry in found:
         best = None
+        extra = " | ".join(fold(w) for w in entry.words)
         for name in entry.names:
             name = fold(name)
             if all(w in name for w in words):
@@ -212,6 +249,8 @@ def matching(found: Iterable, text: str) -> list:
             elif all(w in name or (len(w) >= LOOSE_FROM and w[:-1] in name)
                      for w in words):
                 r = 3                                   # RF-27: after all
+            elif extra and all(w in name or w in extra for w in words):
+                r = 4                                   # spec 010: after RF-27
             else:
                 continue
             best = r if best is None else min(best, r)
@@ -396,11 +435,33 @@ class CommandSearch(QFrame):
         self.action.triggered.connect(self.open)
         window.addAction(self.action)
 
+        # spec 010, RF-11: the magnifier made again after a theme changes,
+        # once the sheet AND the palette are the new ones
+        self._theme_timer = QTimer(self)
+        self._theme_timer.setSingleShot(True)
+        self._theme_timer.setInterval(0)
+        self._theme_timer.timeout.connect(self._follow_theme)
+
         self.text_box.textChanged.connect(self._refresh)
         self.text_box.installEventFilter(self)
         self.results.itemClicked.connect(self._clicked)
         app = QApplication.instance()
         app.applicationStateChanged.connect(self._application_state)
+
+    # -------------------------------------------------- the theme
+    def changeEvent(self, event):  # noqa: N802 (Qt API)
+        """Spec 010, RF-11. ``apply_theme`` sets the palette and then the
+        sheet, and the colour of an icon follows the sheet: made again in
+        the event itself, it might take the theme that is going. So the
+        events of one change are gathered and the icon made once after
+        them, shown or not."""
+        if event.type() in (QEvent.Type.StyleChange,
+                            QEvent.Type.PaletteChange):
+            self._theme_timer.start()
+        super().changeEvent(event)
+
+    def _follow_theme(self) -> None:
+        self.action.setIcon(icon("find_command"))
 
     # -------------------------------------------------- what it shows
     def shown(self) -> list:

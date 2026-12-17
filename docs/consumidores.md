@@ -13,7 +13,7 @@ más que para su runner de tests, que entra por el extra `[test]`.
 | Programa | Repositorio | `ogr-gui` que fija | Desde | Suite entera |
 |---|---|---|---|---|
 | OGR FEM2D | `samuelsl27/OGR-FEM2D` | `v0.2.0` | 2026-11-28 (`7f44ad4`; antes, la `v0.1.3` desde el 2026-11-27, `41a6c5d`, y la `v0.1.0` desde el 2026-11-24, `c49831d`) | `python tests/_runner.py` |
-| OGR-CoreBlock | `samuelsl27/OGR-CoreBlock` | `v0.2.2`, en su extra `[gui]` | su `v0.1.9` (`2a47814`, 2026-12-14; etiqueta del 2026-12-15; antes, la `v0.2.1` desde su `v0.1.1`, `76021c7`) | `python tests/_runner.py` |
+| OGR-CoreBlock | `samuelsl27/OGR-CoreBlock` | `v0.2.3`, en su extra `[gui]` | su `v0.1.13` (`47dc172`, 2026-12-16; antes, la `v0.2.2` desde su `v0.1.9`, `2a47814`, y la `v0.2.1` desde su `v0.1.1`, `76021c7`) | `python tests/_runner.py` |
 
 - **La verdad es el `pyproject.toml` de cada programa**
   (`ogr-gui @ git+https://github.com/samuelsl27/OGR-GUI@vX.Y.Z`). Esta tabla la repite para que se
@@ -26,8 +26,9 @@ más que para su runner de tests, que entra por el extra `[test]`.
   **es el único de los programas de bloques que la fija**: OGR SupraBlock y OGR InfraBlock la
   reciben con la etiqueta de OGR-CoreBlock que fijan (decisión de la propietaria del 2026-12-06).
   Entró en esta tabla el 2026-12-07, con la spec 007; ya fijaba la `v0.2.0`. Subió a la `v0.2.1`
-  con su `v0.1.1` (2026-12-08) y a la `v0.2.2` con su `v0.1.9` (2026-12-15); SupraBlock e InfraBlock
-  la reciben cuando fijen esa etiqueta (SupraBlock fija la `v0.1.12` desde el 2026-12-16).
+  con su `v0.1.1` (2026-12-08), a la `v0.2.2` con su `v0.1.9` (2026-12-15) y a la `v0.2.3` con su `v0.1.13`
+  (2026-12-16; su `v0.1.14` sigue en ella); SupraBlock e InfraBlock la reciben cuando fijen esa etiqueta
+  (comprobado el 2026-12-17: SupraBlock fija la `v0.1.13` e InfraBlock la `v0.1.8`).
 - **«Suite entera»** es el comando que el `AGENTS.md` del programa da para publicar, con el Python
   de su `.venv` y desde su carpeta.
 
@@ -50,6 +51,9 @@ Lo que en OGR Slip2D estaba atado al programa o al núcleo y aquí se recibe:
 | `tr()` | el diccionario entero del programa | el mecanismo y el español de estas piezas; desde la 0.1.2, también el de las plantillas de los mensajes con código del núcleo, que el programa ya no lleva; el programa añade el suyo con `add_translations()`, que devuelve las claves que cambió |
 | Buscador de órdenes | no lo tiene | desde la 0.2.1, `command_search.install(window)` y su `action` (Ctrl+K) en un menú; `tr_key` en cada acción si se quiere; `ogr_ui.testing.commands` para sus tests |
 | Columnas de tabla | `ResizeToContents`, `Stretch` y anchos a mano | desde la 0.2.3, `ogr_ui.columns.fit_columns(tabla)` (y `open_at_table_size`, `fit_list`); `ogr_ui.testing.columns.cuts` e `interface_fonts` para sus tests |
+| Palabras de búsqueda | — | desde la 0.2.4, `act.setProperty(command_search.SEARCH_WORDS, [...])`, en inglés, con su español en el diccionario del programa |
+| Carpetas de los diálogos | `window.project.file_path`, sin documentar; la última carpeta, solo de la ventana | desde la 0.2.4, `file_folders.attach(window, preferences=…, project_path=…)`; `remember_folder` también al abrir o guardar un proyecto |
+| Ventana de un proyecto nuevo | un `resize(…)` de cada programa | desde la 0.2.4, `window_places.place_project_window(window, used=…, preferences=…)` antes de enseñarla y `remember_project_window` al cerrarla |
 | Reglas 2 y 3 | tests del programa | `ogr_ui.testing.texts` y `ogr_ui.testing.menus`, llamados por los tests del programa |
 
 Lo que el runner del programa añade a su lista blanca de fugas por estas piezas: las mismas
@@ -68,7 +72,9 @@ Matplotlib), con `ogr_ui` en lugar de `ogr_gui`.
 | Spec 006: en la entrada X,Y, la coma separa y el punto es el decimal | OGR FEM2D (y Slip2D y OGR Data al adoptar) | Hecha en la 0.2.0, **incompatible**; adoptada por FEM2D con la `v0.2.0` (`7f44ad4`), avisado antes de la etiqueta |
 | Spec 007: el buscador de órdenes | OGR SupraBlock y OGR InfraBlock (por el `[gui]` de OGR-CoreBlock); cualquier programa que lo quiera | Hecha en la 0.2.1; compatible. OGR-CoreBlock la fija en su `[gui]` desde su `v0.1.1` (`Block/Promps/2026_12_07_ogr_gui_avisa_coreblock_buscador_de_ordenes.md`); SupraBlock e InfraBlock la reciben al fijar esa etiqueta (su T31) |
 | Spec 008: un rótulo de la barra que no ensancha la ventana | OGR SupraBlock y OGR InfraBlock (por el `[gui]` de OGR-CoreBlock); cualquier programa que lo quiera | Hecha en la 0.2.2; compatible. Lo avisa SupraBlock (`Block/Promps/2026_12_14_suprablock_avisa_ogr_gui_y_coreblock_barra_que_ensancha_y_procesos_huerfanos.md`), que tiene su copia hasta entonces. OGR-CoreBlock sube su `[gui]` a la `v0.2.2` en su rama `gui-v0.2.2` (`fcd5ab7`, 2026-12-14; su suite, 1215 de 1215), y la publica en su `v0.1.9`, con su spec 018 (`Block/Promps/2026_12_14_ogr_gui_avisa_coreblock_rotulo_que_no_ensancha.md`). Después, SupraBlock quita su copia e InfraBlock cambia sus rótulos al fijar esa etiqueta (`docs/changelog/CHANGELOG_v0.2.2.md`, §4) |
-| Spec 009: columnas de tabla que se leen enteras | OGR SupraBlock y OGR InfraBlock (por el `[gui]` de OGR-CoreBlock); OGR-CoreBlock en sus editores; cualquier programa que lo quiera | Hecha en la 0.2.3; compatible. Lo pide SupraBlock (`Block/Promps/2026_12_16_suprablock_pide_ogr_gui_columnas_que_caben.md`, su R01-14), que tiene su copia hasta entonces. OGR-CoreBlock sube su `[gui]` a la `v0.2.3` (`Block/Promps/2026_12_16_ogr_gui_avisa_coreblock_columnas_que_caben.md`); después, SupraBlock quita su copia e InfraBlock lo pone en sus tablas al fijar esa etiqueta (`docs/changelog/CHANGELOG_v0.2.3.md`, §4) |
+| Spec 009: columnas de tabla que se leen enteras | OGR SupraBlock y OGR InfraBlock (por el `[gui]` de OGR-CoreBlock); OGR-CoreBlock en sus editores; cualquier programa que lo quiera | Hecha en la 0.2.3; compatible. Lo pide SupraBlock (`Block/Promps/2026_12_16_suprablock_pide_ogr_gui_columnas_que_caben.md`, su R01-14), que tiene su copia hasta entonces. OGR-CoreBlock sube su `[gui]` a la `v0.2.3` (`Block/Promps/2026_12_16_ogr_gui_avisa_coreblock_columnas_que_caben.md`); después, SupraBlock quita su copia e InfraBlock lo pone en sus tablas al fijar esa etiqueta (`docs/changelog/CHANGELOG_v0.2.3.md`, §4). OGR-CoreBlock la fija desde su `v0.1.13` |
+| Spec 010: el buscador encuentra por `search_words`; la lupa sigue al tema | OGR SupraBlock y OGR InfraBlock (por el `[gui]` de OGR-CoreBlock); cualquier programa con el buscador | Hecha en la 0.2.4; compatible. Lo piden SupraBlock (R01-19) e InfraBlock (I-001 T33), en `Block/Promps/`. Después, SupraBlock da palabras a sus órdenes e InfraBlock quita la línea de `follow_theme` (`docs/changelog/CHANGELOG_v0.2.4.md`, §4) |
+| Spec 011: la última carpeta del programa y la ventana de un proyecto nuevo | OGR SupraBlock y OGR InfraBlock (por el `[gui]` de OGR-CoreBlock); cualquier programa con ventanas de proyecto | Hecha en la 0.2.4; compatible. Lo pide SupraBlock (R01-15), que tiene su copia hasta entonces; después quita su `_last_folder`, su `ProjectFile` y la parte de proyecto de su `window_places.py` (`docs/changelog/CHANGELOG_v0.2.4.md`, §4) |
 
 ## Pendiente de OGR Slip2D, para cuando lo adopte
 

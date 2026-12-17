@@ -90,10 +90,11 @@ py -3.14 -m venv .venv                                  # Windows; en otro siste
 | `ogr_ui/background.py` | Tareas en un hilo, cancelables |
 | `ogr_ui/user_prefs.py` | `Preferences(programa, archivo)`: idioma y tema guardados |
 | `ogr_ui/disabled_reasons.py` | El motivo de una entrada deshabilitada, en la barra de estado |
-| `ogr_ui/command_search.py` | El buscador de órdenes (Ctrl+K) sobre la barra de menús real de una ventana |
+| `ogr_ui/command_search.py` | El buscador de órdenes (Ctrl+K) sobre la barra de menús real de una ventana; las palabras de búsqueda de una acción (`search_words`) |
 | `ogr_ui/dialog_size.py`, `button_floor.py`, `wheel_guard.py`, `gc_guard.py` | Las guardas |
 | `ogr_ui/columns.py` | Columnas de tabla que se leen enteras (`fit_columns`, la cabecera en dos líneas, `open_at_table_size`, `fit_list`) |
-| `ogr_ui/xy_chart.py`, `file_folders.py`, `qt_catalog.py` | Gráfico XY no modal; la carpeta de cada diálogo; el catálogo de Qt |
+| `ogr_ui/xy_chart.py`, `file_folders.py`, `qt_catalog.py` | Gráfico XY no modal; la carpeta de cada diálogo (la de la ventana, la del proyecto, la última del programa); el catálogo de Qt |
+| `ogr_ui/window_places.py` | Dónde se abre la ventana de un proyecto nuevo y de qué tamaño |
 | `ogr_ui/testing/` | Las comprobaciones de las reglas 2 (`texts`) y 3 (`menus`) para los tests de cada programa; el buscador de órdenes con el teclado (`commands`); lo que corta una tabla o una lista (`columns`) |
 | `tests/` | Un archivo por pieza |
 | `docs/` | Changelog y `consumidores.md` |
