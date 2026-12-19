@@ -127,7 +127,9 @@ seguir; cuando llegue en una etiqueta, quita su copia.
   que pide su delegado), una lista, una casilla numérica o un rótulo de una celda, una entrada de una
   lista. Lo mide con las piezas de Qt, no con el ajuste.
 - **RF-19** (ubicuo): EL SISTEMA dará a los tests una manera de medir con la letra de la interfaz
-  de Windows sin pantalla, donde Qt no tiene letras, y de dejar la letra como estaba después.
+  de Windows sin pantalla, donde Qt no tiene letras, y de dejar la letra como estaba después. Las
+  fuentes de iconos registradas antes (las de qtawesome, que deja cualquier ventana con iconos) no
+  son letras: con ellas también mide con la letra de la interfaz (cambio del 2026-12-19, abajo).
 
 ## Requisitos no funcionales
 
@@ -292,6 +294,45 @@ nada en ninguna de las dos.
 
 **CI** de la [PR #14](https://github.com/samuelsl27/OGR-GUI/pull/14), sobre el commit `cb6b5dd`: en
 verde en Linux y Windows (Python 3.11, 3.12 y 3.13), en macOS (3.12) y la licencia.
+
+## Cambio del 2026-12-19: las fuentes de iconos no son letras (RF-19)
+
+**Qué se encontró.** La suite de OGR SupraBlock en serie fallaba en un solo test
+(`test_columns.py::test_the_detector_finds_what_a_table_cuts_and_nothing_in_a_roomy_one`), que
+pasaba solo y en paralelo: `cuts` veía cortada una lista de 220 px con «Joint 4 (45/052) ·
+cohesion (kPa)», que pedía 426. Con un test sonda entre cada archivo de la corrida, el estado
+cambiaba tras el primer archivo que abre una ventana del programa: la ventana construye iconos,
+qtawesome registra sus 12 fuentes (`codicon`, `Font Awesome 5/6 …`, `Phosphor`…) una vez por
+proceso y no las quita nunca, y `interface_fonts()` decidía con `if not QFontDatabase.families()`.
+Con la lista no vacía no cargaba Segoe UI ni la ponía en la aplicación, y el texto se medía con una
+fuente de iconos o con cajas de un em. Además decía «hay letras» (`bool(families())`). Un archivo
+que solo construye un icono, delante de `test_columns.py`, basta para el fallo.
+
+Qt no distingue una fuente de iconos de una de texto: las de qtawesome dicen escribir latín
+(`QFontDatabase.writingSystems`), y la letra de la aplicación puede resolverse a `codicon`.
+
+**Qué cambia.** `interface_fonts()` carga las letras de Windows cuando **falta Segoe UI** y la
+carpeta de letras de Windows existe, haya o no otras familias; y dice si mide con letras de verdad:
+con Segoe UI donde está esa carpeta, con las letras del sistema en Linux y macOS. Lo demás, igual:
+lo que añade lo quita después y la letra de la aplicación vuelve a la que era.
+
+**Test.** `TestTheDetector.test_an_icon_font_is_no_letter`: registra una fuente de iconos de
+qtawesome antes, y dentro de `interface_fonts()` la letra de la aplicación es Segoe UI y una tabla
+holgada no se corta; después, la fuente de iconos sigue y lo añadido no. Con la 0.2.4 falla (la
+letra de la aplicación no es Segoe UI).
+
+**Validación** (2026-12-19, rama `dev/009-letras-con-fuentes-de-iconos`, Windows, `.venv` del
+repositorio, `ogr_core` 0.2.12): la suite entera, sin filtrar y sin fugas, **699 casos y 699 en
+verde**. OGR SupraBlock (`main` aae508a, exportado sin git porque su copia de trabajo tenía cambios
+de otra sesión), con este árbol por delante en el `PYTHONPATH`: la corrida en serie de los 25
+archivos que daba el fallo, **216 en verde y ninguno en rojo**; un archivo que solo construye un
+icono delante de `test_columns.py`, en verde.
+
+Antes de etiquetar la `v0.2.5`, contra el árbol que se etiqueta: la suite entera, **699 de 699**,
+sin fugas; **OGR-CoreBlock** (`8af9b59`, su `main`, el único programa de `docs/consumidores.md` que
+la va a fijar, en su `[gui]`), con `--jobs` por defecto (8 procesos) y las 35 de tiempos al final,
+**1280 de 1280**. CI de la [PR #16](https://github.com/samuelsl27/OGR-GUI/pull/16): en verde en
+Linux, Windows y macOS y la licencia.
 
 ## Dudas abiertas
 

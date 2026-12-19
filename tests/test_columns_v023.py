@@ -176,6 +176,51 @@ class TestTheDetector:
         assert QFontDatabase.families() == families
         assert app.font() == font
 
+    def test_an_icon_font_is_no_letter(self):
+        """Change of 2026-12-19: the fonts qtawesome registers, which any
+        window with icons leaves in the process, made Qt's families not
+        empty, and the fonts of Windows were not loaded. OGR SupraBlock's
+        serial run saw a roomy list cut (426 px wanted, 219 had). With an
+        icon font registered first, the measure is still in Segoe UI where
+        Windows' fonts are, and a roomy table cuts nothing; after, the icon
+        font is still there and what was added is not."""
+        import os
+        from pathlib import Path
+
+        import qtawesome
+        from PySide6.QtGui import QFontDatabase, QFontInfo
+        from ogr_ui.testing.columns import WINDOWS_FONTS, cuts, interface_fonts
+        app = _app()
+        fonts = Path(qtawesome.__file__).parent / "fonts"
+        icon_font = QFontDatabase.addApplicationFont(
+            str(next(fonts.glob("fontawesome6-solid-webfont-*.ttf"))))
+        assert icon_font >= 0
+        windows = (Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
+                   / WINDOWS_FONTS[0]).exists()
+        try:
+            families, font = QFontDatabase.families(), QFont(app.font())
+            with interface_fonts() as real:
+                try:
+                    assert real
+                    if windows:
+                        assert QFontInfo(app.font()).family() == "Segoe UI"
+                        table = _table(["Dip direction (°)", "Value", "Unit", "Rule"],
+                                       [["1234567.891", "", "kPa", ""]], width=900,
+                                       fitted=False)
+                        combo = QComboBox()
+                        combo.addItems(["Joint 4 (45/052) · cohesion (kPa)"])
+                        table.setCellWidget(0, 3, combo)
+                        for column in range(4):
+                            table.setColumnWidth(column, 220)
+                        _settle()
+                        assert cuts(table) == [], cuts(table)
+                finally:
+                    _delete_made()
+            assert QFontDatabase.families() == families
+            assert app.font() == font
+        finally:
+            QFontDatabase.removeApplicationFont(icon_font)
+
 
 # ======================================================================
 class TestTheControlsCutAndTheFittingDoesNot:

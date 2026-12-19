@@ -25,7 +25,11 @@ A column wider than the view is no cut: the view scrolls.
 (``QFontDatabase.families()`` is empty) and measures every character as a
 box of one em, so no width means what an engineer would see. It adds the
 interface font of Windows for the test and takes it away after (rule 5).
-On Linux and macOS off screen there are fonts, and nothing is added.
+On Linux and macOS off screen there are fonts, and nothing is added. The
+fonts of icons are no letters: qtawesome registers its own once in a
+process (any window with icons does it) and never takes them away, and
+with them Qt's families are not empty but its text is still measured with
+no letter (0.2.5, the change of spec 009 of 2026-12-19).
 
     from ogr_ui.testing.columns import cuts, interface_fonts
 
@@ -52,27 +56,36 @@ WINDOWS_FONTS = ("segoeui.ttf", "segoeuib.ttf", "segoeuisl.ttf",
                  "seguisb.ttf", "seguisym.ttf")
 #: The point size of the interface of Windows.
 WINDOWS_POINT_SIZE = 9
+#: The family of :data:`WINDOWS_FONTS`.
+WINDOWS_FAMILY = "Segoe UI"
 
 
 @contextmanager
 def interface_fonts():
-    """Measure with the interface font of Windows when Qt has no font (off
-    screen on Windows), at 9 pt; the application's font and its font
-    database as they were after. Yields whether Qt has fonts to measure
-    with."""
+    """Measure with the interface font of Windows when Qt does not have it
+    and Windows' fonts are there (off screen on Windows), at 9 pt, whatever
+    other families Qt has: those of icons that qtawesome leaves are no
+    letters. The application's font and its font database as they were
+    after. Yields whether the test measures with letters: Segoe UI where
+    Windows' fonts are, any family elsewhere (Linux and macOS off screen
+    have the system's)."""
     from PySide6.QtGui import QFont, QFontDatabase
 
     app = QApplication.instance() or QApplication([])
     added = []
     font = QFont(app.font())
-    if not QFontDatabase.families():
-        folder = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
+    folder = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
+    windows = (folder / WINDOWS_FONTS[0]).exists()
+    if windows and WINDOWS_FAMILY not in QFontDatabase.families():
         added = [QFontDatabase.addApplicationFont(str(folder / name))
                  for name in WINDOWS_FONTS if (folder / name).exists()]
         if any(index >= 0 for index in added):
-            app.setFont(QFont("Segoe UI", WINDOWS_POINT_SIZE))
+            app.setFont(QFont(WINDOWS_FAMILY, WINDOWS_POINT_SIZE))
     try:
-        yield bool(QFontDatabase.families())
+        if windows:
+            yield WINDOWS_FAMILY in QFontDatabase.families()
+        else:
+            yield bool(QFontDatabase.families())
     finally:
         if added:
             app.setFont(font)
