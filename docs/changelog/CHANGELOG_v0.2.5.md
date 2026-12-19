@@ -1,4 +1,4 @@
-# OGR GUI 0.2.5 — sin publicar
+# OGR GUI 0.2.5 — 2026-12-19
 
 Un arreglo compatible, un cambio de la [spec 009](../../spec/features/009-columnas-que-caben/spec.md)
 (RF-19, «Cambio del 2026-12-19»): **las fuentes de iconos no son letras** para

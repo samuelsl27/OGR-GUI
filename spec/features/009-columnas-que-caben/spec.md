@@ -328,6 +328,12 @@ de otra sesión), con este árbol por delante en el `PYTHONPATH`: la corrida en 
 archivos que daba el fallo, **216 en verde y ninguno en rojo**; un archivo que solo construye un
 icono delante de `test_columns.py`, en verde.
 
+Antes de etiquetar la `v0.2.5`, contra el árbol que se etiqueta: la suite entera, **699 de 699**,
+sin fugas; **OGR-CoreBlock** (`8af9b59`, su `main`, el único programa de `docs/consumidores.md` que
+la va a fijar, en su `[gui]`), con `--jobs` por defecto (8 procesos) y las 35 de tiempos al final,
+**1280 de 1280**. CI de la [PR #16](https://github.com/samuelsl27/OGR-GUI/pull/16): en verde en
+Linux, Windows y macOS y la licencia.
+
 ## Dudas abiertas
 
 Ninguna. Lo que la petición dejaba abierto («conviene que la cabecera de dos líneas y el reparto
