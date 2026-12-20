@@ -421,6 +421,38 @@ def _dark_palette():
     return p
 
 
+def _tell_scheme(app, name: str) -> None:
+    """Tell Qt the colour scheme of theme ``name``: dark for the dark one,
+    light for any other.
+
+    0.2.6 (spec 013). The Windows 11 style draws the box of a check box and
+    of an option button by the scheme Qt believes the system has, not by
+    the palette: the dark theme over a light Windows drew a light theme's
+    box on the dark window, a contrast of 1.33 (OGR SupraBlock's R01-23).
+    A platform with no scheme (off screen, a Linux without a theme) ignores
+    it; a Qt before 6.8 has no way to tell it, and the theme is as before.
+    """
+    from PySide6.QtCore import Qt
+    tell = getattr(app.styleHints(), "setColorScheme", None)
+    if tell is not None:
+        tell(Qt.ColorScheme.Dark if name == "dark" else Qt.ColorScheme.Light)
+
+
+def forget_color_scheme(app=None) -> None:
+    """Give the colour scheme back to the system (spec 013): for the tests,
+    which put back what they found (rule 5), and for a program that wants
+    the system's. ``app`` is the running application by default; with none,
+    nothing happens."""
+    if app is None:
+        from PySide6.QtWidgets import QApplication
+        app = QApplication.instance()
+        if app is None:
+            return
+    forget = getattr(app.styleHints(), "unsetColorScheme", None)
+    if forget is not None:
+        forget()
+
+
 def apply_theme(app, name: str = "light") -> None:
     """Apply a named theme to the running QApplication.
 
@@ -442,9 +474,12 @@ def apply_theme(app, name: str = "light") -> None:
     from PySide6.QtGui import QPalette
     from ogr_ui import button_floor
     button_floor.install(app)
+    name = name if name in THEMES else "light"
+    # 0.2.6 (spec 013): the scheme first, so that the palette kept for the
+    # light theme is the platform's light one also on a dark system
+    _tell_scheme(app, name)
     if _ORIGINAL_PALETTE is None:
         _ORIGINAL_PALETTE = QPalette(app.palette())
-    name = name if name in THEMES else "light"
     app.setPalette(_dark_palette() if name == "dark"
                    else QPalette(_ORIGINAL_PALETTE))
     app.setStyleSheet(THEMES[name])

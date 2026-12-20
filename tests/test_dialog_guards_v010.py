@@ -91,6 +91,8 @@ def _sheet(sheet=None, theme=None):
         yield app
     finally:
         app.setStyleSheet(old)
+        from ogr_ui.themes import forget_color_scheme
+        forget_color_scheme(app)  # 0.2.6 (spec 013)
         app.setPalette(palette)
         icons.reset_cache()
 
