@@ -21,15 +21,27 @@ ways to cut it:
   width of its whole dialog (740 px for the anchors option of Design
   Standard in Spanish). ``WrappingCheckBox`` wraps it like a label.
 
+0.2.6 (spec 012). A dialog of Qt takes the minimum of its content as its
+own and grows as soon as that minimum passes its size: a row that appears,
+a note or the red reason of a bad datum lengthened or widened it, and OK
+moved under the pointer (OGR SupraBlock's R01-39: +156 px for a
+user-defined bolt in a shrunk dialog; OGR InfraBlock's R01-27: +172 px of
+width for a page measured only once shown). ``hold_buttons`` puts the
+content into a ``SteadyScrollArea`` and fixes the dialog's minimum when it
+is first shown: it opens whole and cannot be made smaller than that;
+afterwards what appears takes room inside, and what no longer fits
+scrolls, with the reason and the buttons outside, always in view.
+
 Author: Samuel Sáez López (UPCT)
 """
 from __future__ import annotations
 
-from PySide6.QtCore import QEvent, QObject, QRect, QSize, Qt
+from PySide6.QtCore import QCoreApplication, QEvent, QObject, QRect, QSize, Qt
 from PySide6.QtGui import QPalette
-from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QScrollArea,
-                               QSizePolicy, QStyle, QStyleOptionButton,
-                               QStylePainter, QWidget)
+from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QFrame,
+                               QScrollArea, QSizePolicy, QStyle,
+                               QStyleOptionButton, QStylePainter, QTabWidget,
+                               QWidget)
 
 
 def open_at_content_size(dialog: QWidget, at_least: QSize) -> None:
@@ -122,6 +134,13 @@ class _WrappedHeight(QObject):
     def hold(self) -> None:
         window = self.parent()
         if window is None:
+            return
+        if window.findChild(QObject, _FirstShow.NAME,
+                            Qt.FindDirectChildrenOnly) is not None:
+            # 0.2.6 (spec 012, RF-19): the minimum of a dialog held by
+            # ``hold_buttons`` is fixed when it is first shown; lowered to
+            # what the layout asks with the scroll area frozen, the dialog
+            # could be shrunk below its content
             return
         layout = window.layout()
         if layout is None:
@@ -277,3 +296,270 @@ class VerticalScrollArea(QScrollArea):
         bar = self.verticalScrollBar().sizeHint().width()
         return QSize(inner.minimumSizeHint().width() + bar + frame,
                      hint.height())
+
+
+# ---------------------------------------------------------------------------
+# 0.2.6 (spec 012): dialogs that keep their size while their content changes
+
+class SteadyScrollArea(QScrollArea):
+    """The content of a dialog, which scrolls instead of growing the dialog
+    (spec 012, RF-1 to RF-6).
+
+    Until :meth:`freeze` it asks for its whole content: as wide as the
+    content's minimum plus the vertical bar, as high as the content with its
+    text wrapped at that width, and the content's own ``sizeHint`` (a plain
+    ``QScrollArea`` caps that at 36 x 24 lines, and the dialog would open
+    smaller, with a bar). After it, it keeps that width as its least, so a
+    wider row scrolls sideways instead of moving the buttons, and asks for
+    only :attr:`FLOOR_LINES` lines of height. :func:`hold_buttons` freezes
+    it when its dialog is first shown.
+
+    It paints nothing of its own: the content keeps the dialog's background
+    in either theme.
+    """
+
+    #: the least height after :meth:`freeze`, in lines of text
+    FLOOR_LINES = 4
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("ogr_steady_scroll")
+        self.setWidgetResizable(True)
+        self.setFrameShape(QFrame.Shape.NoFrame)
+        self._frozen: QSize | None = None
+
+    def hold(self, body: QWidget) -> None:
+        """Take ``body`` in, with the dialog's background (``setWidget``
+        makes it paint its own)."""
+        self.setWidget(body)
+        body.setAutoFillBackground(False)
+        self.viewport().setAutoFillBackground(False)
+
+    def _bar(self) -> int:
+        return self.verticalScrollBar().sizeHint().width()
+
+    def need(self) -> QSize:
+        """What the content needs to be seen whole: its least width plus the
+        vertical bar, and its height at that width."""
+        body = self.widget()
+        frame = 2 * self.frameWidth()
+        if body is None:
+            return QSize(frame, frame)
+        # as the scroll area lays its widget out (Qt's qSmartMinSize): a
+        # content that cannot shrink takes its hint
+        least = body.minimumSizeHint()
+        hint, policy = body.sizeHint(), body.sizePolicy()
+        shrink = QSizePolicy.PolicyFlag.ShrinkFlag.value
+        if not policy.horizontalPolicy().value & shrink:
+            least.setWidth(max(least.width(), hint.width()))
+        if not policy.verticalPolicy().value & shrink:
+            least.setHeight(max(least.height(), hint.height()))
+        least = least.expandedTo(body.minimumSize())
+        height = least.height()
+        layout = body.layout()
+        if layout is not None and layout.hasHeightForWidth():
+            # a wrapped label asks for more lines the narrower it is
+            height = max(height, layout.totalHeightForWidth(least.width()))
+        elif body.hasHeightForWidth():
+            height = max(height, body.heightForWidth(least.width()))
+        return QSize(least.width() + self._bar() + frame, height + frame)
+
+    def freeze(self) -> None:
+        """Keep the least width the content has now, and ask for only a few
+        lines of height from now on."""
+        floor = (self.FLOOR_LINES * self.fontMetrics().lineSpacing()
+                 + 2 * self.frameWidth())
+        need = self.need()
+        self._frozen = QSize(need.width(), min(need.height(), floor))
+        self.updateGeometry()
+
+    def frozen(self) -> bool:
+        return self._frozen is not None
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802
+        return QSize(self._frozen) if self._frozen is not None \
+            else self.need()
+
+    def sizeHint(self) -> QSize:  # noqa: N802
+        body = self.widget()
+        need = self.need()
+        if body is None:
+            return need
+        hint = body.sizeHint()
+        frame = 2 * self.frameWidth()
+        return QSize(max(hint.width() + self._bar() + frame, need.width()),
+                     max(hint.height() + frame, need.height()))
+
+
+def _flush() -> None:
+    """The layouts pending, done now: a page just shown, or a dialog just
+    shown, lays itself out in a posted event."""
+    for _ in range(2):
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.LayoutRequest)
+
+
+def _outer_tabs(root: QWidget) -> list:
+    """The tab widgets inside ``root`` that are not inside another tab
+    widget of ``root``; ``root`` itself when it is one."""
+    if isinstance(root, QTabWidget):
+        return [root]
+    found = []
+    for tabs in root.findChildren(QTabWidget):
+        parent = tabs.parentWidget()
+        while parent is not None and parent is not root \
+                and not isinstance(parent, QTabWidget):
+            parent = parent.parentWidget()
+        if parent is root or parent is None:
+            found.append(tabs)
+    return found
+
+
+def _show_every_page(root: QWidget) -> None:
+    """Show once each page of the tabs inside ``root``, nested ones too, and
+    put back the current ones, without going back to the event loop (so
+    nothing is painted and no timer of the program runs): a page that
+    measures itself only once shown asks for its true minimum before the
+    dialog is measured. The tab widgets' signals are blocked: their program
+    does not hear these visits (spec 012, RF-10, RF-11)."""
+    for tabs in _outer_tabs(root):
+        current = tabs.currentIndex()
+        blocked = tabs.blockSignals(True)
+        try:
+            for index in range(tabs.count()):
+                tabs.setCurrentIndex(index)
+                _flush()
+                _show_every_page(tabs.widget(index))
+            tabs.setCurrentIndex(current)
+            _flush()
+        finally:
+            tabs.blockSignals(blocked)
+
+
+def _opening(dialog: QWidget, at_least: QSize,
+             extra_height: int) -> tuple:
+    """(the least size of ``dialog`` with its content whole, the size it
+    opens with), neither higher than its screen."""
+    layout = dialog.layout()
+    # what the content asks for now: a scroll area does not hear its
+    # content change its minimum, and the layout keeps the sizes it had
+    layout.invalidate()
+    layout.activate()
+    least = layout.totalMinimumSize()
+    if layout.hasHeightForWidth():
+        least.setHeight(max(least.height(),
+                            layout.totalHeightForWidth(least.width())))
+    size = dialog.sizeHint().expandedTo(at_least).expandedTo(least)
+    if layout.hasHeightForWidth():
+        size.setHeight(max(size.height(),
+                           layout.totalHeightForWidth(size.width())))
+    size.setHeight(size.height() + extra_height)
+    screen = dialog.screen()
+    if screen is not None:
+        # a content taller than the screen scrolls inside it; the width is
+        # the content's, as with ``open_at_content_size`` and the layout
+        room = screen.availableGeometry().size()
+        least.setHeight(min(least.height(), room.height()))
+        size = QSize(max(min(size.width(), room.width()), least.width()),
+                     min(size.height(), room.height()))
+    return least, size
+
+
+class _FirstShow(QObject):
+    """Sizes its dialog when it is first shown, once its content is
+    polished (before, a hidden row or a page asks for less). It reaches its
+    dialog as its Qt parent and keeps no Python reference to it; the dialog
+    finds it by name (the family of D310, as :class:`_WrappedHeight`)."""
+
+    NAME = "ogr_steady_dialog"
+
+    def __init__(self, dialog: QWidget, scroll: SteadyScrollArea,
+                 at_least: QSize, reserve: tuple) -> None:
+        super().__init__(dialog)
+        self.setObjectName(self.NAME)
+        self.scroll = scroll
+        self.at_least = QSize(at_least)
+        self.reserve = tuple(reserve)
+        self.done = False
+        dialog.installEventFilter(self)
+
+    def eventFilter(self, obj, event) -> bool:  # noqa: N802
+        if not self.done and event.type() == QEvent.Type.Show \
+                and obj is self.parent():
+            self.done = True
+            self.size(obj)
+        return False
+
+    def size(self, dialog: QWidget) -> None:
+        # the content lays itself out again once shown (the tabs of «Bolt
+        # properties» asked for 120 px more after this event than during
+        # it): those layouts first (RF-9)
+        _flush()
+        layout = dialog.layout()
+        spacing = max(layout.spacing(), 0)
+        extra = sum(label.fontMetrics().lineSpacing() + spacing
+                    for label in self.reserve
+                    if label.isHidden() or not label.text())
+        body = self.scroll.widget()
+        if body is not None and _outer_tabs(body):
+            # a page measures itself at the width it is shown at: shown at
+            # the size the dialog would open with, again until nothing grows
+            # (RF-10)
+            for _ in range(3):
+                before = body.minimumSizeHint()
+                dialog.resize(_opening(dialog, self.at_least, extra)[1])
+                layout.activate()
+                _flush()
+                _show_every_page(body)
+                if body.minimumSizeHint() == before:
+                    break
+        least, size = _opening(dialog, self.at_least, extra)
+        self.scroll.freeze()
+        # set by hand, so that the layout no longer changes it when the
+        # content does; Qt marks a minimum as set by hand only when its
+        # value changes, and the layout has just set this same one (RF-12)
+        dialog.setMinimumSize(0, 0)
+        dialog.setMinimumSize(least)
+        dialog.resize(size)
+
+
+def hold_buttons(dialog: QWidget, body: QWidget,
+                 at_least: QSize = QSize(0, 0),
+                 reserve=()) -> SteadyScrollArea:
+    """Put ``body``, already in the layout of ``dialog`` (at any depth),
+    into a :class:`SteadyScrollArea` in its place, with its stretch, and
+    size ``dialog`` when it is first shown (spec 012).
+
+    Then the pending layouts are done; every page of the tabs inside
+    ``body`` is shown once at the size the dialog will open with, with
+    their signals blocked and without going back to the event loop (a page
+    built on ``currentChanged`` is measured as it is then); the dialog's
+    minimum is fixed at what its layout asks with the whole content, no
+    higher than the screen; and it opens at the size its content asks,
+    never below ``at_least``. Shown again later, it is not measured again.
+
+    ``reserve``: a label, or several, that may appear later (the reason of
+    a bad datum, a note). The room of one line of each one hidden or empty
+    at opening is added to the opening height, not to the minimum, so a
+    first line takes that room and brings no scroll bar.
+
+    What stays outside ``body`` in the layout (the reason, the buttons)
+    stays in view. Raises ``ValueError``, leaving the dialog untouched, if
+    ``body`` is not in its layout or the dialog is already held.
+    """
+    if isinstance(reserve, QWidget):
+        reserve = (reserve,)
+    layout = dialog.layout()
+    if layout is None:
+        raise ValueError("the dialog has no layout to hold its body in")
+    if dialog.findChild(QObject, _FirstShow.NAME,
+                        Qt.FindDirectChildrenOnly) is not None:
+        raise ValueError("the dialog already holds a body: one per dialog")
+    scroll = SteadyScrollArea()
+    replaced = layout.replaceWidget(body, scroll)
+    if replaced is None:
+        scroll.deleteLater()
+        raise ValueError("the body is not in the layout of the dialog")
+    del replaced  # the body's layout item: Qt gives it to the caller
+    scroll.hold(body)
+    _FirstShow(dialog, scroll, at_least, reserve)
+    return scroll
