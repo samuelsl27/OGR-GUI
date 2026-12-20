@@ -18,10 +18,12 @@
 | [009 — Columnas de tabla que se leen enteras](../features/009-columnas-que-caben/spec.md) | 0.2.3 (2026-12-16) | `ogr_ui.columns`: `fit_columns(tabla)` da a cada columna el ancho de su contenido y de su cabecera (una casilla de una celda, por lo que enseña), reparte lo que sobra entre las columnas que se elijan, se desplaza si falta sitio, pinta en dos líneas la cabecera más ancha que su contenido y conserva el ancho que arrastra el usuario; `open_at_table_size` y `fit_list`. `ogr_ui.testing.columns` (`cuts`, `interface_fonts`) para los tests. Lo pide OGR SupraBlock (R01-14: «0 kF», «Facto…», 19 columnas en 3 061 px). Cambio del 2026-12-19, en la 0.2.5: para `interface_fonts`, las fuentes de iconos de qtawesome no son letras (un fallo de orden de la suite de SupraBlock en serie) |
 | [010 — Buscar por más que el nombre, y la lupa que sigue al tema](../features/010-buscar-por-mas-que-el-nombre/spec.md) | 0.2.4 (2026-12-17) | `search_words` en una acción: palabras en inglés, comparadas también traducidas, después de todo lo que se encuentra por el nombre y nunca a la vista; la lupa del buscador se rehace al cambiar el tema en vivo. Lo piden OGR SupraBlock (R01-19: «CSV» no encontraba «Importar juntas...») y OGR InfraBlock (I-001 T33: la lupa negra sobre la barra oscura) |
 | [011 — La última carpeta del programa y la ventana de un proyecto nuevo](../features/011-carpeta-y-ventana-del-programa/spec.md) | 0.2.4 (2026-12-17) | `file_folders.attach(window, preferences, project_path)`: la carpeta de la ventana, la del proyecto, la última del programa y Documentos; `ogr_ui.window_places` abre la ventana de un proyecto nuevo con el tamaño y el estado de la usada la última, desplazada 32 px, o como la última cerrada. Lo pide OGR SupraBlock (R01-15), con copia a InfraBlock |
+| [012 — Diálogos que no cambian de tamaño cuando cambia su contenido](../features/012-dialogos-que-no-cambian-de-tamano/spec.md) | 0.2.6 (2026-12-20) | `ogr_ui.dialog_size.hold_buttons(dialog, body, at_least, reserve)` mete el contenido de un diálogo en una `SteadyScrollArea` y, al enseñarse la primera vez, enseña cada página de sus pestañas, fija su mínimo en el de su contenido entero (no más alto que la pantalla) y lo abre a su tamaño, con una línea de reserva por cada motivo oculto: una fila, una nota o el motivo de un dato no válido no lo agrandan ni mueven OK; lo que no cabe se desplaza. Lo pide OGR SupraBlock (R01-39: +156 px en «Propiedades de bulón» encogido), con lo que añade OGR InfraBlock (R01-27: +172 px de ancho por una página medida al enseñarse); después, OGR-CoreBlock en `EditorDialog` |
+| [013 — El esquema de color del tema](../features/013-esquema-de-color-del-tema/spec.md) | 0.2.6 (2026-12-20) | `apply_theme` dice a Qt el esquema de color del tema antes de guardar la paleta clara; `forget_color_scheme()` lo devuelve al sistema. Con el estilo `windows11`, la casilla del tema oscuro sobre un Windows claro pasa de un contraste de 1,33 a 6,09, y con Windows en oscuro el tema claro guarda la paleta clara. Lo pide OGR SupraBlock (R01-23) |
 
 ## En curso
 
-Nada. Las specs 010 y 011, del 2026-12-17, están hechas.
+Nada. Las specs 012 y 013, del 2026-12-20, están hechas.
 
 ## Pendiente de decidir
 
@@ -40,6 +42,7 @@ Lo que se encontró al hacer la 0.1.0 o al escribir las
 | El mínimo del espaciado de la rejilla | El diálogo de enganche pide `lo=1e-6` con 4 decimales, y Qt lo redondea a 0: se puede escribir un espaciado 0. Igual en Slip2D. Encontrado con la spec 005 | Regla 7; D-7 |
 | La guarda del recolector con PySide6 6.12.1 | Desde la 6.12.1, shiboken destruye en el hilo principal lo que el recolector encuentra en otro hilo (el control de `test_gc_guard_v010` lo mide desde la 0.2.1). Ver si `gc_guard` sigue haciendo falta, y desde qué versión mínima de PySide6. Igual en Slip2D | — |
 | Notas largas en diálogos estrechos | `hold_wrapped_height` mide a la anchura mínima: con una nota muy larga y una anchura mínima pequeña, la altura puede pasar de la pantalla | D-10 |
+| Los diálogos de `ogr_ui` en la zona desplazable | Pasar los diálogos de enganche, contornos, preferencias y progreso a `hold_buttons` (spec 012, fuera de alcance) | D-10, D-11 |
 
 ## Para después
 
