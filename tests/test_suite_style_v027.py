@@ -319,7 +319,11 @@ class TestTheArrows:
                 assert count >= 8, (name, styled)
                 assert ratio >= 3.0, (name, styled)
                 assert far == text, (name, styled)
-            if app.style().name().lower() == "fusion":
+            # the control, where it was measured: Fusion with the font of
+            # Linux and Windows. On macOS its larger font gives a larger
+            # button, and Fusion's dot grows with it (9 pixels in the CI)
+            if app.style().name().lower() == "fusion" \
+                    and sys.platform != "darwin":
                 assert max(c for c, _f, _r, _t in plain) < 8, (name, plain)
 
     def test_grey_where_the_field_cannot_go(self):
