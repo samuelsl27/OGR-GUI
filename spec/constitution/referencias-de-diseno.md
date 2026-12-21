@@ -142,12 +142,14 @@ poder citarlos (`D-3`) en una spec, un test o una revisión.
 
 ### D-7. Entradas tolerantes, nunca silenciosas
 
-- Se acepta lo que no es ambiguo (espacios alrededor, `12.5, 3.2` o `12.5,3.2` en la entrada X,Y
-  de la barra de estado) y se rechaza lo ambiguo en el campo, al escribir, con un mensaje que dice
-  qué falta.
+- Se acepta lo que no es ambiguo (espacios alrededor, `12.5, 3.2`, `12.5,3.2` o `12.5 3.2` en la
+  entrada X,Y de la barra de estado) y se rechaza lo ambiguo en el campo, al escribir, con un
+  mensaje que dice qué falta; lo rechazado se queda, seleccionado, para corregirlo o sustituirlo.
 - El separador decimal es siempre el punto, en los dos idiomas (spec 005); en una casilla, la coma
-  no se escribe, y en la entrada X,Y la coma separa las dos coordenadas. (Enmendado el 2026-11-28
-  con la spec 006: antes se aceptaban la coma o el punto decimal, y `12.5 3.2`.)
+  no se escribe, y en la entrada X,Y la coma o, sin coma, el espacio separan las dos coordenadas.
+  (Enmendado el 2026-11-28 con la spec 006: antes se aceptaban la coma o el punto decimal, y
+  `12.5 3.2`; y el 2026-12-21 con la spec 014, por decisión de la propietaria: el espacio vuelve a
+  separar, como en las tablas de vértices de un tutorial; la coma decimal sigue rechazada.)
 - Un campo tiene su etiqueta, su unidad, su rango y su formato; si hace falta, una pista.
 - *Por qué*: la ley de Postel, con su límite en un programa de ingeniería (lo que se acepta se
   enseña tal como se entendió); Checklist Design, «Input field».
@@ -264,7 +266,7 @@ Slip2D.
 | Cuándo se enseña que algo tarda | Señal de vida desde 0,4 s; progreso con lo que se hace desde 2 s | Respuesta en menos de 400 ms o indicador de trabajo | Fluent 2: nada por debajo de 1 s; indicador de 1 a 3 s; progreso desde 3 s | `run_task` abre su diálogo en cuanto arranca el hilo, dure lo que dure | Respuesta en 0,4 s (Doherty) para lo que se edita; para un cálculo, el diálogo a partir de 1 s, con la etapa desde 3 s. Es un cambio de `background` |
 | Mayúsculas de menús y botones en inglés | — | — | Fluent 2: tipo oración en Windows («Define hydraulic properties») | Tipo título, como Slip2D («Define Hydraulic Properties...») | Seguir con el tipo título: cambiarlo rompe la coherencia con Slip2D y con las claves de traducción. En español ya va en tipo oración |
 | Puntos suspensivos | — | — | Fluent 2: «Cargando …» con un espacio duro antes | «Computing...», tres puntos sin espacio | Seguir como Slip2D; la convención de Windows para «abre un diálogo» es la misma |
-| Contraste del texto | 4,5:1 | WCAG AA (4,5:1) en los dos temas | Fluent 2 y WCAG 2.1 AA: 4,5:1 | El test exige 4,0:1 (el mínimo del tema claro cuando Slip2D lo escribió, v0.1.316); `warning`, `accent` y `toggle_off` del tema claro se quedan entre 4,08 y 4,48 | Subir esos tres papeles a 4,5:1 en una versión de `ogr-gui` y el test con ellos (ver «Lo que falta») |
+| Contraste del texto | 4,5:1 | WCAG AA (4,5:1) en los dos temas | Fluent 2 y WCAG 2.1 AA: 4,5:1 | El test exige 4,0:1 (el mínimo del tema claro cuando Slip2D lo escribió, v0.1.316); `warning` y `accent` del tema claro se quedan en 4,37 y 4,48 (`toggle_off` pasó a 8,02 con la spec 015, 0.2.7) | Subir esos dos papeles a 4,5:1 en una versión de `ogr-gui` y el test con ellos (ver «Lo que falta») |
 | Duración de una transición | ≤ 150 ms | — | GoodUI: a partir de 0,5 s estorba | No hay transiciones | Sin animaciones; si alguna vez hace falta, ≤ 150 ms |
 | Número de menús | — | ≤ 9, ninguno de una sola entrada | Hick, sobrecarga de elección | — (es de cada ventana) | Lo decide cada programa; `ogr_ui.testing.menus` podría comprobarlo si se acuerda |
 
@@ -273,9 +275,9 @@ Slip2D.
 Lo que este documento pide y `ogr_ui` todavía no cumple. Cada punto es una spec futura, en
 `roadmap.md`:
 
-- **Tres colores de texto del tema claro por debajo de 4,5:1** (`warning` 4,37:1, `accent` 4,48:1,
-  `toggle_off` 4,08:1 frente al fondo de la ventana o de la barra de estado). Se ven en Slip2D: el
-  cambio se decide y se hace aquí.
+- **Dos colores de texto del tema claro por debajo de 4,5:1** (`warning` 4,37:1 y `accent` 4,48:1
+  frente al fondo de la ventana). Se ven en Slip2D: el cambio se decide y se hace aquí. (El tercero,
+  `toggle_off`, 4,08:1 sobre la barra, pasó a 8,02 con la spec 015, 0.2.7.)
 - **El diálogo de progreso aparece sin esperar**, también para un cálculo de medio segundo
   (D-5).
 - **No hay rampa de espaciado ni escala tipográfica con nombre** (D-3): cada diálogo escribe sus

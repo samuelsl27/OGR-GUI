@@ -37,9 +37,9 @@ from ogr_ui.point_entry import PointEntryError, read_point
 
 #: The three reasons, the keys of ``tr()``.
 # 0.2.0 (spec 006), changed on purpose: the reason no longer speaks of a
-# decimal comma
-WRITE_A_POINT = ("Write a point as x, y with a decimal point (1.5, 2.5), "
-                 "@dx, dy or @distance<angle.")
+# decimal comma; 0.2.7 (spec 014), on purpose: it says the space too
+WRITE_A_POINT = ("Write a point as x, y or x y with a decimal point "
+                 "(1.5, 2.5 or 1.5 2.5), @dx, dy or @distance<angle.")
 WRITE_A_POLAR = ("Write a polar point as @distance<angle, with the angle "
                  "in degrees.")
 NEEDS_A_FIRST = "A relative point needs a first point: give it as x, y."
@@ -63,8 +63,12 @@ class TestAnAbsolutePoint:
         # 0.1.3 are refused (tests/test_coordinate_comma_v020.py)
         for text in ("1.5, 2.5", "1.5,2.5", "1.5 , 2.5"):
             assert read_point(text, None) == (1.5, 2.5), text
+        # 0.2.7 (spec 014), on purpose: with no comma, blanks separate
+        # (tests/test_space_separates_v027.py)
+        for text in ("1.5 2.5", "1.5   2.5"):
+            assert read_point(text, None) == (1.5, 2.5), text
         for text in ("1,5; 2,5", "1.5;2.5", "1,5;2,5", "1,5 2,5",
-                     "1.5 2.5", "1,5, 2,5", "1.5   2.5", "1,5 ;  2,5"):
+                     "1,5, 2,5", "1,5 ;  2,5"):
             assert _refused(text) == WRITE_A_POINT, text
 
     def test_one_comma_with_no_space_separates(self):
@@ -88,9 +92,10 @@ class TestAnAbsolutePoint:
                             ("-1.25, -2.5", (-1.25, -2.5)),
                             ("3, 4", (3.0, 4.0))):
             assert read_point(text, None) == point, text
-        # 0.2.0 (spec 006), incompatible on purpose: 0.1.0 took these too
-        for text in ("12.5 3.2", "12.5;3.2"):
-            assert _refused(text) == WRITE_A_POINT, text
+        # 0.2.0 (spec 006), incompatible on purpose: 0.1.0 took these too;
+        # 0.2.7 (spec 014), on purpose: the space again, not the semicolon
+        assert read_point("12.5 3.2", None) == (12.5, 3.2)
+        assert _refused("12.5;3.2") == WRITE_A_POINT
 
     def test_the_reference_does_not_move_an_absolute_point(self):
         assert read_point("1, 2", (10.0, 10.0)) == (1.0, 2.0)
@@ -338,8 +343,9 @@ class TestARefusalSaysWhyAndKeepsTheText:
 # ======================================================================
 # What is seen
 # ======================================================================
-# 0.2.0 (spec 006), changed on purpose: nor does the help
-HELP = ("Type a point and press Enter: x, y with a decimal point, "
+# 0.2.0 (spec 006), changed on purpose: nor does the help; 0.2.7 (spec
+# 014), on purpose: it says the space too
+HELP = ("Type a point and press Enter: x, y or x y with a decimal point, "
         "@dx, dy from the last point, or @distance<angle in degrees.")
 PLACEHOLDER = "x, y · @dx, dy · @d<a"
 

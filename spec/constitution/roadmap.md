@@ -20,10 +20,12 @@
 | [011 — La última carpeta del programa y la ventana de un proyecto nuevo](../features/011-carpeta-y-ventana-del-programa/spec.md) | 0.2.4 (2026-12-17) | `file_folders.attach(window, preferences, project_path)`: la carpeta de la ventana, la del proyecto, la última del programa y Documentos; `ogr_ui.window_places` abre la ventana de un proyecto nuevo con el tamaño y el estado de la usada la última, desplazada 32 px, o como la última cerrada. Lo pide OGR SupraBlock (R01-15), con copia a InfraBlock |
 | [012 — Diálogos que no cambian de tamaño cuando cambia su contenido](../features/012-dialogos-que-no-cambian-de-tamano/spec.md) | 0.2.6 (2026-12-20) | `ogr_ui.dialog_size.hold_buttons(dialog, body, at_least, reserve)` mete el contenido de un diálogo en una `SteadyScrollArea` y, al enseñarse la primera vez, enseña cada página de sus pestañas, fija su mínimo en el de su contenido entero (no más alto que la pantalla) y lo abre a su tamaño, con una línea de reserva por cada motivo oculto: una fila, una nota o el motivo de un dato no válido no lo agrandan ni mueven OK; lo que no cabe se desplaza. Lo pide OGR SupraBlock (R01-39: +156 px en «Propiedades de bulón» encogido), con lo que añade OGR InfraBlock (R01-27: +172 px de ancho por una página medida al enseñarse); después, OGR-CoreBlock en `EditorDialog` |
 | [013 — El esquema de color del tema](../features/013-esquema-de-color-del-tema/spec.md) | 0.2.6 (2026-12-20) | `apply_theme` dice a Qt el esquema de color del tema antes de guardar la paleta clara; `forget_color_scheme()` lo devuelve al sistema. Con el estilo `windows11`, la casilla del tema oscuro sobre un Windows claro pasa de un contraste de 1,33 a 6,09, y con Windows en oscuro el tema claro guarda la paleta clara. Lo pide OGR SupraBlock (R01-23) |
+| [014 — En la entrada X,Y el espacio separa; lo rechazado, seleccionado; el mensaje, recortado cuando cambia su sitio](../features/014-espacio-seleccion-y-recorte/spec.md) | 0.2.7 (2026-12-21) | `read_point` lee también `264.5 303` (dos números separados por blancos, sin coma; la coma decimal y el punto y coma, rechazados); lo rechazado se queda seleccionado entero y con el foco; `ElidingStatusBar` cuenta todos sus widgets, con nombre o sin él, y vuelve a recortar el mensaje cuando uno se mueve, cambia de tamaño, se enseña o se oculta. D-7 enmendado. Lo pide OGR InfraBlock (R01-09) |
+| [015 — Las flechas de un campo numérico, la fila elegida, la pestaña activa y los rótulos apagados](../features/015-flechas-fila-pestana-y-rotulos/spec.md) | 0.2.7 (2026-12-21) | `ogr_ui.themes.install_style(app)`, que pone el programa al arrancar: un estilo sobre el de la plataforma que dibuja las flechas de los campos numéricos (grises donde no se puede ir) y la fila elegida con una barra de 3 px a 3:1; la pestaña activa con una línea de 2 px a 3:1 en las dos hojas; los rótulos apagados de la barra a 4,5:1 (`toggle_off`) y con borde. Lo pide OGR InfraBlock (R01-28) |
 
 ## En curso
 
-Nada. Las specs 012 y 013, del 2026-12-20, están hechas.
+Nada. Las specs 014 y 015, del 2026-12-21, están hechas.
 
 ## Pendiente de decidir
 
@@ -33,7 +35,7 @@ Lo que se encontró al hacer la 0.1.0 o al escribir las
 | Candidata | Qué es | Choca con |
 |---|---|---|
 | El control «Orthogonal window» | `SnapSettings.ortho_snap_angle_deg` no lo lee el motor: arreglarlo (ORTHO solo dentro de ese ángulo) o quitar el control. Igual en Slip2D | Regla 7; D-4 |
-| Contraste AA del tema claro | `warning`, `accent` y `toggle_off` entre 4,08:1 y 4,48:1; subirlos a 4,5:1 y el test con ellos. Cambia el aspecto de Slip2D cuando lo adopte | D-10 |
+| Contraste AA del tema claro | `warning` y `accent` en 4,37:1 y 4,48:1; subirlos a 4,5:1 y el test con ellos. Cambia el aspecto de Slip2D cuando lo adopte. (`toggle_off`, hecho con la spec 015) | D-10 |
 | El progreso con espera | Que `run_task` abra su diálogo pasado 1 s, no al arrancar | D-5 |
 | Rampa de espaciado y escala tipográfica con nombre | Que los márgenes y los tamaños de letra de un diálogo salgan de `ogr_ui`, como los colores | D-2, D-3 |
 | Estado vacío | Una pieza para «nada todavía», «sin resultados» y «no se pudo cargar» | D-13 |

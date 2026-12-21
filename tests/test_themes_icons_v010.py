@@ -120,7 +120,6 @@ class TestTheRoles:
                               ("accent", "#c0392b"), ("ink", "#202020"),
                               ("note_bg", "#f4f4f8"), ("info_bg", "#eeeeff"),
                               ("status_text", "#4a4a4a"),
-                              ("toggle_off", "#707070"),
                               ("separator", "#c0c0c0"),
                               ("canvas_bg", "#fafafa"),
                               ("canvas_bg_gray", "#e8e8e8"),
@@ -128,6 +127,11 @@ class TestTheRoles:
                               ("grid_major", "#b4b4b4"),
                               ("ruler_text", "#646464")):
             assert light[role] == literal, role
+        # 0.2.7 (spec 015), on purpose: an indicator that is off was
+        # #707070, 4.08:1 on the bar (OGR InfraBlock's R01-28); now 8.02,
+        # and the bar of a chosen row is a role of its own
+        assert light["toggle_off"] == "#444444"
+        assert light["selection_mark"] == "#2f6fbf"
 
     def test_both_themes_have_the_same_roles(self):
         from ogr_ui.themes import ROLE_COLORS, THEMES
