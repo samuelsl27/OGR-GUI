@@ -80,7 +80,7 @@ py -3.14 -m venv .venv                                  # Windows; en otro siste
 
 | Ruta | Contenido |
 |---|---|
-| `ogr_ui/themes/` | Las hojas de estilo clara y oscura, `ROLE_COLORS`, `theme_color(role)`, `apply_theme()`, que dice a Qt el esquema de color del tema, y `forget_color_scheme()` |
+| `ogr_ui/themes/` | Las hojas de estilo clara y oscura, `ROLE_COLORS`, `theme_color(role)`, `apply_theme()`, que dice a Qt el esquema de color del tema, y `forget_color_scheme()`; `install_style()` y `remove_style()`, el estilo de la suite (`suite_style.py`: las flechas de un campo numérico y la fila elegida), que pone el programa al arrancar |
 | `ogr_ui/resources/icons.py` | ~90 claves semánticas sobre Font Awesome 6; `register()` para las de cada programa |
 | `ogr_ui/i18n/` | `tr()` y su mecanismo; `es.py`, el español de los textos de este paquete y nada más |
 | `ogr_ui/canvas/snap_engine.py` | SNAP, ORTHO y OSNAP, con tolerancias en píxeles, sobre `SnapShape` |
