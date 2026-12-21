@@ -79,6 +79,12 @@ añadir una entrada a su lista blanca. Lo pone el programa.
 - Cambiados a propósito, con su comentario: `test_point_entry_v013`, `test_coordinate_comma_v020` y
   `test_status_bar_v010` (`12.5 3.2` se lee; el motivo y la ayuda nuevos) y `test_themes_icons_v010`
   (`toggle_off` deja de ser el literal de Slip2D v0.1.316).
+- La CI de la PR #19, en verde en Linux, Windows y macOS (769 de 769); en el Windows de la CI, `TestOnWindows` midió
+  los cuatro estilos. Su primera corrida falló en dos medidas, no en la pieza: el fondo de la pestaña de al lado se
+  leía en su centro, donde Ubuntu y el Windows de la CI pintan el texto suavizado en color; y en macOS la letra más
+  grande agranda el campo y el punto de `Fusion` sin el estilo de la suite (9 píxeles a 3:1). El fondo se lee ahora
+  en el relleno de la pestaña, el color de la flecha se compara con el del texto del campo y el control de las
+  flechas se queda en Linux y Windows.
 - La suite entera de este repositorio, 769 de 769, en serie y con `--jobs 4`. La de OGR-CoreBlock (`0d1aa3f`, su
   `v0.1.24`, en una copia exportada) contra este árbol: 1275 en verde y 8 en rojo, ninguno de `ogr_ui`: 1 por ser una
   copia exportada (sin git) y 7 de tiempos, los mismos que con la 0.2.6.

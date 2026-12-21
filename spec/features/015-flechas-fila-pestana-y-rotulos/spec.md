@@ -151,6 +151,13 @@ la suite, en el mismo sitio, entre 1,00 y 2,93: con `windows11` la barra no est�
 pestaña activa, 3,98 (claro) y 4,70 (oscuro) con la de al
 lado, con el mismo alto. Los rótulos apagados, 8,02 y 6,80 sobre la barra.
 
+La CI de la PR #19, en verde en Linux, Windows y macOS (769 de 769 en cada una); en el Windows de la CI,
+`TestOnWindows` midió los cuatro estilos. La primera corrida falló en las medidas, no en la pieza: el fondo de la
+pestaña de al lado se leía en su centro, donde Ubuntu y el Windows de la CI pintan el texto suavizado en color, y en
+macOS la letra más grande del sistema agranda el campo y el punto de `Fusion` sin el estilo de la suite (9 píxeles a
+3:1, tantos como la flecha): el fondo se lee ahora en el relleno de la pestaña, el color de la flecha se compara con
+el del texto del campo, y el control de las flechas se queda en Linux y Windows.
+
 Encontrado al medir: `windowsvista` pasa las dos flechas como habilitadas en el extremo del rango, y la hoja oscura
 pone el color del campo en todos los grupos de la paleta (la flecha del extremo salía igual que la otra). El estilo
 pregunta al campo mismo y usa `theme_color("disabled")` (RF-2). En este PC, al contrario que en la medida de

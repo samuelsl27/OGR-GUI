@@ -154,6 +154,8 @@ entera, sin filtrar y sin fugas, da **769 casos y 769 en verde**, en serie y con
 | RF-7 | `TestTheMessageIsCutAgain` (3) | verde |
 | RF-8 | `TestNothingWhenNothingChanges` (4); `test_status_bar_v010.TestALongMessageIsNotHidden` | verde |
 
+La CI de la PR #19, en verde en Linux, Windows y macOS (769 de 769 en cada una).
+
 Sin el cambio, los tests nuevos fallaban: 11 de 17 de `test_space_separates_v027` y 4 de 9 de
 `test_eliding_bar_v027` (la búsqueda de `findChildren` con un rótulo con nombre, y el mensaje que no se recortaba
 otra vez).
