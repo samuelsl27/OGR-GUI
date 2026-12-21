@@ -6,6 +6,15 @@ Qt stylesheet themes (QSS) — light and dark, QGIS-inspired.
 The ``THEMES`` dict is the single source of truth; switching is a
 matter of calling ``QApplication.setStyleSheet(THEMES[name])``.
 
+OGR GUI 0.2.7 (spec 015, OGR InfraBlock's R01-28): the active tab carries a
+line of 2 px at its top, at 3:1 or more against the tab next to it (its
+height does not change); the indicators of the status bar that are off are
+written in ``toggle_off`` at 4.5:1 or more on the bar; and
+:func:`install_style` puts the style of the suite
+(:mod:`ogr_ui.themes.suite_style`) over the application's, for the arrows
+of a numeric field and the chosen row of a list, which the program calls
+once at start.
+
 Author: Samuel Sáez López (UPCT)
 """
 from __future__ import annotations
@@ -157,6 +166,10 @@ QTabBar::tab {
 QTabBar::tab:selected {
     background: #ffffff;
     font-weight: 500;
+    /* 0.2.7 (spec 015): a mark at 3.98:1 against #e4e4e4; the padding loses
+       the pixel the border gains, so the height does not change */
+    border-top: 2px solid #2f6fbf;
+    padding-top: 4px;
 }
 QScrollBar:vertical {
     background: #e9e9e9; width: 12px; margin: 0;
@@ -292,7 +305,12 @@ QTabBar::tab {
     border-top-left-radius: 3px;
     border-top-right-radius: 3px;
 }
-QTabBar::tab:selected { background: #2b2b2b; font-weight: 500; }
+/* 0.2.7 (spec 015): a mark at 4.70:1 against #3a3a3a; the padding loses
+   the pixel the border gains, so the height does not change */
+QTabBar::tab:selected {
+    background: #2b2b2b; font-weight: 500;
+    border-top: 2px solid #8aa8d8; padding-top: 4px;
+}
 QTabBar::tab:disabled { color: #7a7a7a; }
 QLineEdit:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled,
 QComboBox:disabled, QPlainTextEdit:disabled, QTextEdit:disabled,
@@ -340,7 +358,11 @@ ROLE_COLORS: dict[str, dict[str, str]] = {
         "note_bg": "#f4f4f8",       # a boxed note
         "info_bg": "#eeeeff",
         "status_text": "#4a4a4a",   # the coordinates of the status bar
-        "toggle_off": "#707070",
+        # 0.2.7 (spec 015): #707070 was 4.08:1 on the bar; this is 8.02
+        "toggle_off": "#444444",
+        # 0.2.7 (spec 015): the bar of a chosen row (suite_style), 5.06:1
+        # on the list
+        "selection_mark": "#2f6fbf",
         "separator": "#c0c0c0",
         "canvas_bg": "#fafafa",
         "canvas_bg_gray": "#e8e8e8",
@@ -361,7 +383,8 @@ ROLE_COLORS: dict[str, dict[str, str]] = {
         "note_bg": "#353540",
         "info_bg": "#34384a",
         "status_text": "#d0d0d0",
-        "toggle_off": "#9a9a9a",
+        "toggle_off": "#c8c8c8",    # 0.2.7: #9a9a9a was 4.04:1; this is 6.80
+        "selection_mark": "#9ab6d6",  # 6.77:1 on the list
         "separator": "#5a5a5a",
         "canvas_bg": "#1f1f1f",
         "canvas_bg_gray": "#2a2a2a",
@@ -487,3 +510,19 @@ def apply_theme(app, name: str = "light") -> None:
     # when it builds it, and both it and our ``icon`` cache what they built
     from ogr_ui.resources import icons
     icons.reset_cache()
+
+
+def install_style(app=None) -> None:
+    """Put the style of the suite over the application's, once (spec 015):
+    the arrows of a numeric field and the chosen row of a list, drawn by
+    :class:`ogr_ui.themes.suite_style.SuiteStyle`. The program calls it at
+    start, before or after its theme."""
+    from ogr_ui.themes import suite_style
+    suite_style.install_style(app)
+
+
+def remove_style(app=None) -> None:
+    """Put back the style beneath the style of the suite (the tests,
+    rule 5)."""
+    from ogr_ui.themes import suite_style
+    suite_style.remove_style(app)

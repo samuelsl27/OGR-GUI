@@ -71,12 +71,12 @@ class TestWhatIsRead:
 
 
 class TestWhatIsRefused:
-    def test_a_lone_space_or_a_semicolon(self):
-        for text in ("1.5 2.5", "1.5;2.5", "1.5; 2.5", "1 2", "1;2",
-                     "12.5 3.2", "12.5;3.2"):
+    def test_a_semicolon(self):
+        # 0.2.7 (spec 014), on purpose: a lone space separates again
+        # (tests/test_space_separates_v027.py); the semicolon does not
+        for text in ("1.5;2.5", "1.5; 2.5", "1;2", "12.5;3.2"):
             assert _refused(text) == WRITE_A_POINT, text
-        for text in ("@1 2", "@1;2"):
-            assert _refused(text) == WRITE_A_POINT, text
+        assert _refused("@1;2") == WRITE_A_POINT
 
     def test_a_decimal_comma(self):
         for text in ("1,5; 2,5", "1,5 2,5", "1,5,2,5", "1,5, 2,5",
@@ -134,10 +134,12 @@ class TestTheReaderReadsNumbersAsTheBoxesDo:
 # What is seen, and the entry in a status bar
 # ======================================================================
 
-#: The two texts of 0.2.0, written out: the reason and the help.
-NEW_REASON = ("Write a point as x, y with a decimal point (1.5, 2.5), "
-              "@dx, dy or @distance<angle.")
-NEW_HELP = ("Type a point and press Enter: x, y with a decimal point, "
+#: The two texts, written out: the reason and the help. 0.2.7 (spec 014),
+#: changed on purpose: they say the space too (0.2.0: «x, y with a decimal
+#: point (1.5, 2.5)», tests/test_space_separates_v027.py)
+NEW_REASON = ("Write a point as x, y or x y with a decimal point "
+              "(1.5, 2.5 or 1.5 2.5), @dx, dy or @distance<angle.")
+NEW_HELP = ("Type a point and press Enter: x, y or x y with a decimal point, "
             "@dx, dy from the last point, or @distance<angle in degrees.")
 #: The two of 0.1.3, which spoke of the decimal comma.
 OLD_REASON = ("Write a point as x, y (or x; y with decimal commas), "
@@ -200,7 +202,8 @@ class TestTheEntryInTheBar:
         from ogr_ui.i18n import tr
         for code in ("en", "es"):
             with _language(code), _bar() as (bar, points):
-                for text in ("1,5; 2,5", "1.5 2.5", "1.5;2.5"):
+                # 0.2.7 (spec 014): «1.5 2.5» is read now
+                for text in ("1,5; 2,5", "1,5 2,5", "1.5;2.5"):
                     _type(bar.coord_input, text)
                     assert bar.coord_input.text() == text, (code, text)
                     assert bar.currentMessage() == tr(NEW_REASON), code
@@ -216,11 +219,11 @@ class TestWhatIsSaid:
     def test_their_spanish(self):
         from ogr_ui.i18n import package_translations
         es = package_translations("es")
-        assert es[NEW_REASON] == ("Escribe un punto como x, y con punto "
-                                  "decimal (1.5, 2.5), @dx, dy o "
-                                  "@distancia<ángulo.")
-        assert es[NEW_HELP] == ("Escribe un punto y pulsa Intro: x, y con "
-                                "punto decimal, @dx, dy desde el último "
+        assert es[NEW_REASON] == ("Escribe un punto como x, y o x y con "
+                                  "punto decimal (1.5, 2.5 o 1.5 2.5), "
+                                  "@dx, dy o @distancia<ángulo.")
+        assert es[NEW_HELP] == ("Escribe un punto y pulsa Intro: x, y o x y "
+                                "con punto decimal, @dx, dy desde el último "
                                 "punto, o @distancia<ángulo en grados.")
         assert OLD_REASON not in es and OLD_HELP not in es
 

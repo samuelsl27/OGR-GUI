@@ -9,7 +9,8 @@ from the reference point the program gives
 (:meth:`OgrStatusBar.set_point_reference`), and says in the bar why it
 refuses what it cannot read. Since 0.2.0 (spec 006) a point is written
 ``x.x,x.x``: the comma separates the coordinates and the decimal mark is
-the point.
+the point; since 0.2.7 (spec 014) ``x.x x.x`` too, and a text refused is
+left chosen whole.
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -18,7 +19,7 @@ from __future__ import annotations
 import time
 from typing import Optional
 
-from PySide6.QtCore import QSize, Qt, Signal
+from PySide6.QtCore import QEvent, QSize, Qt, Signal
 from PySide6.QtGui import QDoubleValidator, QMouseEvent
 from PySide6.QtWidgets import (
     QHBoxLayout,
@@ -28,11 +29,14 @@ from PySide6.QtWidgets import (
     QStatusBar,
     QStyle,
     QStyleOptionFrame,
-    QWidget,
 )
 
 from ogr_ui.i18n import tr
 from ogr_ui.numbers import format_number
+
+
+#: The background of an indicator that is on, in both themes.
+_ON = "#b9d7f7"
 
 
 # ----------------------------------------------------------------------
@@ -60,14 +64,21 @@ class _ToggleLabel(QLabel):
 
     def _refresh(self) -> None:
         # v0.1.316 (D301) — "on" paints its own background, so it reads on
-        # either theme; "off" is text on the bar's, and asks the theme
+        # either theme; "off" is text on the bar's, and asks the theme.
+        # 0.2.7 (spec 015, OGR InfraBlock's R01-28): "off" at 4.5:1 or more
+        # on the bar and with a border of its colour, so that it does not
+        # look as a disabled button; "on" with a border of its background,
+        # so that both measure the same (the padding loses the border's
+        # pixel)
         from ogr_ui.themes import theme_color
-        self.setStyleSheet(
-            "padding: 2px 8px; border-radius: 3px; "
-            + ("background: #b9d7f7; color: #10305a; font-weight: 500;"
-               if self._active else "background: transparent; color: %s;"
-               % theme_color("toggle_off"))
-        )
+        if self._active:
+            look = ("background: %s; color: #10305a; font-weight: 500; "
+                    "border: 1px solid %s;" % (_ON, _ON))
+        else:
+            off = theme_color("toggle_off")
+            look = ("background: transparent; color: %s; "
+                    "border: 1px solid %s;" % (off, off))
+        self.setStyleSheet("padding: 1px 7px; border-radius: 3px; " + look)
 
 
 # ----------------------------------------------------------------------
@@ -75,12 +86,14 @@ class _CoordInput(QLineEdit):
     """Compact X,Y entry field (OGR GUI 0.1.3, spec 004).
 
     On Enter it reads its text with :func:`ogr_ui.point_entry.read_point`:
-    an absolute point (``1,5; 2,5``, ``12.5, 3.2``, ``1.5,2.5``), one
+    an absolute point (``12.5, 3.2``, ``1.5,2.5``, ``264.5 303``), one
     relative to the reference point the program gives (``@dx, dy``), or a
     polar one from it (``@distance<angle``, degrees). A point read is
     emitted by :attr:`coords_submitted` (x, y), always absolute, and the
     field is emptied. A text that cannot be read stays where it is, for
-    correcting, and :attr:`point_refused` says why, translated. Any
+    correcting, and :attr:`point_refused` says why, translated; since 0.2.7
+    (spec 014) it is chosen whole and the field keeps the focus, so that the
+    next key replaces it and an arrow or a click lets it be corrected. Any
     character can be typed: nothing is read until Enter.
     """
     coords_submitted = Signal(float, float)
@@ -95,7 +108,7 @@ class _CoordInput(QLineEdit):
         # no wider: the messages of the bar keep their room
         self.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
         self.setToolTip(tr(
-            "Type a point and press Enter: x, y with a decimal point, "
+            "Type a point and press Enter: x, y or x y with a decimal point, "
             "@dx, dy from the last point, or @distance<angle in degrees."))
         self.returnPressed.connect(self._submit)
 
@@ -134,6 +147,9 @@ class _CoordInput(QLineEdit):
             x, y = read_point(txt, self._reference)
         except PointEntryError as exc:
             self.point_refused.emit(tr(str(exc)))
+            # 0.2.7 (spec 014): what is typed next replaces it
+            self.selectAll()
+            self.setFocus()
             return
         self.coords_submitted.emit(x, y)
         self.clear()
@@ -156,10 +172,19 @@ class ElidingStatusBar(QStatusBar):
     through ``showMessage`` here, and it was hidden behind the indicators
     with no «…» -- which is how the reason of a disabled action reached the
     reader, half of it.
+
+    OGR GUI 0.2.7 (spec 014, OGR InfraBlock's R01-09): the room counts every
+    widget of the bar, with an object name or without (PySide6's
+    ``findChildren(QWidget, "", …)`` found only those without one), and the
+    message is cut again when one of them moves, changes size, shows or
+    hides (the prompt of a command that grows), with the time it has left.
     """
 
     #: Room kept between the message and the first indicator, in pixels.
     GAP_PX = 8
+    #: What a widget of the bar does that changes the room of the message.
+    ROOM_EVENTS = (QEvent.Type.Move, QEvent.Type.Resize, QEvent.Type.Show,
+                   QEvent.Type.Hide)
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
@@ -187,12 +212,47 @@ class ElidingStatusBar(QStatusBar):
         super().clearMessage()
 
     def message_room(self) -> int:
-        """The width, in pixels, the message has left of the indicators."""
+        """The width, in pixels, the message has left of the indicators:
+        every widget of the bar, named or not (0.2.7, spec 014)."""
         right = self.width()
-        for child in self.findChildren(QWidget, "", Qt.FindDirectChildrenOnly):
-            if child.isVisible() and child.x() > 0:
+        for child in self.children():
+            if child.isWidgetType() and child.isVisible() and child.x() > 0:
                 right = min(right, child.x())
         return right - self.GAP_PX
+
+    def fit_message(self) -> None:
+        """Cut the message shown again to the room the indicators leave now,
+        with the time it has left; nothing when the cut would not change,
+        when there is none, when its time ran out, when the bar is not shown
+        or when Qt shows one of its own (0.2.7, spec 014)."""
+        full = getattr(self, "_full", "")
+        if (not full or not self.isVisible()
+                or super().currentMessage() != self._shown):
+            return
+        room = self.message_room()
+        if room <= 0 or self.fontMetrics().elidedText(
+                full, Qt.ElideRight, room) == self._shown:
+            return
+        if self._until is None:
+            self._show(0)
+            return
+        left = int((self._until - time.monotonic()) * 1000)
+        if left > 0:
+            self._show(left)
+
+    def childEvent(self, event) -> None:  # noqa: N802
+        super().childEvent(event)
+        # 0.2.7 (spec 014): every widget of the bar, also one added later,
+        # says when it moves, changes size, shows or hides
+        if event.type() == QEvent.Type.ChildAdded:
+            child = event.child()
+            if child.isWidgetType():
+                child.installEventFilter(self)
+
+    def eventFilter(self, obj, event) -> bool:  # noqa: N802
+        if event.type() in self.ROOM_EVENTS and obj.parent() is self:
+            self.fit_message()
+        return False
 
     def _show(self, timeout: int) -> None:
         text = self._full
@@ -221,14 +281,7 @@ class ElidingStatusBar(QStatusBar):
 
     def resizeEvent(self, event) -> None:  # noqa: N802
         super().resizeEvent(event)
-        if not self._full or super().currentMessage() != self._shown:
-            return
-        if self._until is None:
-            self._show(0)
-            return
-        left = int((self._until - time.monotonic()) * 1000)
-        if left > 0:
-            self._show(left)
+        self.fit_message()
 
 
 # ======================================================================
