@@ -56,7 +56,7 @@ _ROOT = Path(__file__).resolve().parent.parent
 _PROBES = r"""
 from collections import Counter
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor
+from PySide6.QtGui import QColor, QPalette
 from PySide6.QtWidgets import (QListWidget, QSpinBox, QStyle,
                                QStyleOptionSpinBox, QTableWidget,
                                QTableWidgetItem, QTabWidget, QWidget)
@@ -95,8 +95,9 @@ class _Box(QSpinBox):
 
 
 def arrows(app, value=5, enabled=True):
-    # [(pixels at 3:1 or more, colour farthest from the button)] for the up
-    # and the down button, inside them (their border is not the arrow)
+    # [(pixels at 3:1 or more, colour farthest from the button, its
+    # contrast, the colour of the text of the field)] for the up and the
+    # down button, inside them (their border is not the arrow)
     box = _Box()
     box.setRange(0, 10)
     box.setValue(value)
@@ -104,6 +105,8 @@ def arrows(app, value=5, enabled=True):
     _shown(app, box, 120, 30)
     image = box.grab().toImage()
     k = image.devicePixelRatio()
+    text = box.palette().color(QPalette.ColorGroup.Normal,
+                               QPalette.ColorRole.Text).name()
     out = []
     for sub in (QStyle.SubControl.SC_SpinBoxUp,
                 QStyle.SubControl.SC_SpinBoxDown):
@@ -116,7 +119,7 @@ def arrows(app, value=5, enabled=True):
         back = QColor(Counter(c.name() for c in pixels).most_common(1)[0][0])
         far = max(pixels, key=lambda c: contrast(c, back))
         out.append([sum(1 for c in pixels if contrast(c, back) >= 3.0),
-                    far.name(), round(contrast(far, back), 2)])
+                    far.name(), round(contrast(far, back), 2), text])
     _done(app, box)
     return out
 
@@ -169,7 +172,8 @@ def table_row(app):
 
 def tab(app):
     # the heights of the active tab and of the next one, the colour of the
-    # top line of each, and the next tab's background
+    # top line of each, and the next tab's background, in its padding (its
+    # text is antialiased, in colour on some platforms)
     tabs = QTabWidget()
     tabs.addTab(QWidget(), "First")
     tabs.addTab(QWidget(), "Second")
@@ -180,7 +184,7 @@ def tab(app):
     one, two = bar.tabRect(0), bar.tabRect(1)
     top = image.pixelColor(int(one.center().x() * k), int(one.top() * k))
     top2 = image.pixelColor(int(two.center().x() * k), int(two.top() * k))
-    back2 = image.pixelColor(int(two.center().x() * k),
+    back2 = image.pixelColor(int((two.left() + 4) * k),
                              int(two.center().y() * k))
     out = [one.height(), two.height(), top.name(), top2.name(), back2.name(),
            round(contrast(top, back2), 2)]
@@ -305,21 +309,18 @@ class TestTheArrows:
     def test_both_drawn_at_3_to_1_in_both_themes(self):
         """RF-1: a triangle in the colour of the text, at 3:1 or more with
         its button; the control, without the style: Fusion's dot."""
-        from ogr_ui.themes import theme_color
         probes = _probes()
         for name in ("light", "dark"):
             with _theme(name, styled=False) as app:
                 plain = probes["arrows"](app)
             with _theme(name) as app:
                 styled = probes["arrows"](app)
-                text = QApplication.palette().color(QPalette.Text).name() \
-                    if name == "light" else theme_color("ink", "dark")
-            for count, far, ratio in styled:
+            for count, far, ratio, text in styled:
                 assert count >= 8, (name, styled)
                 assert ratio >= 3.0, (name, styled)
-                assert far == text, (name, far, text)
+                assert far == text, (name, styled)
             if app.style().name().lower() == "fusion":
-                assert max(c for c, _f, _r in plain) < 8, (name, plain)
+                assert max(c for c, _f, _r, _t in plain) < 8, (name, plain)
 
     def test_grey_where_the_field_cannot_go(self):
         """RF-2: at its maximum the up arrow is in the theme's disabled
@@ -501,7 +502,7 @@ class TestOnWindows:
             assert h1 == h2 and tab_ratio >= 3.0, (key, got["tab"])
             if kind == "plain":
                 continue
-            for count, _far, ratio in got["arrows"]:
+            for count, _far, ratio, _text in got["arrows"]:
                 assert count >= 8 and ratio >= 3.0, (key, got["arrows"])
             up, down = got["max"]
             assert up[1] == theme_color("disabled", name), (key, up)
