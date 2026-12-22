@@ -13,7 +13,7 @@ más que para su runner de tests, que entra por el extra `[test]`.
 | Programa | Repositorio | `ogr-gui` que fija | Desde | Suite entera |
 |---|---|---|---|---|
 | OGR FEM2D | `samuelsl27/OGR-FEM2D` | `v0.2.0` | 2026-11-28 (`7f44ad4`; antes, la `v0.1.3` desde el 2026-11-27, `41a6c5d`, y la `v0.1.0` desde el 2026-11-24, `c49831d`) | `python tests/_runner.py` |
-| OGR-CoreBlock | `samuelsl27/OGR-CoreBlock` | `v0.2.6`, en su extra `[gui]` | su `v0.1.22` (`c242135`, 2026-12-20; antes, la `v0.2.5` desde su `v0.1.19`, `18242e7`; la `v0.2.4` desde su `v0.1.15`, `5c4c8b2`; la `v0.2.3` desde su `v0.1.13`, `47dc172`; la `v0.2.2` desde su `v0.1.9`, `2a47814`, y la `v0.2.1` desde su `v0.1.1`, `76021c7`) | `python tests/_runner.py` |
+| OGR-CoreBlock | `samuelsl27/OGR-CoreBlock` | `v0.2.7`, en su extra `[gui]` | su `v0.1.25` (`9729b63`, 2026-12-22; antes, la `v0.2.6` desde su `v0.1.22`, `c242135`; la `v0.2.5` desde su `v0.1.19`, `18242e7`; la `v0.2.4` desde su `v0.1.15`, `5c4c8b2`; la `v0.2.3` desde su `v0.1.13`, `47dc172`; la `v0.2.2` desde su `v0.1.9`, `2a47814`, y la `v0.2.1` desde su `v0.1.1`, `76021c7`) | `python tests/_runner.py` |
 
 - **La verdad es el `pyproject.toml` de cada programa**
   (`ogr-gui @ git+https://github.com/samuelsl27/OGR-GUI@vX.Y.Z`). Esta tabla la repite para que se
@@ -28,9 +28,10 @@ más que para su runner de tests, que entra por el extra `[test]`.
   Entró en esta tabla el 2026-12-07, con la spec 007; ya fijaba la `v0.2.0`. Subió a la `v0.2.1`
   con su `v0.1.1` (2026-12-08), a la `v0.2.2` con su `v0.1.9` (2026-12-15) y a la `v0.2.3` con su `v0.1.13`
   (2026-12-16; su `v0.1.14` sigue en ella), a la `v0.2.4` con su `v0.1.15`, a la `v0.2.5` con su `v0.1.19`
-  (2026-12-19; sus `v0.1.20` y `v0.1.21` siguen en ella) y a la `v0.2.6` con su `v0.1.22` (2026-12-20).
-  SupraBlock e InfraBlock la reciben cuando fijen esa etiqueta (comprobado el 2026-12-20: los dos fijan
-  todavía la `v0.1.19`, es decir, la `v0.2.5`). La tabla decía la `v0.2.3` hasta el 2026-12-20:
+  (2026-12-19; sus `v0.1.20` y `v0.1.21` siguen en ella), a la `v0.2.6` con su `v0.1.22` (2026-12-20; sus
+  `v0.1.23` y `v0.1.24` siguen en ella) y a la `v0.2.7` con su `v0.1.25` (2026-12-22).
+  SupraBlock e InfraBlock la reciben cuando fijen esa etiqueta (comprobado el 2026-12-22: SupraBlock fija
+  todavía la `v0.1.24`, es decir, la `v0.2.6`; InfraBlock tiene la `v0.1.25` en su árbol, sin commit). La tabla decía la `v0.2.3` hasta el 2026-12-20:
   se corrigió al publicar la 0.2.6.
 - **«Suite entera»** es el comando que el `AGENTS.md` del programa da para publicar, con el Python
   de su `.venv` y desde su carpeta.
@@ -80,7 +81,7 @@ Matplotlib), con `ogr_ui` en lugar de `ogr_gui`.
 | Spec 010: el buscador encuentra por `search_words`; la lupa sigue al tema | OGR SupraBlock y OGR InfraBlock (por el `[gui]` de OGR-CoreBlock); cualquier programa con el buscador | Hecha en la 0.2.4; compatible. Lo piden SupraBlock (R01-19) e InfraBlock (I-001 T33), en `Block/Promps/`. Después, SupraBlock da palabras a sus órdenes e InfraBlock quita la línea de `follow_theme` (`docs/changelog/CHANGELOG_v0.2.4.md`, §4) |
 | Spec 011: la última carpeta del programa y la ventana de un proyecto nuevo | OGR SupraBlock y OGR InfraBlock (por el `[gui]` de OGR-CoreBlock); cualquier programa con ventanas de proyecto | Hecha en la 0.2.4; compatible. Lo pide SupraBlock (R01-15), que tiene su copia hasta entonces; después quita su `_last_folder`, su `ProjectFile` y la parte de proyecto de su `window_places.py` (`docs/changelog/CHANGELOG_v0.2.4.md`, §4) |
 | Spec 009, cambio del 2026-12-19: las fuentes de iconos no son letras para `interface_fonts()` | OGR SupraBlock y OGR InfraBlock (por el `[gui]` de OGR-CoreBlock); cualquier programa cuyos tests midan con `interface_fonts()` | Hecho en la 0.2.5; compatible. Lo encontró la sesión de SupraBlock (un fallo de orden de su `test_columns` en serie). Nada que cambiar en los programas: dejan de tener ese fallo de orden al fijar la etiqueta (`docs/changelog/CHANGELOG_v0.2.5.md`, §4) |
-| Specs 014 y 015: en la entrada X,Y el espacio separa, lo rechazado seleccionado y el mensaje recortado cuando cambia su sitio; las flechas de un campo numérico, la fila elegida, la pestaña activa y los rótulos apagados | OGR InfraBlock y OGR SupraBlock (por el `[gui]` de OGR-CoreBlock); cualquier programa con la barra de estado, campos numéricos, listas o pestañas | Hechas en la 0.2.7; compatibles. Las pide InfraBlock (R01-09 y R01-28), en `Block/Promps/`, que tiene su copia hasta entonces. Después, InfraBlock quita `gui/point_entry.py`, lo copiado de `gui/status_bar.py` y de `gui/theme.py`, y llama a `install_style`; SupraBlock llama a `install_style` (`docs/changelog/CHANGELOG_v0.2.7.md`, §4) |
+| Specs 014 y 015: en la entrada X,Y el espacio separa, lo rechazado seleccionado y el mensaje recortado cuando cambia su sitio; las flechas de un campo numérico, la fila elegida, la pestaña activa y los rótulos apagados | OGR InfraBlock y OGR SupraBlock (por el `[gui]` de OGR-CoreBlock); cualquier programa con la barra de estado, campos numéricos, listas o pestañas | Hechas en la 0.2.7; compatibles. Las pide InfraBlock (R01-09 y R01-28), en `Block/Promps/`, que tiene su copia hasta entonces. Después, InfraBlock quita `gui/point_entry.py`, lo copiado de `gui/status_bar.py` y de `gui/theme.py`, y llama a `install_style`; SupraBlock llama a `install_style` (`docs/changelog/CHANGELOG_v0.2.7.md`, §4). OGR-CoreBlock la fija desde su `v0.1.25` (`9729b63`, 2026-12-22; `Block/Promps/_completados/coreblock/2026_12_21_ogr_gui_avisa_coreblock_v0.2.7.md`); los programas, con su aviso de la `v0.1.25` |
 | Specs 012 y 013: diálogos que no cambian de tamaño; el esquema de color del tema | OGR-CoreBlock (`EditorDialog`), OGR SupraBlock y OGR InfraBlock (por el `[gui]` de OGR-CoreBlock); cualquier programa que lo quiera | Hechas en la 0.2.6; compatibles. Las piden SupraBlock (R01-39 y R01-23) e InfraBlock (R01-27), en `Block/Promps/`; los dos tienen su copia hasta entonces. OGR-CoreBlock la fija desde su `v0.1.22` (`c242135`, 2026-12-20), con el editor de `EditorDialog` en `hold_buttons` (su spec 016, RF-38); después, SupraBlock e InfraBlock quitan sus `steady_dialogs.py` y SupraBlock su `theme.py` (`docs/changelog/CHANGELOG_v0.2.6.md`, §4) |
 
 ## Pendiente de OGR Slip2D, para cuando lo adopte
