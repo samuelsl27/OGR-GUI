@@ -20,9 +20,11 @@ numerical reports, so what is on screen reads as what is in a file.
   space or an underscore inside, ``nan`` and ``inf`` are refused with
   ``ValueError``: one point is always the decimal mark (``1.000`` is 1,
   never a thousand).
+* :func:`exact_text` writes the shortest text that reads back as the same
+  number (0.2.8, spec 016).
 
 The number box of the dialogs (:class:`ogr_ui.widgets.NumberBox`) writes
-and reads with these two.
+and reads with these.
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -58,3 +60,11 @@ def read_number(text: str) -> float:
     if not math.isfinite(value):
         raise ValueError(f"not a finite number: {text!r}")
     return value
+
+
+def exact_text(value: float) -> str:
+    """The shortest text :func:`read_number` reads back as exactly
+    ``value``: ``repr`` of a float is that text, and the ``.0`` of a whole
+    number is dropped."""
+    text = repr(float(value))
+    return text[:-2] if text.endswith(".0") else text

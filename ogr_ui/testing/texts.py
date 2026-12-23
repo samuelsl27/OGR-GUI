@@ -219,6 +219,11 @@ def loose_nodes(tree):
                 and getattr(node.func.value, "id", None) == "QInputDialog":
             for a in args[1:3]:
                 flag(a)
+        elif name == "ask_number":
+            # OGR GUI 0.2.8 (spec 016) -- this package's own prompt of a
+            # number: (parent, title, label, ...), as getDouble
+            for a in args[1:3]:
+                flag(a)
         elif name in _BOXES and isinstance(node.func, ast.Attribute) \
                 and getattr(node.func.value, "id", None) == "QMessageBox" \
                 and len(args) >= 3:

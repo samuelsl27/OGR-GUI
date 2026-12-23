@@ -52,7 +52,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ogr_ui.widgets.number_box import NumberBox
+from ogr_ui.widgets.number_box import NumberBox, keep_value, kept_value
 from ogr_ui.contours import (
     PALETTES,
     ContourField,
@@ -139,19 +139,21 @@ class ContourOptionsDialog(QDialog):
         fr.addRow("", self.chk_auto)
         # 0.1.4 (spec 005) -- a decimal point on any machine: a Qt box on a
         # Spanish one read «2.5» as 25
+        # 0.2.8 (spec 016) -- each number is loaded with keep_value and read
+        # with kept_value: what nobody touched comes back to the last bit
         self.sp_min = NumberBox()
         self.sp_min.setDecimals(4)
         self.sp_min.setRange(-1e9, 1e9)
-        self.sp_min.setValue(self.settings.vmin)
+        keep_value(self.sp_min, self.settings.vmin)
         fr.addRow(tr("Minimum:"), self.sp_min)
         self.sp_max = NumberBox()
         self.sp_max.setDecimals(4)
         self.sp_max.setRange(-1e9, 1e9)
-        self.sp_max.setValue(self.settings.vmax)
+        keep_value(self.sp_max, self.settings.vmax)
         fr.addRow(tr("Maximum:"), self.sp_max)
         self.sp_int = QSpinBox()
         self.sp_int.setRange(2, 40)
-        self.sp_int.setValue(self.settings.intervals)
+        keep_value(self.sp_int, self.settings.intervals)
         fr.addRow(tr("Number of intervals:"), self.sp_int)
         self.lbl_step = QLabel("")
         fr.addRow(tr("Interval size:"), self.lbl_step)
@@ -208,7 +210,7 @@ class ContourOptionsDialog(QDialog):
         fn = QFormLayout(gb_n)
         self.sp_dec = QSpinBox()
         self.sp_dec.setRange(0, 8)
-        self.sp_dec.setValue(self.settings.decimals)
+        keep_value(self.sp_dec, self.settings.decimals)
         fn.addRow(tr("Decimal places:"), self.sp_dec)
         self.chk_sci = QCheckBox(tr("Scientific notation"))
         self.chk_sci.setChecked(self.settings.scientific)
@@ -250,8 +252,8 @@ class ContourOptionsDialog(QDialog):
             probe.fit_to(self._values, percentile=self._fit_percentile())
             self.sp_min.blockSignals(True)
             self.sp_max.blockSignals(True)
-            self.sp_min.setValue(probe.vmin)
-            self.sp_max.setValue(probe.vmax)
+            keep_value(self.sp_min, probe.vmin)
+            keep_value(self.sp_max, probe.vmax)
             self.sp_min.blockSignals(False)
             self.sp_max.blockSignals(False)
         self._refresh()
@@ -260,13 +262,13 @@ class ContourOptionsDialog(QDialog):
         return ContourSettings(
             mode=self.cbo_mode.currentData(),
             palette=self.cbo_palette.currentData(),
-            vmin=self.sp_min.value(),
-            vmax=self.sp_max.value(),
-            intervals=self.sp_int.value(),
+            vmin=kept_value(self.sp_min),
+            vmax=kept_value(self.sp_max),
+            intervals=kept_value(self.sp_int),
             reverse=self.chk_rev.isChecked(),
             auto_range=self.chk_auto.isChecked(),
             field=self._field_key(),
-            decimals=self.sp_dec.value(),
+            decimals=kept_value(self.sp_dec),
             scientific=self.chk_sci.isChecked(),
             opacity=self.settings.opacity,
         )
@@ -313,9 +315,9 @@ class ContourOptionsDialog(QDialog):
 
     def _range_preset(self, preset) -> None:
         self.chk_auto.setChecked(False)
-        self.sp_min.setValue(preset.vmin)
-        self.sp_max.setValue(preset.vmax)
-        self.sp_int.setValue(preset.intervals)
+        keep_value(self.sp_min, preset.vmin)
+        keep_value(self.sp_max, preset.vmax)
+        keep_value(self.sp_int, preset.intervals)
         self._refresh()
 
     def _range_fit(self) -> None:
@@ -324,8 +326,8 @@ class ContourOptionsDialog(QDialog):
         probe = self._collect()
         probe.fit_to(self._values, percentile=self._fit_percentile())
         self.chk_auto.setChecked(False)
-        self.sp_min.setValue(probe.vmin)
-        self.sp_max.setValue(probe.vmax)
+        keep_value(self.sp_min, probe.vmin)
+        keep_value(self.sp_max, probe.vmax)
         self._refresh()
 
     def _defaults(self) -> None:
@@ -333,10 +335,10 @@ class ContourOptionsDialog(QDialog):
         fresh = field.defaults()
         if fresh.auto_range and self._fittable():
             fresh.fit_to(self._values, percentile=field.fit_percentile)
-        self.sp_min.setValue(fresh.vmin)
-        self.sp_max.setValue(fresh.vmax)
-        self.sp_int.setValue(fresh.intervals)
-        self.sp_dec.setValue(fresh.decimals)
+        keep_value(self.sp_min, fresh.vmin)
+        keep_value(self.sp_max, fresh.vmax)
+        keep_value(self.sp_int, fresh.intervals)
+        keep_value(self.sp_dec, fresh.decimals)
         self.chk_auto.setChecked(fresh.auto_range)
         # OGR GUI 0.1.0 -- the field's own start, every control of it. In
         # Slip2D every field started FILLED, not reversed and not

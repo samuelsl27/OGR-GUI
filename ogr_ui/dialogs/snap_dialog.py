@@ -38,7 +38,7 @@ from PySide6.QtWidgets import (
 from ogr_ui.data_tip_mode import DataTipMode
 from ogr_ui.i18n import tr
 from ogr_ui.dialog_size import hold_wrapped_height
-from ogr_ui.widgets.number_box import NumberBox
+from ogr_ui.widgets.number_box import NumberBox, keep_value, kept_value
 
 _TIP_LABELS = [
     (DataTipMode.NONE, "None"),
@@ -54,7 +54,8 @@ def _spin(value, lo=0.0, hi=1e6, decimals=3, step=1.0):
     sp.setDecimals(decimals)
     sp.setRange(lo, hi)
     sp.setSingleStep(step)
-    sp.setValue(float(value))
+    # 0.2.8 (spec 016) -- what nobody touches comes back to the last bit
+    keep_value(sp, float(value))
     return sp
 
 
@@ -158,13 +159,13 @@ class SnapDialog(QDialog):
         self.chk_snap.setChecked(d.snap)
         self.chk_ortho.setChecked(d.ortho)
         self.chk_osnap.setChecked(d.osnap)
-        self.sp_gh.setValue(d.grid_h)
-        self.sp_gv.setValue(d.grid_v)
-        self.sp_vertex.setValue(d.vertex_tolerance_px)
-        self.sp_line.setValue(d.line_tolerance_px)
-        self.sp_grid.setValue(d.grid_tolerance_px)
-        self.sp_ext.setValue(d.extension_tolerance_px)
-        self.sp_angle.setValue(d.ortho_snap_angle_deg)
+        keep_value(self.sp_gh, d.grid_h)
+        keep_value(self.sp_gv, d.grid_v)
+        keep_value(self.sp_vertex, d.vertex_tolerance_px)
+        keep_value(self.sp_line, d.line_tolerance_px)
+        keep_value(self.sp_grid, d.grid_tolerance_px)
+        keep_value(self.sp_ext, d.extension_tolerance_px)
+        keep_value(self.sp_angle, d.ortho_snap_angle_deg)
         self.cbo_tips.setCurrentIndex(
             self.cbo_tips.findData(DataTipMode.MAXIMUM))
 
@@ -173,12 +174,12 @@ class SnapDialog(QDialog):
         s.snap = self.chk_snap.isChecked()
         s.ortho = self.chk_ortho.isChecked()
         s.osnap = self.chk_osnap.isChecked()
-        s.grid_h = self.sp_gh.value()
-        s.grid_v = self.sp_gv.value()
-        s.vertex_tolerance_px = self.sp_vertex.value()
-        s.line_tolerance_px = self.sp_line.value()
-        s.grid_tolerance_px = self.sp_grid.value()
-        s.extension_tolerance_px = self.sp_ext.value()
-        s.ortho_snap_angle_deg = self.sp_angle.value()
+        s.grid_h = kept_value(self.sp_gh)
+        s.grid_v = kept_value(self.sp_gv)
+        s.vertex_tolerance_px = kept_value(self.sp_vertex)
+        s.line_tolerance_px = kept_value(self.sp_line)
+        s.grid_tolerance_px = kept_value(self.sp_grid)
+        s.extension_tolerance_px = kept_value(self.sp_ext)
+        s.ortho_snap_angle_deg = kept_value(self.sp_angle)
         self.data_tip_mode = self.cbo_tips.currentData()
         self.accept()
