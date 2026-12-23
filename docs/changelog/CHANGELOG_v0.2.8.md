@@ -48,13 +48,29 @@ propietaria del 2026-12-22, y Slip2D lo tiene desde sus 0.1.592 a 0.1.597
   defecto y el portapapeles.
 - Contra la 0.2.7 fallan todos menos `TestTheContourDialog.test_every_box_still_writes`, que vigila la regla 7: que
   conservar el valor no deje muerta una casilla.
-- La suite entera de este repositorio, sin filtrar y en serie: 820 de 820.
+- La suite entera de este repositorio, sin filtrar y en serie: 820 de 820. La CI de la PR #21, en verde en Linux,
+  Windows y macOS.
+- Las suites de los programas, en copias exportadas, contra este árbol y contra la 0.2.7:
+  - **OGR-CoreBlock** (`6b4cc12`, su `v0.1.26`): 1297 en verde y 14 en rojo; 13 de tiempos y uno porque la copia no tiene
+    git. Con la 0.2.7 eran 10, de los mismos dos tipos. Los de tiempos cambian de una corrida a otra: repetidos solos,
+    fallan 5 con la 0.2.7 y 6 con esta, por márgenes de pocos ms;
+  - **OGR InfraBlock** (`6088c7e`): 1508 en verde y 5 en rojo, de tiempos, que también fallan con la 0.2.7;
+  - **OGR SupraBlock** (`2d2b592`): 1653 en verde y 6 en rojo: 4 de tiempos, que también fallan con la 0.2.7, y **2 por
+    este cambio** (§4);
+  - **OGR FEM2D** (`5a0ac34`): los 2968 casos han corrido, los que dependen de su motor compilado en una segunda pasada.
+    Fallan 6: 2 porque la copia no tiene git, el de la versión instalada, el del espacio en la entrada X,Y (cambiado en
+    la 0.2.7) y 2 de tiempos (`test_the_default_grace_stops_between_stages`, que repetido solo pasa, y `test_case_005`,
+    que da 1,3 s con las dos versiones).
 
 ## 4. Qué tiene que hacer un programa
 
 - **OGR-CoreBlock**: subir su `[gui]` a la `v0.2.8`. Nada más.
-- **OGR SupraBlock y OGR InfraBlock**: la reciben con la etiqueta de OGR-CoreBlock que la traiga. Si quieren la misma
-  regla en las casillas que aún son `QDoubleSpinBox`, cambiarlas por `NumberBox`.
+- **OGR SupraBlock**: la recibe con la etiqueta de OGR-CoreBlock que la traiga. Tiene que cambiar dos tests de
+  `tests/test_typed_cells.py` (los de un clic y de doble clic en el panel): teclean `-3` en la dirección de buzamiento,
+  de 0 a 360, y esperan verlo escrito. En la 0.2.7 se veía `-3` y la casilla valía lo anterior; ahora queda `-` y se dice
+  el rango. Con números dentro del rango pasan.
+- **OGR InfraBlock**: la recibe igual, sin nada que cambiar.
+- Los dos, si quieren la misma regla en las casillas que aún son `QDoubleSpinBox`, las cambian por `NumberBox`.
 - **OGR FEM2D** (fija la `v0.2.0`), cuando suba: el `s` de Hoek-Brown de `dialogs/materials.py` a `PreciseNumberBox`, y el
   `QInputDialog.getDouble` de `interpret/window.py` a `ask_number`. Puede sustituir su `Number.shown` por `keep_value` y
   `kept_value`; no es necesario.

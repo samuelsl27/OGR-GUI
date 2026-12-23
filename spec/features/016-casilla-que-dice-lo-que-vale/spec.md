@@ -135,7 +135,8 @@ No aplica: iconos, acciones de menú, proceso largo.
 **Compatible** (0.2.8): nada que cambiar para seguir funcionando. Lo que se nota: los avisos, lo que ya no entra e Intro.
 
 - **OGR-CoreBlock**: sube la fijación de su `[gui]`.
-- **OGR SupraBlock y OGR InfraBlock**: la reciben con la etiqueta de OGR-CoreBlock.
+- **OGR SupraBlock y OGR InfraBlock**: la reciben con la etiqueta de OGR-CoreBlock. SupraBlock cambia dos tests que
+  teclean un número fuera del rango de su casilla (encontrado al validar).
 - **OGR FEM2D** (fija la `v0.2.0`), cuando suba: el `s` de Hoek-Brown a la casilla exacta (hoy `4.54e-5` se puede teclear
   y en la normal, con máximo 1, dejaría de poderse), y el número que pide en Interpretar a la forma común.
 - **OGR Slip2D y OGR Data**: nada; no lo usan.
@@ -196,4 +197,9 @@ fugas. Los tests son de `tests/test_number_box_v028.py`, salvo los que dicen otr
 Contra la 0.2.7 (`531885b`, exportada) fallan 50 de los 51 casos nuevos. El que pasa,
 `KV::TestTheContourDialog.test_every_box_still_writes`, vigila la regla 7 y no un fallo de la 0.2.7.
 
-Los avisos se han mirado en capturas de los dos temas, en español.
+Los avisos se han mirado en capturas de los dos temas, en español. La CI de la
+[PR #21](https://github.com/samuelsl27/OGR-GUI/pull/21) está en verde en Linux, Windows y macOS. Las suites de los
+programas contra este árbol, en `docs/changelog/CHANGELOG_v0.2.8.md`, §3.
+
+Lo que se encontró al validar: un aviso enseñado mientras se sale de la casilla no llegaba a verse, porque Qt lo cierra
+con el cambio de foco (corregido, con su test); y dos tests de OGR SupraBlock tecleaban `-3` en un campo de 0 a 360.
