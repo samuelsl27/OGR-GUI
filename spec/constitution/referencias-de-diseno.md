@@ -280,8 +280,10 @@ Lo que este documento pide y `ogr_ui` todavía no cumple. Cada punto es una spec
 - **Dos colores de texto del tema claro por debajo de 4,5:1** (`warning` 4,37:1 y `accent` 4,48:1
   frente al fondo de la ventana). Se ven en Slip2D: el cambio se decide y se hace aquí. (El tercero,
   `toggle_off`, 4,08:1 sobre la barra, pasó a 8,02 con la spec 015, 0.2.7.)
-- **El borde de un `QPushButton` y el de un campo, a 1,9:1 en los dos temas** (`#b0b0b0` y `#555`; D-10
-  pide 3:1). Encontrado el 2026-12-23 al medir la spec 017, que da a los botones de texto 3,6 y 4,1.
+- **La barra de desplazamiento, a 1,67:1 y 1,90:1 de su carril** (D-10 pide 3:1). Encontrado el 2026-12-23 al
+  medir la spec 018, que subió a 3,61 y 4,10 el borde de los botones y de los campos.
+- **Un `QPushButton` con el foco se dibuja igual que sin él**, salvo que sea el botón por defecto, que mide 2 px
+  más que los otros (D-10: el foco se ve).
 - **El diálogo de progreso aparece sin esperar**, también para un cálculo de medio segundo
   (D-5).
 - **No hay rampa de espaciado ni escala tipográfica con nombre** (D-3): cada diálogo escribe sus

@@ -17,7 +17,8 @@ once at start.
 
 OGR GUI 0.2.9 (spec 017, OGR InfraBlock's R01-11): a tool button with text
 out of a tool bar has a border at 3:1 or more, in the role
-``button_border``; the program calls nothing.
+``button_border``; the program calls nothing. OGR GUI 0.2.10 (spec 018):
+so have a push button and a field.
 
 Author: Samuel Sáez López (UPCT)
 """
@@ -120,24 +121,27 @@ QHeaderView::section {
     border: 1px solid #d0d0d0;
     font-weight: 500;
 }
+/* 0.2.10 (spec 018): the borders of a button and of a field are the roles
+   button_border, field_border and focus_border, and the default button's
+   selection_mark: 3:1 or more, and the focus told from the rest. */
 QPushButton {
     background-color: #f7f7f7;
-    border: 1px solid #b0b0b0;
+    border: 1px solid #7f7f7f;
     padding: 5px 14px;
     border-radius: 3px;
 }
 QPushButton:hover { background-color: #e8f1fb; }
 QPushButton:pressed { background-color: #c9dff7; }
-QPushButton:default { border: 2px solid #4a90d9; }
+QPushButton:default { border: 2px solid #2f6fbf; }
 QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QPlainTextEdit, QTextEdit {
     background-color: #ffffff;
-    border: 1px solid #b0b0b0;
+    border: 1px solid #7f7f7f;
     padding: 3px 5px;
     border-radius: 2px;
     selection-background-color: #b9d7f7;
 }
 QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus {
-    border: 1px solid #4a90d9;
+    border: 1px solid #1f5fae;
 }
 QGroupBox {
     border: 1px solid #c0c0c0;
@@ -269,24 +273,24 @@ QHeaderView::section {
 }
 QPushButton {
     background-color: #3f3f3f;
-    border: 1px solid #555;
+    border: 1px solid #8a8a8a;
     padding: 5px 14px;
     border-radius: 3px;
     color: #e0e0e0;
 }
 QPushButton:hover { background-color: #4a5a75; }
 QPushButton:pressed { background-color: #5b7398; }
-QPushButton:default { border: 2px solid #6a85b0; }
+QPushButton:default { border: 2px solid #9ab6d6; }
 QPushButton:disabled, QToolButton:disabled { color: #7a7a7a; }
 QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QPlainTextEdit, QTextEdit {
     background-color: #1e1e1e;
     color: #e0e0e0;
-    border: 1px solid #555;
+    border: 1px solid #8a8a8a;
     padding: 3px 5px; border-radius: 2px;
     selection-background-color: #5b7398;
 }
 QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus {
-    border: 1px solid #6a85b0;
+    border: 1px solid #b4cdea;
 }
 QGroupBox {
     border: 1px solid #555;
@@ -364,6 +368,10 @@ ROLE_COLORS: dict[str, dict[str, str]] = {
         # 0.2.9 (spec 017): the border of a button of text out of a tool
         # bar, 3.61:1 on the window
         "button_border": "#7f7f7f",
+        # 0.2.10 (spec 018): a field and, darker, the one with the focus
+        # (1.59:1 with the plain border: it was 1.54)
+        "field_border": "#7f7f7f",
+        "focus_border": "#1f5fae",
         "separator": "#c0c0c0",
         "canvas_bg": "#fafafa",
         "canvas_bg_gray": "#e8e8e8",
@@ -387,6 +395,8 @@ ROLE_COLORS: dict[str, dict[str, str]] = {
         "toggle_off": "#c8c8c8",    # 0.2.7: #9a9a9a was 4.04:1; this is 6.80
         "selection_mark": "#9ab6d6",  # 6.77:1 on the list
         "button_border": "#8a8a8a",   # 4.10:1 on the window
+        "field_border": "#8a8a8a",
+        "focus_border": "#b4cdea",    # 2.11:1 with the plain border
         "separator": "#5a5a5a",
         "canvas_bg": "#1f1f1f",
         "canvas_bg_gray": "#2a2a2a",

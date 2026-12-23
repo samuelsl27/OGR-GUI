@@ -24,10 +24,11 @@
 | [015 — Las flechas de un campo numérico, la fila elegida, la pestaña activa y los rótulos apagados](../features/015-flechas-fila-pestana-y-rotulos/spec.md) | 0.2.7 (2026-12-21) | `ogr_ui.themes.install_style(app)`, que pone el programa al arrancar: un estilo sobre el de la plataforma que dibuja las flechas de los campos numéricos (grises donde no se puede ir) y la fila elegida con una barra de 3 px a 3:1; la pestaña activa con una línea de 2 px a 3:1 en las dos hojas; los rótulos apagados de la barra a 4,5:1 (`toggle_off`) y con borde. Lo pide OGR InfraBlock (R01-28) |
 | [016 — La casilla numérica dice por qué rechaza, y lo que muestra es lo que vale](../features/016-casilla-que-dice-lo-que-vale/spec.md) | 0.2.8 (2026-12-23) | La coma no entra en `NumberBox` y se dice (`comma_refused`); tampoco la cifra que saca el número del rango o de los decimales; Intro corrige lo que no vale sin aceptar el diálogo; la regla propia de `scientific`. Nuevas: `PreciseNumberBox`, `number_columns`, `keep_value` y `kept_value` (los diálogos de contornos y de enganche ya no redondean al aceptar) y `ask_number`. Lo pide OGR Slip2D |
 | [017 — Un botón de texto se ve como un botón](../features/017-borde-de-los-botones-de-texto/spec.md) | 0.2.9 (2026-12-23) | Un `QToolButton` con texto fuera de una barra de herramientas lleva un borde a 3:1 o más en los dos temas y en todos sus estados, sin que el programa llame a nada; papel nuevo `button_border`. Lo pide OGR InfraBlock (R01-11) |
+| [018 — El borde de los botones y de los campos se ve](../features/018-borde-de-botones-y-campos/spec.md) | 0.2.10 (2026-12-23) | El borde de un `QPushButton` y de un campo pasa de 1,9:1 a 3,61 y 4,10; el del botón por defecto y el del foco, en colores que se distinguen de él. Papeles `field_border` y `focus_border`. La pide la propietaria |
 
 ## En curso
 
-Nada. La spec 017, del 2026-12-23, está hecha.
+Nada. La spec 018, del 2026-12-23, está hecha.
 
 ## Pendiente de decidir
 
