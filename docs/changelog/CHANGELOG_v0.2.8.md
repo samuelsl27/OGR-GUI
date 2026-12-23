@@ -48,8 +48,9 @@ propietaria del 2026-12-22, y Slip2D lo tiene desde sus 0.1.592 a 0.1.597
   defecto y el portapapeles.
 - Contra la 0.2.7 fallan todos menos `TestTheContourDialog.test_every_box_still_writes`, que vigila la regla 7: que
   conservar el valor no deje muerta una casilla.
-- La suite entera de este repositorio, sin filtrar y en serie: 820 de 820. La CI de la PR #21, en verde en Linux,
-  Windows y macOS.
+- La suite entera de este repositorio, sin filtrar: 820 de 820 en cuatro procesos aquí, y en serie en la CI de la PR #21,
+  en verde en Linux, Windows y macOS. (Corregido el 2026-12-23, con la 0.2.9: decía que aquí también fue en serie; esa
+  corrida dio 819, por la versión `.dev0` sin su changelog, y no se repitió.)
 - Las suites de los programas, en copias exportadas, contra este árbol y contra la 0.2.7:
   - **OGR-CoreBlock** (`6b4cc12`, su `v0.1.26`): 1297 en verde y 14 en rojo; 13 de tiempos y uno porque la copia no tiene
     git. Con la 0.2.7 eran 10, de los mismos dos tipos. Los de tiempos cambian de una corrida a otra: repetidos solos,
