@@ -43,12 +43,16 @@ ES: dict[str, str] = {
         'DATOS',
     'Data tips':
         'Datos al pasar el cursor',
+    'Decimal places: {0} at most.':
+        'Decimales: {0} como máximo.',
     'Decimal places:':
         'Decimales:',
     'Enter X,Y:':
         'Introducir X,Y:',
     'Extension:':
         'Extensión:',
+    'Figures: {0} at most.':
+        'Cifras: {0} como máximo.',
     'Filled':
         'Relleno',
     'Filled (with lines)':
@@ -157,6 +161,10 @@ ES: dict[str, str] = {
         'Estabilidad',
     'Theme':
         'Tema',
+    'The decimal mark is the point: write 1.2, not 1,2.':
+        'El separador decimal es el punto: escribe 1.2, no 1,2.',
+    'The value goes from {0} to {1}.':
+        'El valor va de {0} a {1}.',
     'Tolerances are in SCREEN PIXELS. The canvas converts them to model units, which is what keeps snapping equally easy at any zoom; a tolerance in metres would get harder to use the further you zoomed out.':
         'Las tolerancias van en PÍXELES DE PANTALLA. El lienzo las convierte a unidades del modelo, que es lo que mantiene el forzado igual de cómodo a cualquier zoom; una tolerancia en metros sería más difícil de usar cuanto más se alejara la vista.',
     'Type a point and press Enter: x, y or x y with a decimal point, @dx, dy from the last point, or @distance<angle in degrees.':

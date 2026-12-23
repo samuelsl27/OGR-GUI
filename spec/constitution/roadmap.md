@@ -22,10 +22,11 @@
 | [013 — El esquema de color del tema](../features/013-esquema-de-color-del-tema/spec.md) | 0.2.6 (2026-12-20) | `apply_theme` dice a Qt el esquema de color del tema antes de guardar la paleta clara; `forget_color_scheme()` lo devuelve al sistema. Con el estilo `windows11`, la casilla del tema oscuro sobre un Windows claro pasa de un contraste de 1,33 a 6,09, y con Windows en oscuro el tema claro guarda la paleta clara. Lo pide OGR SupraBlock (R01-23) |
 | [014 — En la entrada X,Y el espacio separa; lo rechazado, seleccionado; el mensaje, recortado cuando cambia su sitio](../features/014-espacio-seleccion-y-recorte/spec.md) | 0.2.7 (2026-12-21) | `read_point` lee también `264.5 303` (dos números separados por blancos, sin coma; la coma decimal y el punto y coma, rechazados); lo rechazado se queda seleccionado entero y con el foco; `ElidingStatusBar` cuenta todos sus widgets, con nombre o sin él, y vuelve a recortar el mensaje cuando uno se mueve, cambia de tamaño, se enseña o se oculta. D-7 enmendado. Lo pide OGR InfraBlock (R01-09) |
 | [015 — Las flechas de un campo numérico, la fila elegida, la pestaña activa y los rótulos apagados](../features/015-flechas-fila-pestana-y-rotulos/spec.md) | 0.2.7 (2026-12-21) | `ogr_ui.themes.install_style(app)`, que pone el programa al arrancar: un estilo sobre el de la plataforma que dibuja las flechas de los campos numéricos (grises donde no se puede ir) y la fila elegida con una barra de 3 px a 3:1; la pestaña activa con una línea de 2 px a 3:1 en las dos hojas; los rótulos apagados de la barra a 4,5:1 (`toggle_off`) y con borde. Lo pide OGR InfraBlock (R01-28) |
+| [016 — La casilla numérica dice por qué rechaza, y lo que muestra es lo que vale](../features/016-casilla-que-dice-lo-que-vale/spec.md) | 0.2.8 (2026-12-23) | La coma no entra en `NumberBox` y se dice (`comma_refused`); tampoco la cifra que saca el número del rango o de los decimales; Intro corrige lo que no vale sin aceptar el diálogo; la regla propia de `scientific`. Nuevas: `PreciseNumberBox`, `number_columns`, `keep_value` y `kept_value` (los diálogos de contornos y de enganche ya no redondean al aceptar) y `ask_number`. Lo pide OGR Slip2D |
 
 ## En curso
 
-Nada. Las specs 014 y 015, del 2026-12-21, están hechas.
+Nada. La spec 016, del 2026-12-23, está hecha.
 
 ## Pendiente de decidir
 

@@ -150,6 +150,8 @@ poder citarlos (`D-3`) en una spec, un test o una revisión.
   (Enmendado el 2026-11-28 con la spec 006: antes se aceptaban la coma o el punto decimal, y
   `12.5 3.2`; y el 2026-12-21 con la spec 014, por decisión de la propietaria: el espacio vuelve a
   separar, como en las tablas de vértices de un tutorial; la coma decimal sigue rechazada.)
+- Lo que no entra en una casilla se dice junto a ella: la coma, el rango o el decimal que sobra; y lo
+  que la casilla enseña es siempre lo que vale. (Añadido el 2026-12-23 con la spec 016.)
 - Un campo tiene su etiqueta, su unidad, su rango y su formato; si hace falta, una pista.
 - *Por qué*: la ley de Postel, con su límite en un programa de ingeniería (lo que se acepta se
   enseña tal como se entendió); Checklist Design, «Input field».
