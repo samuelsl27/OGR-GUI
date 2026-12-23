@@ -171,8 +171,8 @@ No aplica: iconos, acciones de menú, proceso largo.
 
 ## Validación
 
-2026-12-23, en la rama `dev/016-casilla-que-dice-lo-que-vale`. Suite entera sin filtrar, en serie: 820 de 820, sin
-fugas. Los tests son de `tests/test_number_box_v028.py`, salvo los que dicen otra cosa (`KV` es
+2026-12-23, en la rama `dev/016-casilla-que-dice-lo-que-vale`. Suite entera sin filtrar: 820 de 820, sin
+fugas, en cuatro procesos aquí y en serie en la CI (corregido con la 0.2.9: decía «en serie»). Los tests son de `tests/test_number_box_v028.py`, salvo los que dicen otra cosa (`KV` es
 `tests/test_keep_values_v028.py`).
 
 | RF | Test que lo cubre | Resultado |

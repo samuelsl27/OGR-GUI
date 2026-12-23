@@ -15,6 +15,10 @@ written in ``toggle_off`` at 4.5:1 or more on the bar; and
 of a numeric field and the chosen row of a list, which the program calls
 once at start.
 
+OGR GUI 0.2.9 (spec 017, OGR InfraBlock's R01-11): a tool button with text
+out of a tool bar has a border at 3:1 or more, in the role
+``button_border``; the program calls nothing.
+
 Author: Samuel Sáez López (UPCT)
 """
 from __future__ import annotations
@@ -332,12 +336,6 @@ QToolTip {
 }
 """
 
-THEMES: dict[str, str] = {
-    "light": _LIGHT,
-    "dark": _DARK,
-}
-
-
 #: v0.1.316 (D301) — the colours the widgets used to write as literals, by
 #: what they are for. The light values ARE those literals, so the light
 #: theme looks exactly as it did; the dark ones are lighter, to read on a
@@ -363,6 +361,9 @@ ROLE_COLORS: dict[str, dict[str, str]] = {
         # 0.2.7 (spec 015): the bar of a chosen row (suite_style), 5.06:1
         # on the list
         "selection_mark": "#2f6fbf",
+        # 0.2.9 (spec 017): the border of a button of text out of a tool
+        # bar, 3.61:1 on the window
+        "button_border": "#7f7f7f",
         "separator": "#c0c0c0",
         "canvas_bg": "#fafafa",
         "canvas_bg_gray": "#e8e8e8",
@@ -385,6 +386,7 @@ ROLE_COLORS: dict[str, dict[str, str]] = {
         "status_text": "#d0d0d0",
         "toggle_off": "#c8c8c8",    # 0.2.7: #9a9a9a was 4.04:1; this is 6.80
         "selection_mark": "#9ab6d6",  # 6.77:1 on the list
+        "button_border": "#8a8a8a",   # 4.10:1 on the window
         "separator": "#5a5a5a",
         "canvas_bg": "#1f1f1f",
         "canvas_bg_gray": "#2a2a2a",
@@ -392,6 +394,44 @@ ROLE_COLORS: dict[str, dict[str, str]] = {
         "grid_major": "#505050",
         "ruler_text": "#aaaaaa",
     },
+}
+
+
+#: The rules that give a tool button with text its border (spec 017), for
+#: the end of both sheets. The border was there, transparent, so no button
+#: changes its size. ``[text]`` does not match a button nobody gave a text
+#: and does match an empty one, hence ``[text=""]``. The style of the button
+#: does not count: Qt makes «icon only» one that does not say it, and shows
+#: its text when it has no icon. The buttons of a tool bar, the ``autoRaise``
+#: ones and those with no text keep what the sheet gave them.
+_TEXT_BUTTONS = """
+QToolButton[text] { border-color: %(border)s; }
+QToolButton[text]:hover, QToolButton[text]:pressed,
+QToolButton[text]:checked { border-color: %(mark)s; }
+QToolBar QToolButton[text], QToolButton[text][autoRaise="true"],
+QToolButton[text=""] { border-color: transparent; }
+QToolBar QToolButton[text]:hover, QToolButton[text][autoRaise="true"]:hover,
+QToolButton[text=""]:hover { border-color: %(hover)s; }
+QToolBar QToolButton[text]:pressed, QToolBar QToolButton[text]:checked,
+QToolButton[text][autoRaise="true"]:pressed,
+QToolButton[text][autoRaise="true"]:checked,
+QToolButton[text=""]:pressed,
+QToolButton[text=""]:checked { border-color: %(down)s; }
+"""
+
+
+def _sheet(theme: str, base: str, hover: str, down: str) -> str:
+    """``base`` with the border of a button of text; ``hover`` and ``down``
+    are the borders ``base`` gives a tool button in those states."""
+    roles = ROLE_COLORS[theme]
+    return base + _TEXT_BUTTONS % {"border": roles["button_border"],
+                                   "mark": roles["selection_mark"],
+                                   "hover": hover, "down": down}
+
+
+THEMES: dict[str, str] = {
+    "light": _sheet("light", _LIGHT, "#8fb9e0", "#6aa3d5"),
+    "dark": _sheet("dark", _DARK, "#6a85b0", "#7895b9"),
 }
 
 #: The application's palette before any theme touched it, which IS the

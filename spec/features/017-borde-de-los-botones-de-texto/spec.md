@@ -1,6 +1,6 @@
 # Spec 017 — Un botón de texto se ve como un botón
 
-> Estado: borrador (2026-12-23)
+> Estado: hecha (2026-12-23, v0.2.9)
 
 ## Contexto y objetivo
 
@@ -50,7 +50,7 @@ evento del programa.
 
 - D-10 (contraste de un control, 3:1) y D-9 (el borde no pesa más que el texto). Un papel nuevo con nombre de
   uso, en los dos temas.
-- El color es `#7f7f7f` en el claro (3,6:1 medido) y `#8a8a8a` en el oscuro (4,1:1), no el `muted` de la
+- El color es `#7f7f7f` en el claro (3,61:1 medido) y `#8a8a8a` en el oscuro (4,10:1), no el `muted` de la
   copia (6,7 y 6,0): basta para verse y no pesa más que el texto del botón.
 
 ## Qué cambia para los programas
@@ -88,3 +88,31 @@ Compatible, tercer número: **0.2.9**. Se nota al mirar: los botones de texto ga
 ## Dudas abiertas
 
 Ninguna.
+
+## Validación
+
+2026-12-23, en la rama `dev/017-borde-de-los-botones-de-texto`. Suite entera sin filtrar, en serie: 827 de 827, sin
+fugas. Los tests son de `tests/test_text_buttons_v029.py`.
+
+| RF | Test que lo cubre | Resultado |
+|---|---|---|
+| RF-1 | `TestAButtonOfText.test_its_border_is_seen_in_every_state`, `TestOnWindows.test_every_style_of_windows` | verde: 3,61 y 4,10 |
+| RF-2 | `TestWhatDoesNotChange.test_the_other_buttons_pixel_for_pixel` | verde |
+| RF-3 | los de RF-1 (bajo el ratón, pulsado y marcado) y `test_the_colours_are_roles_of_the_theme` | verde: 4,56 y 6,77 |
+| RF-4 | `TestAButtonOfText.test_it_follows_the_theme` | verde |
+| RF-5 | `TestWhatDoesNotChange.test_no_button_changes_its_size` | verde |
+| RF-6 | `TestAButtonOfText.test_the_colours_are_roles_of_the_theme` | verde |
+| Caso límite del texto que llega después | `TestAButtonOfText.test_a_text_that_comes_later_needs_a_polish` | verde |
+
+Contra la 0.2.8 fallan 6 de los 7; el que pasa es el de RF-2, que vigila que lo demás no cambie.
+
+Lista de diseño:
+
+- [x] No importa el núcleo ni ningún programa.
+- [x] Sus textos: no aplica, no hay ninguno.
+- [x] Sus colores son papeles del tema; probada en los dos temas y mirada en una captura con la plataforma `windows`.
+- [x] Probada sin pantalla, sin `exec()` y sin dejar estado.
+- [x] Papel nuevo con nombre de uso, `button_border`, en los dos temas, a 3:1 o más.
+- [x] Icono nuevo: no aplica.
+
+Las suites de los programas contra este árbol, en `docs/changelog/CHANGELOG_v0.2.9.md`, §3.
