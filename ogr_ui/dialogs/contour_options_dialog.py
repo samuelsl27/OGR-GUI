@@ -26,6 +26,14 @@ Two choices worth stating:
   checkbox, *Fit to results* and *Restore Defaults* -- use the selected
   field's ``fit_percentile``, and the checkbox's help says whether that
   field trims the extreme values or keeps the whole range.
+* **The intervals go by their number or by their size** (OGR GUI 0.2.11,
+  spec 019). The one not chosen is shown, disabled, with what comes out;
+  with a size, a note says how many intervals there are and where the
+  scale ends, which may be above the maximum written.
+* **The user's own table is edited here** (spec 019), beside the preview,
+  in :class:`~ogr_ui.dialogs.colour_table_editor.ColourTableEditor`.
+  Restoring the defaults or changing field stops using it but does not
+  delete it.
 
 **OGR GUI 0.1.0.** The fields came from Slip2D's ``SCALAR_FIELDS`` and
 the one-click range was its factor-of-safety «0 to 6»; both are now the
@@ -36,6 +44,8 @@ Author: Samuel Sáez López (UPCT)
 """
 from __future__ import annotations
 
+import math
+
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import (
@@ -45,6 +55,7 @@ from PySide6.QtWidgets import (
     QDialogButtonBox,
     QFormLayout,
     QGroupBox,
+    QHBoxLayout,
     QLabel,
     QPushButton,
     QSpinBox,
@@ -52,14 +63,28 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ogr_ui.widgets.number_box import NumberBox, keep_value, kept_value
+from ogr_ui.widgets.number_box import (
+    NumberBox,
+    PreciseNumberBox,
+    keep_value,
+    kept_value,
+)
 from ogr_ui.contours import (
+    CUSTOM_PALETTE,
+    DEFAULT_PALETTE,
+    DISCRETE_PALETTES,
+    MAX_BANDS,
     PALETTES,
+    TABLE_BANDS,
+    TABLE_INTERPOLATED,
     ContourField,
     ContourMode,
     ContourSettings,
+    sample_colours,
 )
+from ogr_ui.dialogs.colour_table_editor import ColourTableEditor
 from ogr_ui.i18n import tr
+from ogr_ui.numbers import exact_text
 
 _MODE_LABELS = [
     (ContourMode.FILLED, "Filled"),
@@ -68,6 +93,26 @@ _MODE_LABELS = [
     (ContourMode.SMOOTH, "Smooth gradient"),
     (ContourMode.OFF, "Off"),
 ]
+
+_BY_NUMBER, _BY_SIZE = "number", "size"
+#: The numbers of intervals the box offers.
+_FEWEST, _MOST = 2, 40
+#: How many colours a custom table takes from a table too long to edit.
+_SAMPLES = 11
+
+
+def _short(value: float) -> str:
+    """``value`` to six figures, for a note."""
+    return exact_text(float(f"{value:.6g}"))
+
+
+def _round_up(value: float) -> float:
+    """``value`` to three figures, never below it: a size to start from
+    that gives no more intervals than there were."""
+    if not (math.isfinite(value) and value > 0):
+        return 1.0
+    unit = 10.0 ** (math.floor(math.log10(value)) - 2)
+    return float(f"{math.ceil(value / unit - 1e-9) * unit:.3g}")
 
 
 class PalettePreview(QWidget):
@@ -110,8 +155,9 @@ class ContourOptionsDialog(QDialog):
             key = settings.field
             self._fields = {key: ContourField(key, key)}
         self.setWindowTitle(tr("Contour Options"))
-        self.resize(460, 480)
         self._values = list(values or [])
+        # where a custom table with no colours yet starts from
+        self._last_palette = DEFAULT_PALETTE
         self.settings = ContourSettings.from_dict(settings.to_dict())
         # The sample values belong to ONE field — the one that was active
         # when the dialog opened. Fitting a range to them after the user
@@ -119,7 +165,14 @@ class ContourOptionsDialog(QDialog):
         # safety, so the fit is only offered while the field matches.
         self._values_field = self.settings.field
 
-        v = QVBoxLayout(self)
+        root = QVBoxLayout(self)
+        # 0.2.11 -- two columns: with the custom table in one, the dialog
+        # did not fit a screen of 768 px
+        columns = QHBoxLayout()
+        v, right = QVBoxLayout(), QVBoxLayout()
+        columns.addLayout(v, 1)
+        columns.addLayout(right, 1)
+        root.addLayout(columns)
 
         gb_f = QGroupBox(tr("Scalar field"))
         ff = QFormLayout(gb_f)
@@ -151,12 +204,26 @@ class ContourOptionsDialog(QDialog):
         self.sp_max.setRange(-1e9, 1e9)
         keep_value(self.sp_max, self.settings.vmax)
         fr.addRow(tr("Maximum:"), self.sp_max)
+        # 0.2.11 (spec 019) -- by their number or by their size
+        self.cbo_by = QComboBox()
+        self.cbo_by.addItem(tr("Their number"), _BY_NUMBER)
+        self.cbo_by.addItem(tr("Their size"), _BY_SIZE)
+        fr.addRow(tr("Intervals given by:"), self.cbo_by)
         self.sp_int = QSpinBox()
-        self.sp_int.setRange(2, 40)
-        keep_value(self.sp_int, self.settings.intervals)
         fr.addRow(tr("Number of intervals:"), self.sp_int)
-        self.lbl_step = QLabel("")
-        fr.addRow(tr("Interval size:"), self.lbl_step)
+        self.sp_size = PreciseNumberBox()
+        self.sp_size.setRange(1e-9, 2e9)
+        self.sp_size.setStepType(QSpinBox.StepType.AdaptiveDecimalStepType)
+        fr.addRow(tr("Interval size:"), self.sp_size)
+        self.lbl_scale = QLabel("")
+        self.lbl_scale.setWordWrap(True)
+        # room for its lines from the start: nothing below it jumps
+        self.lbl_scale.setMinimumHeight(
+            2 * self.lbl_scale.fontMetrics().lineSpacing())
+        self.lbl_scale.setAlignment(Qt.AlignmentFlag.AlignTop
+                                    | Qt.AlignmentFlag.AlignLeft)
+        fr.addRow(self.lbl_scale)
+        self._load_intervals(self.settings)
         # v0.1.82 — one-click ranges. The program's presets (OGR Slip2D's
         # «0 to 6», the published default of a factor of safety), and «Fit
         # to results», the one-shot version of the checkbox above, for
@@ -196,6 +263,7 @@ class ContourOptionsDialog(QDialog):
             # what is shown and store the key, exactly as the mode combo
             # two lines above already does.
             self.cbo_palette.addItem(tr(name), name)
+        self.cbo_palette.addItem(tr("Custom table"), CUSTOM_PALETTE)
         k = self.cbo_palette.findData(self.settings.palette)
         self.cbo_palette.setCurrentIndex(max(0, k))
         fs.addRow(tr("Palette:"), self.cbo_palette)
@@ -204,7 +272,12 @@ class ContourOptionsDialog(QDialog):
         fs.addRow("", self.chk_rev)
         self.preview = PalettePreview()
         fs.addRow(tr("Preview:"), self.preview)
-        v.addWidget(gb_s)
+        right.addWidget(gb_s)
+        self.table = ColourTableEditor()
+        self.table.set_table(self.settings.table_name,
+                             self.settings.table_mode,
+                             self.settings.table_colours)
+        right.addWidget(self.table, 1)
 
         gb_n = QGroupBox(tr("Number format"))
         fn = QFormLayout(gb_n)
@@ -216,11 +289,15 @@ class ContourOptionsDialog(QDialog):
         self.chk_sci.setChecked(self.settings.scientific)
         fn.addRow("", self.chk_sci)
         v.addWidget(gb_n)
+        v.addStretch(1)
 
-        for w in (self.sp_min, self.sp_max, self.sp_int, self.sp_dec):
+        for w in (self.sp_min, self.sp_max, self.sp_int, self.sp_size,
+                  self.sp_dec):
             w.valueChanged.connect(self._refresh)
         for w in (self.cbo_mode, self.cbo_palette):
             w.currentIndexChanged.connect(self._refresh)
+        self.cbo_by.currentIndexChanged.connect(self._on_by_changed)
+        self.table.changed.connect(self._refresh)
         self.cbo_field.currentIndexChanged.connect(self._on_field_changed)
         for w in (self.chk_rev, self.chk_sci):
             w.toggled.connect(self._refresh)
@@ -231,7 +308,7 @@ class ContourOptionsDialog(QDialog):
         bb.rejected.connect(self.reject)
         bb.button(QDialogButtonBox.RestoreDefaults).clicked.connect(
             self._defaults)
-        v.addWidget(bb)
+        root.addWidget(bb)
 
         self._auto_help()
         self._on_auto_toggled(self.chk_auto.isChecked())
@@ -247,37 +324,179 @@ class ContourOptionsDialog(QDialog):
         self.sp_min.setEnabled(not on)
         self.sp_max.setEnabled(not on)
         self.btn_fit.setEnabled(self._fittable())
-        if on and self._fittable():
-            probe = ContourSettings.from_dict(self.settings.to_dict())
-            probe.fit_to(self._values, percentile=self._fit_percentile())
-            self.sp_min.blockSignals(True)
-            self.sp_max.blockSignals(True)
-            keep_value(self.sp_min, probe.vmin)
-            keep_value(self.sp_max, probe.vmax)
-            self.sp_min.blockSignals(False)
-            self.sp_max.blockSignals(False)
         self._refresh()
 
+    def _fit_bounds(self) -> None:
+        """The bounds of the automatic range, shown: with a size they
+        depend on it too (0.2.11)."""
+        probe = self._collect()
+        probe.fit_to(self._values, percentile=self._fit_percentile())
+        self._show_value(self.sp_min, probe.vmin)
+        self._show_value(self.sp_max, probe.vmax)
+
+    @staticmethod
+    def _show_value(box, value) -> None:
+        """``value`` in ``box``, without its ``valueChanged``."""
+        blocked = box.blockSignals(True)
+        try:
+            keep_value(box, value)
+        finally:
+            box.blockSignals(blocked)
+
+    # ------------------------------------------------------------------
+    # The intervals, by number or by size (0.2.11, spec 019)
+    # ------------------------------------------------------------------
+    def _by_size(self) -> bool:
+        return self.cbo_by.currentData() == _BY_SIZE
+
+    def _load_intervals(self, s: ContourSettings) -> None:
+        """Show the intervals of ``s``, without a refresh."""
+        by = _BY_SIZE if s.interval_size else _BY_NUMBER
+        blocked = self.cbo_by.blockSignals(True)
+        try:
+            self.cbo_by.setCurrentIndex(self.cbo_by.findData(by))
+        finally:
+            self.cbo_by.blockSignals(blocked)
+        # the number to go back to; with a size, the one that came out if
+        # the box offers it
+        self._number = s.intervals if by == _BY_NUMBER else \
+            min(max(s.intervals, _FEWEST), _MOST)
+        self._show_number(self._number)
+        if s.interval_size:
+            self._show_value(self.sp_size, s.interval_size)
+        self._enable_intervals()
+
+    def _show_number(self, n: int) -> None:
+        blocked = self.sp_int.blockSignals(True)
+        try:
+            self.sp_int.setSpecialValueText("")
+            self.sp_int.setRange(_FEWEST, _MOST)
+        finally:
+            self.sp_int.blockSignals(blocked)
+        self._show_value(self.sp_int, n)
+
+    def _enable_intervals(self) -> None:
+        by_size = self._by_size()
+        self.sp_int.setEnabled(not by_size)
+        self.sp_int.setToolTip(
+            tr("It comes out of the size of the intervals.")
+            if by_size else "")
+        self.sp_size.setEnabled(by_size)
+        self.sp_size.setToolTip(
+            "" if by_size else
+            tr("It comes out of the number of intervals."))
+
+    def _on_by_changed(self, *_a) -> None:
+        if self._by_size():
+            # start from the intervals there are, not from another drawing
+            self._number = kept_value(self.sp_int)
+            span = max(kept_value(self.sp_max) - kept_value(self.sp_min), 0)
+            self._show_value(self.sp_size, _round_up(span / self._number))
+        else:
+            self._show_number(self._number)
+        self._enable_intervals()
+        self._refresh()
+
+    def _show_intervals(self, s: ContourSettings) -> None:
+        """What comes out of the half not chosen, and the note."""
+        step = s.span / max(1, s.intervals)
+        if not self._by_size():
+            self._show_value(self.sp_size, float(f"{step:.6g}"))
+            self.lbl_scale.setText("")
+            return
+        if s.auto_range and not self._fittable():
+            # the range is not known here: the program fits it on drawing
+            self.sp_int.setSpecialValueText(tr("From the results"))
+            self._show_value(self.sp_int, 0)
+            self.lbl_scale.setText(tr(
+                "Their number will follow the range of the results."))
+            return
+        self.sp_int.setSpecialValueText("")
+        self._show_value(self.sp_int, s.intervals)
+        if step > 1.5 * s.interval_size:
+            text = tr("That size gives more than {0} intervals: they will "
+                      "measure {1}, up to {2}.").format(
+                          MAX_BANDS, _short(step), _short(s.vmax))
+        elif s.intervals == 1:
+            text = tr("One interval; the scale ends at {0}.").format(
+                _short(s.vmax))
+        else:
+            text = tr("{0} intervals; the scale ends at {1}.").format(
+                s.intervals, _short(s.vmax))
+        self.lbl_scale.setText(text)
+
+    # ------------------------------------------------------------------
+    # The custom table (0.2.11, spec 019)
+    # ------------------------------------------------------------------
+    def _start_table(self) -> None:
+        """The first time the custom table is chosen it starts from the
+        palette there was, so that the drawing does not change."""
+        palette = self._last_palette
+        colours, use = PALETTES[palette], TABLE_INTERPOLATED
+        if palette in DISCRETE_PALETTES \
+                and self._collect().intervals == len(colours):
+            use = TABLE_BANDS
+        elif len(colours) > _MOST:
+            colours = [sample_colours(colours, i / (_SAMPLES - 1))
+                       for i in range(_SAMPLES)]
+        self.table.set_table(self.table.name(), use, colours)
+
+    def _show_table(self, s: ContourSettings) -> None:
+        custom = s.palette == CUSTOM_PALETTE
+        self.table.setEnabled(custom)
+        self.table.setToolTip("" if custom else tr(
+            "Choose the custom table in «Palette:» to use its colours."))
+        smooth = s.mode == ContourMode.SMOOTH
+        self.table.set_blended_only(smooth)
+        self.cbo_palette.setItemText(
+            self.cbo_palette.findData(CUSTOM_PALETTE),
+            s.table_name or tr("Custom table"))
+        n, k, note = s.intervals, len(s.table_colours), ""
+        unknown = self._by_size() and s.auto_range and not self._fittable()
+        if custom and s.table_mode == TABLE_BANDS and not smooth \
+                and not unknown:
+            if n > k:
+                note = tr("{0} colours for {1} intervals: the last colour "
+                          "is repeated.").format(k, n)
+            elif n < k:
+                note = tr("{0} colours for {1} intervals: the last ones are "
+                          "not used.").format(k, n)
+        self.table.set_usage_note(note)
+
     def _collect(self) -> ContourSettings:
-        return ContourSettings(
+        by_size = self._by_size()
+        s = ContourSettings(
             mode=self.cbo_mode.currentData(),
             palette=self.cbo_palette.currentData(),
             vmin=kept_value(self.sp_min),
             vmax=kept_value(self.sp_max),
-            intervals=kept_value(self.sp_int),
+            intervals=self._number if by_size else kept_value(self.sp_int),
             reverse=self.chk_rev.isChecked(),
             auto_range=self.chk_auto.isChecked(),
             field=self._field_key(),
             decimals=kept_value(self.sp_dec),
             scientific=self.chk_sci.isChecked(),
             opacity=self.settings.opacity,
+            interval_size=kept_value(self.sp_size) if by_size else 0.0,
+            table_name=self.table.name(),
+            table_mode=self.table.use(),
+            table_colours=self.table.colours(),
         )
+        s.apply_interval_size()
+        return s
 
     def _refresh(self, *_a) -> None:
+        palette = self.cbo_palette.currentData()
+        if palette != CUSTOM_PALETTE:
+            self._last_palette = palette
+        elif not self.table.colours():
+            self._start_table()
+        if self.chk_auto.isChecked() and self._fittable():
+            self._fit_bounds()
         s = self._collect()
         self.preview.set_settings(s)
-        step = s.span / max(1, s.intervals)
-        self.lbl_step.setText(s.format_value(step))
+        self._show_intervals(s)
+        self._show_table(s)
 
     def _on_field_changed(self, *_a) -> None:
         """A different scalar needs a different range, not the last one,
@@ -317,6 +536,8 @@ class ContourOptionsDialog(QDialog):
         self.chk_auto.setChecked(False)
         keep_value(self.sp_min, preset.vmin)
         keep_value(self.sp_max, preset.vmax)
+        # a preset says how many intervals, not how big
+        self.cbo_by.setCurrentIndex(self.cbo_by.findData(_BY_NUMBER))
         keep_value(self.sp_int, preset.intervals)
         self._refresh()
 
@@ -335,9 +556,9 @@ class ContourOptionsDialog(QDialog):
         fresh = field.defaults()
         if fresh.auto_range and self._fittable():
             fresh.fit_to(self._values, percentile=field.fit_percentile)
+        self._load_intervals(fresh)
         keep_value(self.sp_min, fresh.vmin)
         keep_value(self.sp_max, fresh.vmax)
-        keep_value(self.sp_int, fresh.intervals)
         keep_value(self.sp_dec, fresh.decimals)
         self.chk_auto.setChecked(fresh.auto_range)
         # OGR GUI 0.1.0 -- the field's own start, every control of it. In
@@ -349,6 +570,10 @@ class ContourOptionsDialog(QDialog):
         self.chk_sci.setChecked(fresh.scientific)
         self.cbo_mode.setCurrentIndex(
             max(0, self.cbo_mode.findData(fresh.mode)))
+        if fresh.table_colours:
+            # a table of the user's is not deleted: it stops being used
+            self.table.set_table(fresh.table_name, fresh.table_mode,
+                                 fresh.table_colours)
         self.cbo_palette.setCurrentIndex(
             max(0, self.cbo_palette.findData(fresh.palette)))
         self._refresh()

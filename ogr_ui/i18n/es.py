@@ -13,8 +13,16 @@ from __future__ import annotations
 ES: dict[str, str] = {
     'A relative point needs a first point: give it as x, y.':
         'Un punto relativo necesita un primer punto: escríbelo como x, y.',
+    'A smooth gradient has no intervals: it always blends the colours.':
+        'Un degradado continuo no tiene intervalos: siempre mezcla los colores.',
+    'A table has {0} colours at least.':
+        'Una tabla tiene {0} colores como mínimo.',
+    'A table has {0} colours at most.':
+        'Una tabla tiene {0} colores como máximo.',
     'Accessible':
         'Accesible',
+    'Add':
+        'Añadir',
     'Appearance':
         'Aspecto',
     'Automatic range from the results':
@@ -27,8 +35,14 @@ ES: dict[str, str] = {
         'Cancelando...',
     'Capture tolerances':
         'Tolerancias de captura',
+    'Choose colour...':
+        'Elegir color...',
+    'Choose the custom table in «Palette:» to use its colours.':
+        'Elige la tabla propia en «Paleta:» para usar sus colores.',
     'Click to toggle %s':
         'Clic para alternar %s',
+    'Colours:':
+        'Colores:',
     'Commands':
         'Órdenes',
     'Computing...':
@@ -37,6 +51,8 @@ ES: dict[str, str] = {
         'Restricciones',
     'Contour Options':
         'Opciones de contorno',
+    'Custom table':
+        'Tabla propia',
     'Dark':
         'Oscuro',
     'DATA TIPS':
@@ -63,6 +79,10 @@ ES: dict[str, str] = {
         'Buscar orden...',
     'Fit to results':
         'Ajustar a los resultados',
+    'From the results':
+        'Según resultados',
+    'From the lowest value to the highest:':
+        'Del valor menor al mayor:',
     'Greyscale':
         'Escala de grises',
     'GRID':
@@ -81,8 +101,16 @@ ES: dict[str, str] = {
         'Al pasar el cursor sobre un material, soporte o carga se muestran sus propiedades. «Mínimo» muestra solo la identidad, bastante para distinguir dos objetos mientras se dibuja.',
     'Interface':
         'Interfaz',
+    'Interpolated':
+        'Interpolados',
     'Interval size:':
         'Tamaño del intervalo:',
+    'Intervals given by:':
+        'Intervalos dados por:',
+    'It comes out of the number of intervals.':
+        'Sale del número de intervalos.',
+    'It comes out of the size of the intervals.':
+        'Sale del tamaño de los intervalos.',
     'Language':
         'Idioma',
     'Left on, the range follows the data as results change, from the smallest value to the largest.':
@@ -105,6 +133,12 @@ ES: dict[str, str] = {
         'Mínimo:',
     'Mode:':
         'Modo:',
+    'Move down':
+        'Bajar',
+    'Move up':
+        'Subir',
+    'Name:':
+        'Nombre:',
     'No command matches. Try fewer letters.':
         'Ninguna orden coincide. Prueba con menos letras.',
     'None':
@@ -119,6 +153,10 @@ ES: dict[str, str] = {
         'Forzar a objeto (F3)',
     'Off':
         'Desactivado',
+    'One colour per interval':
+        'Uno por intervalo',
+    'One interval; the scale ends at {0}.':
+        'Un intervalo; la escala acaba en {0}.',
     'ORTHO':
         'ORTO',
     'Orthogonal (F8)':
@@ -139,6 +177,8 @@ ES: dict[str, str] = {
         'Arcoíris (24 bandas)',
     'Range':
         'Rango',
+    'Remove':
+        'Quitar',
     'Reverse colours':
         'Invertir colores',
     'Saving the results file...':
@@ -159,6 +199,14 @@ ES: dict[str, str] = {
         'Snap',
     'Stability':
         'Estabilidad',
+    'That size gives more than {0} intervals: they will measure {1}, up to {2}.':
+        'Ese tamaño da más de {0} intervalos: medirán {1}, hasta {2}.',
+    'Their number':
+        'Su número',
+    'Their number will follow the range of the results.':
+        'Su número dependerá del rango de los resultados.',
+    'Their size':
+        'Su tamaño',
     'Theme':
         'Tema',
     'The decimal mark is the point: write 1.2, not 1,2.':
@@ -175,10 +223,18 @@ ES: dict[str, str] = {
         'Vértice:',
     'Vertical:':
         'Vertical:',
+    'Write a colour as #rrggbb, for example #1f77b4.':
+        'Escribe un color como #rrggbb, por ejemplo #1f77b4.',
     'Write a point as x, y or x y with a decimal point (1.5, 2.5 or 1.5 2.5), @dx, dy or @distance<angle.':
         'Escribe un punto como x, y o x y con punto decimal (1.5, 2.5 o 1.5 2.5), @dx, dy o @distancia<ángulo.',
     'Write a polar point as @distance<angle, with the angle in degrees.':
         'Escribe un punto polar como @distancia<ángulo, con el ángulo en grados.',
     'X: 0.000   Y: 0.000':
         'X: 0.000   Y: 0.000',
+    '{0} colours for {1} intervals: the last colour is repeated.':
+        '{0} colores para {1} intervalos: se repite el último.',
+    '{0} colours for {1} intervals: the last ones are not used.':
+        '{0} colores para {1} intervalos: los últimos no se usan.',
+    '{0} intervals; the scale ends at {1}.':
+        '{0} intervalos; la escala acaba en {1}.',
 }
