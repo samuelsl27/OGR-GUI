@@ -16,6 +16,19 @@ by Fonticons, Inc. (https://fontawesome.com), through **qtawesome**:
 
 The icons are used as published, recoloured at run time; none is modified in its drawing.
 
+## Colour tables
+
+Five of the contour palettes (`ogr_ui/palette_tables.py`) are the tables their authors publish, taken
+on 2026-12-25 and changed only in form (eight bits a channel). The text of each licence is in
+[`LICENSE-PALETTES.txt`](LICENSE-PALETTES.txt), which is installed with the package.
+
+| Palette | Authors | Licence | Taken from |
+|---|---|---|---|
+| Turbo | Anton Mikhailov, © 2019 Google LLC | Apache-2.0 | https://gist.github.com/mikhailov-work/ee72ba4191942acecc03fe6da94fc73f |
+| Magma, Plasma | Nathaniel J. Smith and Stéfan van der Walt | CC0 1.0 | https://github.com/BIDS/colormap |
+| Cividis | J. R. Nuñez, C. R. Anderton and R. S. Renslow, © 2017 Battelle Memorial Institute | BSD-style, with a clause on the use of Battelle's name | https://github.com/pnnl/cmaputil |
+| Batlow | Fabio Crameri, © 2023 | MIT | Scientific colour maps 8.0.1, https://doi.org/10.5281/zenodo.8409685 |
+
 ## Libraries
 
 | Library | Licence | Used for |

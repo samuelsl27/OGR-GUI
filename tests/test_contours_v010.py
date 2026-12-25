@@ -418,7 +418,8 @@ class TestDialog:
     def test_offers_every_mode_and_palette(self):
         with _dialog() as d:
             assert d.cbo_mode.count() == 5
-            assert d.cbo_palette.count() == len(PALETTES)
+            # 0.2.11 (spec 019): and the custom table
+            assert d.cbo_palette.count() == len(PALETTES) + 1
 
     def test_auto_range_disables_the_bounds(self):
         with _dialog() as d:
@@ -439,7 +440,7 @@ class TestDialog:
             d.sp_min.setValue(0.0)
             d.sp_max.setValue(1.0)
             d.sp_int.setValue(4)
-            assert d.lbl_step.text().startswith("0.25")
+            assert d.sp_size.value() == 0.25
 
     def test_preview_follows_the_settings(self):
         with _dialog() as d:

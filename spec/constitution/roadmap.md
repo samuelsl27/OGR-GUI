@@ -28,7 +28,9 @@
 
 ## En curso
 
-Nada. La spec 018, del 2026-12-23, está hecha.
+| Spec | Versión | Qué |
+|---|---|---|
+| [019 — Más paletas, el intervalo por su tamaño y una tabla de colores propia](../features/019-paletas-intervalo-y-tabla-propia/spec.md) | 0.2.11 | Turbo, Magma, Plasma, Cividis y Batlow; `interval_size`; la tabla propia, editada en el diálogo de contornos. Lo pide OGR SupraBlock (R02-28). Implementada en su rama; falta el visto bueno de la propietaria para publicarla |
 
 ## Pendiente de decidir
 

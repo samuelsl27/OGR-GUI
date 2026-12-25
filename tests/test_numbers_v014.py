@@ -489,7 +489,7 @@ class TestTheDialogsTakeAPoint:
                 d.sp_int.setValue(4)
                 got = d._collect()
                 assert (got.vmin, got.vmax) == (0.5, 2.5), (machine, code)
-                assert d.lbl_step.text() == "0.50", (machine, code)
+                assert d.sp_size.text() == "0.5", (machine, code)
                 assert _typed(d.sp_max, "2,5") == "25"
 
     def test_the_snap_dialog(self):
