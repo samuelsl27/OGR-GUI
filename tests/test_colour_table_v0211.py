@@ -196,7 +196,7 @@ class TestTheSizeInTheDialog:
     def test_an_automatic_range_with_no_results_here(self):
         with _dialog(ContourSettings.automatic("f")) as d:
             _choose(d.cbo_by, "size")
-            assert d.sp_int.text() == "Automatic"
+            assert d.sp_int.text() == "From the results"
             assert "follow" in d.lbl_scale.text()
             d.chk_auto.setChecked(False)
             assert d.sp_int.text() == str(d._collect().intervals)

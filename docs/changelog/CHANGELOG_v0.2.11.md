@@ -46,6 +46,10 @@ Los campos que se guardan:
 - **Con la tabla propia en la misma columna, el diálogo no cabía** en una pantalla de 768 px de alto: por eso son dos.
 - **El rango automático sin resultados** (OGR SupraBlock no se los da al diálogo): con un tamaño, el diálogo dice que el número
   dependerá de los resultados, en vez de contar sobre un rango que no es.
+- **Un texto nuevo chocaba con uno de OGR SupraBlock**, y lo vio su suite: «Automatic» es allí «Automática» (una longitud) y
+  aquí era «Automático» (un número). Un programa pisa los textos de este paquete al registrar los suyos, así que el diálogo
+  habría salido con el género cambiado. El texto es ahora «From the results». Comparados los diccionarios de los tres programas
+  de bloques con el de esta versión: ninguna clave con dos traducciones.
 
 ## 4. Qué tiene que hacer un programa
 
@@ -56,3 +60,30 @@ Los campos que se guardan:
 - **OGR FEM2D**, cuando suba: donde pone los límites a mano (`gui/interpret/window.py`, el rango propio), llamar después a
   `apply_interval_size()`; si no, un tamaño dado no se respeta al cambiar ese rango.
 - Un programa que use `ContourOptionsDialog.lbl_step`: ahora es `sp_size`. Ninguno lo hacía.
+
+## 5. Tests
+
+OGR-GUI, la suite entera sin filtrar y en serie: 881 de 881, sin fugas.
+
+Los programas, desde una copia exportada de cada uno y con este árbol por delante en el `PYTHONPATH`:
+
+| Programa | Pasan | Fallan | Omitidos |
+|---|---|---|---|
+| OGR-CoreBlock v0.1.29 | 1324 | 7 | 18 |
+| OGR InfraBlock, `main` en `f069658` | 1605 | 2 | 5 |
+| OGR SupraBlock, `main` en `9d76cee` | 1846 | 2 | 24 |
+| OGR FEM2D, `main` en `5a0ac34`, solo los tests de contornos | 29 | 0 | — |
+
+Las suites corrieron antes de cambiar el texto «Automatic». Después se repitió la de OGR-GUI y el test de textos de OGR
+SupraBlock, que pasa. Las tres de los programas no se han repetido enteras: el cambio es solo ese texto.
+
+La causa de cada fallo:
+
+- **OGR SupraBlock, los textos en español**: era de esta versión, corregido (§3).
+- **OGR SupraBlock, la ventana en menos de 3 s**: 3.00 s con el PC cargado. Repetido 8 veces con cada versión, falla 1 con esta y
+  2 con la 0.2.8.
+- **OGR InfraBlock, los dos**: comparan la versión de la copia (0.1.0) con la instalada en su entorno (0.1.1).
+- **OGR-CoreBlock, la lista de archivos con git**: la copia exportada no tiene git.
+- **OGR-CoreBlock, seis tests de tiempo**, con la CPU al 99 %. Repetidos solos: la proyección, el millón de resistencias y los
+  diez mil bloques pasan. La revisión del repositorio, el arrastre de la red estereográfica y el bloque de dos partes fallan a
+  ratos o siempre también con la 0.2.8. No hay una medida con el PC libre.

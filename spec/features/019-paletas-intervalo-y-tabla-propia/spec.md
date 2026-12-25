@@ -96,3 +96,44 @@ en unos ajustes con tamaño tiene que pedir el recálculo; hoy, OGR FEM2D (chang
 ## Dudas abiertas
 
 Ninguna. Decisiones que confirma la propietaria con su visto bueno: RF-5 (el máximo sube), RF-8 (256 bandas) y RF-11.
+
+## Validación
+
+2026-12-25, en la rama `dev/019-paletas-intervalo-y-tabla-propia`, sin publicar: falta la CI en las tres plataformas. Suite
+entera sin filtrar, en serie: 881 de 881, sin fugas. Los tests son de `test_palettes_v0211.py` (P), `test_interval_size_v0211.py`
+(I) y `test_colour_table_v0211.py` (T), todos en verde.
+
+| RF | Test que lo cubre |
+|---|---|
+| RF-1 | P `TestTheTables` |
+| RF-2 | P `TestTheLicences`; la rueda construida lleva `LICENSE-PALETTES.txt` (mirado a mano) |
+| RF-3, RF-5 | I `test_the_rest_round_up_and_the_maximum_follows`, T `test_the_size_moves_the_settings_and_the_drawing` |
+| RF-4 | I `test_exact_divisions_add_no_band`, `test_applying_it_again_changes_nothing` |
+| RF-6 | I `test_fitting_works_the_number_out_again`, T `test_an_automatic_range_follows_the_size` |
+| RF-7 | I `test_what_is_not_a_size_is_by_number` |
+| RF-8 | I `test_a_size_too_small`, T `test_back_to_the_number` |
+| RF-9 | T `test_the_size_moves_the_settings_and_the_drawing`, `test_an_automatic_range_with_no_results_here` |
+| RF-10 | T `test_one_colour_per_band`, `test_blended`, `test_reversed`, `test_smooth_blends_either_way` |
+| RF-11 | T `test_missing_colours_repeat_the_last_and_spare_ones_wait`, `test_it_says_when_the_colours_are_not_as_many` |
+| RF-12 | T `test_every_control_moves_the_settings`, `test_a_colour_picked`, `test_a_colour_badly_written_does_not_go_in` |
+| RF-13 | T `test_it_starts_as_the_palette_there_was` |
+| RF-14 | T `test_no_valid_table_draws_the_default_palette` |
+| RF-15 | I `test_everything_survives_json`, T `test_opened_and_accepted_it_is_the_same` |
+| RF-16 | I `TestWhatWasSaved`, contra lo que dibuja la 0.2.10 |
+| RF-17 | I `test_the_legend_paints_those_bands`, T `test_one_colour_per_band`, `test_blended`; la tabla de colores de la vista 3D de OGR-CoreBlock, comparada a mano con las bandas |
+
+Lista de diseño:
+
+- [x] No importa el núcleo ni ningún programa; el motor, sin Qt.
+- [x] Sus textos pasan por `tr()` y tienen su español.
+- [x] Ningún color propio del diálogo: los que se ven son los de la paleta. Mirado en los dos temas, en español, en Windows.
+- [x] Probada sin pantalla, sin `exec()` y sin dejar estado.
+- [x] Título y bloques con título; cada campo, con su etiqueta y su validación.
+- [x] `QDialogButtonBox`; Esc cierra sin aplicar. El botón principal sigue siendo «OK», como en la 0.2.10.
+- [x] Cabe en 1366×728 en español: `TestItFits`.
+- [x] Cada control mueve lo que se devuelve. «Restaurar» vuelve a los valores de partida; la tabla propia deja de usarse, pero no
+  se borra.
+- [x] Lo deshabilitado dice por qué. Excepción: «Subir» y «Bajar» en los extremos de la lista.
+- [x] La leyenda, con los colores y límites del dibujo.
+
+Las suites de los programas contra este árbol, en `docs/changelog/CHANGELOG_v0.2.11.md`, §5.

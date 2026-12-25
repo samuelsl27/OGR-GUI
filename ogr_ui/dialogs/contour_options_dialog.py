@@ -406,7 +406,7 @@ class ContourOptionsDialog(QDialog):
             return
         if s.auto_range and not self._fittable():
             # the range is not known here: the program fits it on drawing
-            self.sp_int.setSpecialValueText(tr("Automatic"))
+            self.sp_int.setSpecialValueText(tr("From the results"))
             self._show_value(self.sp_int, 0)
             self.lbl_scale.setText(tr(
                 "Their number will follow the range of the results."))

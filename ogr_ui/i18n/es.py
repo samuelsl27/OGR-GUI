@@ -25,8 +25,6 @@ ES: dict[str, str] = {
         'Añadir',
     'Appearance':
         'Aspecto',
-    'Automatic':
-        'Automático',
     'Automatic range from the results':
         'Rango automático a partir de los resultados',
     'Blue to red':
@@ -81,6 +79,8 @@ ES: dict[str, str] = {
         'Buscar orden...',
     'Fit to results':
         'Ajustar a los resultados',
+    'From the results':
+        'Según resultados',
     'From the lowest value to the highest:':
         'Del valor menor al mayor:',
     'Greyscale':
