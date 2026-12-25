@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 OGR GUI 0.2.8 — a number box says why it refuses, and what it shows is what
 it holds (spec 016).
@@ -28,7 +28,7 @@ German machine:
 Every test puts back the language, Qt's default locale and the clipboard,
 and hides the tip (rule 5). No dialog is run with ``exec()``.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

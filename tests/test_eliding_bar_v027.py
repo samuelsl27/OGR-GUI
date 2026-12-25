@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 OGR GUI 0.2.7 — the message of the status bar is cut where the widgets on
 its right begin, named or not, and cut again when they change (spec 014,
@@ -24,7 +24,7 @@ The invariants:
 
 Every test deletes its window (rule 5).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

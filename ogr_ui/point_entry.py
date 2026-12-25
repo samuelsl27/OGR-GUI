@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 What a typed point means (OGR GUI 0.1.3, spec 004; 0.2.0, spec 006;
 0.2.7, spec 014), without Qt.
@@ -32,7 +32,7 @@ The reference point and the units are the program's: the reader adds and
 returns numbers. The messages are English keys of ``tr()``; whoever shows
 them translates them.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

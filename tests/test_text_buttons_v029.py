@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 OGR GUI 0.2.9 (spec 017): a button of text looks like a button.
 
@@ -14,7 +14,7 @@ Everything is measured on the picture of the button. Off screen the style is
 ``windowsvista``, ``Windows`` and ``Fusion``. The sheet, the palette and the
 scheme are put back (rule 5).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

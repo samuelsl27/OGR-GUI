@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Contour engine — Interpret phase I2.
 
@@ -40,7 +40,7 @@ describes its fields with :class:`ContourField` (its key, its English
 label, its starting settings) and its one-click ranges with
 :class:`RangePreset`, and hands them to the Contour Options dialog.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

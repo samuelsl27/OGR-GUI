@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 OGR GUI 0.2.7 — the arrows of a numeric field, the chosen row of a list,
 the active tab and the indicators that are off, seen in both themes
@@ -33,7 +33,7 @@ the ``windows`` platform measures ``windows11``, ``windowsvista``,
 ``Windows`` and ``Fusion`` (RF-1, RF-3, RF-4). The style, the sheet, the
 palette and the scheme are put back (rule 5).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

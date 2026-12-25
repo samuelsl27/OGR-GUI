@@ -12,7 +12,7 @@ de importación **`ogr_ui`**. No es `ogr_gui` a propósito: así se llama el paq
 OGR Slip2D, y los dos tienen que poder vivir en un mismo entorno (decisión de la propietaria del
 2026-11-24).
 
-Autor y titular del copyright: Samuel Sáez López (UPCT). Licencia AGPL-3.0-or-later.
+Autor y titular del copyright: Samuel Sáez López. Licencia AGPL-3.0-or-later.
 
 > Este archivo es el **contrato de trabajo** con cualquier agente de IA. Se consulta antes de cada
 > acción. Deriva de los `AGENTS.md` de OGR-Core y de OGR FEM2D; el código sale de OGR Slip2D.
@@ -227,4 +227,4 @@ copiar su texto (`tests/test_no_vendor_names_v010.py`).
 
 ---
 
-© 2026 Samuel Sáez López — UPCT — AGPL-3.0-or-later
+© 2026 Samuel Sáez López — AGPL-3.0-or-later

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 0.2.1 (spec 007) — the command search: Ctrl+K finds every action of the
 window's real menu bar by its name, in the active language and in English,

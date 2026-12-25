@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 OGR GUI 0.1.0 — the colour legend and the status-bar words
 (``ogr_ui.widgets.legend``: ``ColourScaleLegend``, ``ToggleLabel``,

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The progress of a calculation, in front of its window.
 
@@ -9,7 +9,7 @@ the way out: the phase the dialog names came from ``ogr_core.progress``
 (``OPTIMIZE``, «Optimizing the critical surface...») and is now the
 program's, ``phase_texts``; and nothing here imports the core.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

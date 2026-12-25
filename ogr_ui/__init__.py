@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 OGR GUI — the interface pieces the programs of the OpenGeoRock Suite
 share: the look (themes, icons), the language (``tr()``), the snap engine,
@@ -16,6 +16,6 @@ It imports neither the core nor any program: no ``ogr_core``, no
 ``ogr_slip2d``, ``ogr_fem2d`` or ``ogr_data``, no ``mcp``. A test reads
 the code and ``sys.modules`` for that (``tests/test_layering_v010.py``).
 
-Developer: Samuel Sáez López — PhD Student, UPCT
+Developer: Samuel Sáez López
 """
 __version__ = "0.2.11"

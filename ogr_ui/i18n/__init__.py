@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Internationalization (i18n): one ``tr()`` for every program of the suite.
 
@@ -25,7 +25,7 @@ Why not Qt Linguist .ts/.qm files? Because shipping a pure-Python dict is
 much simpler, easier to edit without compiling, and fully dynamic. The
 ``tr(...)`` signature would not change if that were ever done.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

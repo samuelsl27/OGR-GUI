@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Columns of a table that read whole (0.2.3, spec 009).
 
@@ -36,7 +36,7 @@ user drags is kept until the columns change (RF-11).
 The piece has no text of its own: the headers and the cells are the
 program's, translated by it.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

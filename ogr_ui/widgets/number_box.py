@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The number boxes of the suite (OGR GUI 0.1.4, spec 005; 0.2.8, spec 016),
 and the cells of a table whose numbers are kept as text.
@@ -48,7 +48,7 @@ and get it back to the last bit while nobody edits it.
 A box sets a locale of its own (the C one, rejecting group separators)
 and never the application's default one.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

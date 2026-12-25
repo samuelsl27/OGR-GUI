@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Where the window of a new project opens, and how big (0.2.4, spec 011).
 
 Asked for by OGR SupraBlock (R01-15 of its review 01), which had it in

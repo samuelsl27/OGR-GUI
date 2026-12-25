@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 OGR GUI 0.1.1 — the percentile of the fit, per field (spec 002).
 
@@ -29,7 +29,7 @@ The invariants:
   value to the largest, in English and in Spanish, and it follows a
   change of field (RF-7, RF-8).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

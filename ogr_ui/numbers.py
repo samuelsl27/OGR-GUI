@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 How a number is written on screen and read back (OGR GUI 0.1.4, spec 005),
 without Qt.
@@ -26,7 +26,7 @@ numerical reports, so what is on screen reads as what is in a file.
 The number box of the dialogs (:class:`ogr_ui.widgets.NumberBox`) writes
 and reads with these.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

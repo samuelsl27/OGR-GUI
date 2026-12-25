@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 OGR GUI 0.2.8 — opening a dialog and accepting it changes no number
 (spec 016, RF-12 and RF-14).
@@ -16,7 +16,7 @@ last bit, until the box is edited; what is written over it counts, also when
 it is the number shown; and every box of the two dialogs of this package
 still moves what the dialog returns (rule 7).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

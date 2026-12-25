@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The style of the suite: the platform's style with the arrows of a numeric
 field and the chosen row of a list drawn here (OGR GUI 0.2.7, spec 015).
@@ -31,7 +31,7 @@ it is); the tests take it off with :func:`remove_style` (rule 5).
 From OGR InfraBlock's local copy (``ogr_infrablock/gui/theme.py``, its
 spec 001, decision 55), which it removes when this comes.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

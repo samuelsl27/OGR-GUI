@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The command search (:mod:`ogr_ui.command_search`) as a program's tests
 drive it: with the keyboard, without a mouse and without a screen.
@@ -22,7 +22,7 @@ here if it was not). Each turns the event loop as much as the search needs
 (the command it runs, the focus it gives back), so a test reads the result
 right after.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

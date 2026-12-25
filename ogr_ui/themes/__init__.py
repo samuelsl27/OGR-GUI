@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Qt stylesheet themes (QSS) — light and dark, QGIS-inspired.
 
@@ -20,7 +20,7 @@ out of a tool bar has a border at 3:1 or more, in the role
 ``button_border``; the program calls nothing. OGR GUI 0.2.10 (spec 018):
 so have a push button and a field.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

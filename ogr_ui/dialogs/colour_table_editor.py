@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The user's own colour table, edited inside the Contour Options dialog
 (OGR GUI 0.2.11, spec 019).
@@ -9,7 +9,7 @@ the colours from the lowest value to the highest. A colour is picked with
 Qt's colour dialog or written as ``#rrggbb`` in its row; one written any
 other way does not go in, and the note under the list says so.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

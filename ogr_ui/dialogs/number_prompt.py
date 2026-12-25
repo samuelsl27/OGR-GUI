@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Asking for one number (OGR GUI 0.2.8, spec 016).
 
@@ -13,7 +13,7 @@ application's default locale is not touched.
 The title and the label are the program's, already through ``tr()``; the
 buttons are Qt's, in the language of its catalogue.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The checks of rules 2 and 3 of the suite, for each program's tests to
 call on its own package and its own window: :mod:`ogr_ui.testing.texts`
 (every visible text through ``tr()``, every key translated) and

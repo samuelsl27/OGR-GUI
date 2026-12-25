@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The colour tables other authors publish, 256 colours each (OGR GUI 0.2.11,
 spec 019). Free of Qt, as :mod:`ogr_ui.contours`, which offers them.
@@ -19,7 +19,7 @@ Where each one was taken from and the text of the licences:
 ``LICENSE-PALETTES.txt``, which is installed with the package.
 ``tests/test_palettes_v0211.py`` compares them with the published files.
 
-Author of this module: Samuel Sáez López (UPCT)
+Author of this module: Samuel Sáez López
 """
 from __future__ import annotations
 
