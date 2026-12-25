@@ -1,6 +1,6 @@
 # Spec 019 — Más paletas, el intervalo por su tamaño y una tabla de colores propia
 
-> Estado: implementada en la rama `dev/019-paletas-intervalo-y-tabla-propia`; pendiente del visto bueno de la propietaria
+> Estado: hecha (2026-12-25, v0.2.11)
 
 ## Contexto y objetivo
 
@@ -95,11 +95,11 @@ en unos ajustes con tamaño tiene que pedir el recálculo; hoy, OGR FEM2D (chang
 
 ## Dudas abiertas
 
-Ninguna. Decisiones que confirma la propietaria con su visto bueno: RF-5 (el máximo sube), RF-8 (256 bandas) y RF-11.
+Ninguna. Decisiones confirmadas al dar el visto bueno a la publicación: RF-5 (el máximo sube), RF-8 (256 bandas) y RF-11.
 
 ## Validación
 
-2026-12-25, en la rama `dev/019-paletas-intervalo-y-tabla-propia`, sin publicar: falta la CI en las tres plataformas. Suite
+2026-12-25. La CI en las tres plataformas es la de su PR. Suite
 entera sin filtrar, en serie: 881 de 881, sin fugas. Los tests son de `test_palettes_v0211.py` (P), `test_interval_size_v0211.py`
 (I) y `test_colour_table_v0211.py` (T), todos en verde.
 

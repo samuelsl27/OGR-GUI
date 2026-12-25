@@ -25,12 +25,11 @@
 | [016 — La casilla numérica dice por qué rechaza, y lo que muestra es lo que vale](../features/016-casilla-que-dice-lo-que-vale/spec.md) | 0.2.8 (2026-12-23) | La coma no entra en `NumberBox` y se dice (`comma_refused`); tampoco la cifra que saca el número del rango o de los decimales; Intro corrige lo que no vale sin aceptar el diálogo; la regla propia de `scientific`. Nuevas: `PreciseNumberBox`, `number_columns`, `keep_value` y `kept_value` (los diálogos de contornos y de enganche ya no redondean al aceptar) y `ask_number`. Lo pide OGR Slip2D |
 | [017 — Un botón de texto se ve como un botón](../features/017-borde-de-los-botones-de-texto/spec.md) | 0.2.9 (2026-12-23) | Un `QToolButton` con texto fuera de una barra de herramientas lleva un borde a 3:1 o más en los dos temas y en todos sus estados, sin que el programa llame a nada; papel nuevo `button_border`. Lo pide OGR InfraBlock (R01-11) |
 | [018 — El borde de los botones y de los campos se ve](../features/018-borde-de-botones-y-campos/spec.md) | 0.2.10 (2026-12-23) | El borde de un `QPushButton` y de un campo pasa de 1,9:1 a 3,61 y 4,10; el del botón por defecto y el del foco, en colores que se distinguen de él. Papeles `field_border` y `focus_border`. La pide la propietaria |
+| [019 — Más paletas, el intervalo por su tamaño y una tabla de colores propia](../features/019-paletas-intervalo-y-tabla-propia/spec.md) | 0.2.11 (2026-12-25) | Turbo, Magma, Plasma, Cividis y Batlow; `interval_size`; la tabla propia, editada en el diálogo de contornos. Lo pide OGR SupraBlock (R02-28). |
 
 ## En curso
 
-| Spec | Versión | Qué |
-|---|---|---|
-| [019 — Más paletas, el intervalo por su tamaño y una tabla de colores propia](../features/019-paletas-intervalo-y-tabla-propia/spec.md) | 0.2.11 | Turbo, Magma, Plasma, Cividis y Batlow; `interval_size`; la tabla propia, editada en el diálogo de contornos. Lo pide OGR SupraBlock (R02-28). Implementada en su rama; falta el visto bueno de la propietaria para publicarla |
+Nada. La spec 019, del 2026-12-25, está hecha.
 
 ## Pendiente de decidir
 
