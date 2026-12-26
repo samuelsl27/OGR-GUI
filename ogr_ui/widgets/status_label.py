@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 A label for the status bar that does not widen the window (OGR GUI 0.2.2,
 spec 008).
@@ -44,7 +44,7 @@ without its marks (as it reads a ``QLabel``), unless the program gives an
 accessible name of its own. The label is one line: ``setWordWrap`` does not
 change its size.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Rule 3 of the suite, the same in every program: **every action can be
 reached from a menu**, and every menu entry that is disabled says why.
@@ -24,7 +24,7 @@ program's test reads, for example::
     from ogr_ui.testing import menus
     assert not menus.unreachable(window, window.actions_by_key)
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

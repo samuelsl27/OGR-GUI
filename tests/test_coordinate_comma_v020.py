@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 OGR GUI 0.2.0 — in the X,Y entry, the comma separates the coordinates and
 the point is the decimal mark (spec 006).
@@ -27,7 +27,7 @@ reason, in English and in Spanish; neither the reason nor the help speaks
 of a decimal comma, and the placeholder is the same (RF-5, RF-6, RF-9 to
 RF-11). Every test puts back the language and deletes its window (rule 5).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

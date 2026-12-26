@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Rule 2 of the suite, the same in every program: **every visible text goes
 through ``tr()``, and every text that does has its translation.**
@@ -32,7 +32,7 @@ A program's test reads, for example::
 
 Pure Python and the standard library: nothing here imports Qt.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

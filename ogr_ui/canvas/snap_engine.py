@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Snap / Ortho / OSnap engine for the 2D canvas (v0.1.3).
 
@@ -31,7 +31,7 @@ interior points becoming vertices to snap to. The engine imports nothing
 of the core, and the points it returns are :class:`SnapPoint`. Anything
 with ``x`` and ``y`` is accepted where it reads a point.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

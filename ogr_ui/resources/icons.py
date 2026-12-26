@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Icon factory — single point of contact for all icons in the GUI.
 
@@ -22,7 +22,7 @@ icon fonts, only this file needs to change. A program adds the keys of
 its own with :func:`register`; a key the suite already has keeps its icon,
 so the same action looks the same in every program.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

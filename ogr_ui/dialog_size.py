@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 How big a dialog opens, and the pieces that keep its text whole.
 
@@ -32,7 +32,7 @@ is first shown: it opens whole and cannot be made smaller than that;
 afterwards what appears takes room inside, and what no longer fits
 scrolls, with the reason and the buttons outside, always in view.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

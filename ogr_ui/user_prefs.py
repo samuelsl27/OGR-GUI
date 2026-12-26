@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.289 (D290) — the application preferences that outlive a session: the
 language and the theme.
@@ -26,7 +26,7 @@ module (``"OGR Slip2D"``, and ``ogr-slip2d.ini`` under the test folder).
 Here each program makes its own :class:`Preferences` with its name, so two
 programs of the suite never read each other's choices.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

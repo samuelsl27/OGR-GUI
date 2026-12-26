@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Widgets the programs share: the status bar and its label that does not
 widen the window, the colour legend, the number boxes and the number cells of a table."""
 from .legend import ColourScaleLegend, StatusIndicators, ToggleLabel

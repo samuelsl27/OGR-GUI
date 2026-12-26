@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Contour Options dialog — Interpret phase I2.
 
@@ -40,7 +40,7 @@ the one-click range was its factor-of-safety «0 to 6»; both are now the
 program's: ``fields`` is a list of :class:`~ogr_ui.contours.ContourField`
 and ``presets`` of :class:`~ogr_ui.contours.RangePreset`, one button each.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 OGR GUI 0.2.7 — in the X,Y entry a space separates x and y too, and a text
 refused is left chosen whole (spec 014, RF-1 to RF-5).
@@ -24,7 +24,7 @@ a text refused stays chosen whole with the focus, so the next key replaces
 it (RF-5). Every test puts back the language and deletes its window
 (rule 5).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Custom status bar with SNAP / GRID / ORTHO / OSNAP toggles, live
 coordinate readout, and a manual X,Y entry field for typing an exact
@@ -12,7 +12,7 @@ refuses what it cannot read. Since 0.2.0 (spec 006) a point is written
 the point; since 0.2.7 (spec 014) ``x.x x.x`` too, and a text refused is
 left chosen whole.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

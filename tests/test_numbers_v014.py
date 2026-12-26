@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 OGR GUI 0.1.4 — the numbers on screen, always with a decimal point
 (spec 005).
@@ -35,7 +35,7 @@ The invariants:
 Every test puts back the language, Qt's default locale, Python's numeric
 locale and the clipboard (rule 5).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

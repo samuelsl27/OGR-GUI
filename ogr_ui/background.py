@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Long calculations off the window's thread (v0.1.365, D348), and stopped when
 the user cancels them (v0.1.366, D362).
@@ -53,7 +53,7 @@ the program's (``phase_texts``). The results-file writer
 core's ``Project`` results. :func:`wait_for_results_file` stays here: it
 waits for whatever thread the window keeps as ``_results_writer``.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

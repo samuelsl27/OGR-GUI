@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Rule 3 of the suite, as each program will check it: every action can be
 reached from a menu, and a disabled menu entry says why on the status bar.

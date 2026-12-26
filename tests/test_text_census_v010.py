@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.0 — the checks of rule 2 in ``ogr_ui.testing.texts`` find what they
 must, and nothing they must not, on sources of their own.
