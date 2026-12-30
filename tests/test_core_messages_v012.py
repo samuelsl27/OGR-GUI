@@ -10,7 +10,8 @@ Spanish of ``ogr_core.api``; the owner widened it to every coded
 catalogue of the core. It lives in :mod:`ogr_ui.i18n.core_es`, and
 ``tr()`` has it with nothing for the program to do.
 
-The core enters HERE only, from the ``[test]`` extra (v0.2.12); the
+The core enters HERE only, from the ``[test]`` extra (v0.2.38;
+v0.2.12 until 0.2.12 of this package); the
 package itself never imports it (``test_layering_v010``).
 
 The invariants:
@@ -19,13 +20,16 @@ The invariants:
   catalogue found in the core, and a missing one is named with its
   catalogue and its code (RF-1, RF-5). The catalogues are found by walking
   the core, so a new one cannot go unchecked when the tag moves; the
-  twenty of v0.2.12 are asserted, so a broken walk cannot pass in silence;
+  twenty-one of v0.2.38 are asserted, so a broken walk cannot pass in silence;
 * **with nothing to do**: ``tr()`` in Spanish has them, and ``render`` with
   ``translate=tr`` says an error of ``ogr_core.api`` in Spanish (RF-2);
 * **the words are Slip2D's**: every entry of the frozen copy of Slip2D's
   dictionary at ``67faf4f`` is the same here, but those of RF-8 (none, at
   this version) and RF-9, which differ and are named in the changelog
-  (RF-3, RF-8, RF-9);
+  (RF-3, RF-8, RF-9). The templates the core gained up to v0.2.38 have
+  their own frozen copy, of Slip2D at ``fcbbbfc``;
+* **a template the core reworded keeps its old Spanish**, named in
+  ``EARLIER``, and nothing else is left over (RF-10);
 * **the fields are the template's**: name, conversion and format of every
   field, as a multiset (RF-4);
 * **a template with no words has no entry** (RF-6), and **one of a newer
@@ -48,9 +52,9 @@ from pathlib import Path
 
 _ROOT = Path(__file__).resolve().parent.parent
 
-#: The coded catalogues of ``ogr_core`` v0.2.12, as the walk names them
+#: The coded catalogues of ``ogr_core`` v0.2.38, as the walk names them
 #: (the shortest module that holds each one).
-CATALOGUES_0212 = frozenset({
+CATALOGUES = frozenset({
     ("ogr_core.api", "API_MESSAGES"),
     ("ogr_core.messages", "CORE_MESSAGES"),
     ("ogr_core.messages", "NOTE_FRAMES"),
@@ -63,6 +67,7 @@ CATALOGUES_0212 = frozenset({
     ("ogr_core.loads.messages", "SEISMIC_NOTES"),
     ("ogr_core.materials.messages", "CALCULATOR_NOTES"),
     ("ogr_core.materials.messages", "FACTORING_NOTES"),
+    ("ogr_core.materials.messages", "STRENGTH_MESSAGES"),
     ("ogr_core.project.design_messages", "DESIGN_NOTES"),
     ("ogr_core.project.messages", "RULES"),
     ("ogr_core.project.messages", "REFUSALS"),
@@ -99,6 +104,18 @@ RF9: dict = {
 #: ``67faf4f`` (v0.1.492, on the core v0.2.12): the evidence of RF-3, not a
 #: dictionary anything uses. Slip2D's repository is not in the CI.
 _SLIP2D = _ROOT / "tests" / "data" / "slip2d_core_es_67faf4f.json"
+
+#: The same, of the templates the core gained between v0.2.12 and v0.2.38,
+#: at Slip2D's ``fcbbbfc`` (v0.1.633, on the core v0.2.38).
+_SLIP2D_0238 = _ROOT / "tests" / "data" / "slip2d_core_es_fcbbbfc.json"
+
+#: RF-10: templates of an earlier core, reworded since (both in v0.2.35),
+#: whose Spanish stays while a program may pin that core.
+EARLIER: dict = {
+    "A material boundary end does not reach any other boundary, so the "
+    "region will not close.": "dxf.dangling_end",
+    "time step is not constant": "seismic.step_not_constant",
+}
 
 #: Modules of the core that do not import without an optional dependency
 #: of its own; checked to hold no catalogue, so skipping them hides none.
@@ -192,13 +209,14 @@ def _language(code):
 
 # ======================================================================
 class TestTheCataloguesAreFound:
-    def test_the_twenty_of_0212(self):
+    def test_the_twenty_one_of_0238(self):
         import ogr_core
-        assert ogr_core.__version__ == "0.2.12", ogr_core.__version__
+        assert ogr_core.__version__ == "0.2.38", ogr_core.__version__
+        assert len(CATALOGUES) == 21
         found, _ = _catalogues()
-        assert set(found) == CATALOGUES_0212, (
-            sorted(set(found) - CATALOGUES_0212),
-            sorted(CATALOGUES_0212 - set(found)))
+        assert set(found) == CATALOGUES, (
+            sorted(set(found) - CATALOGUES),
+            sorted(CATALOGUES - set(found)))
 
     def test_what_did_not_import_holds_no_catalogue(self):
         import ogr_core
@@ -221,7 +239,7 @@ class TestEveryTemplateIsTranslated:
                 "'No model is open.'") in found
 
     def test_the_singular_is_checked_too(self):
-        """No catalogue of v0.2.12 has a singular form (Slip2D's own
+        """No catalogue of v0.2.38 has a singular form (Slip2D's own
         messages do); one made here shows that it would be checked."""
         from ogr_core.messages import MessageSpec
         made = {("x.made", "NOTES"): {"x.n": MessageSpec(
@@ -233,10 +251,22 @@ class TestEveryTemplateIsTranslated:
                         "One value was left out.": "y"}, made) == []
 
     def test_every_entry_is_a_template_of_the_core(self):
-        """No entry left over from a template the core no longer has."""
+        """No entry left over from a template the core no longer has, but
+        those of RF-10."""
         templates = {t for *_, t in _templates()}
-        extra = sorted(set(_core_es()) - templates)
-        assert extra == [], extra
+        extra = set(_core_es()) - templates
+        assert extra == set(EARLIER), sorted(extra ^ set(EARLIER))
+
+    def test_an_earlier_wording_is_of_a_code_the_core_still_has(self):
+        """What makes it a rewording: the code goes on, with another
+        template, which has its Spanish as well (RF-10)."""
+        now = {code: t for _, _, code, which, t in _templates()
+               if which == "english"}
+        es = _core_es()
+        for old, code in EARLIER.items():
+            assert now[code] != old, code
+            assert es[now[code]] != es[old], code
+            assert fields(es[old]) == fields(old), code
 
     def test_the_spanish_is_not_the_english(self):
         from ogr_ui.i18n.core_es import CORE_ES
@@ -295,6 +325,14 @@ class TestTheWordsAreSlip2Ds:
         es = _core_es()
         differ = sorted(k for k, v in slip2d.items()
                         if es.get(k) != v and k not in RF8 and k not in RF9)
+        assert differ == [], differ
+
+    def test_the_frozen_copy_of_the_new_ones(self):
+        slip2d = json.loads(_SLIP2D_0238.read_text(encoding="utf-8"))
+        before = json.loads(_SLIP2D.read_text(encoding="utf-8"))
+        assert len(slip2d) == 25 and not set(slip2d) & set(before)
+        es = _core_es()
+        differ = sorted(k for k, v in slip2d.items() if es.get(k) != v)
         assert differ == [], differ
 
     def test_those_that_differ_do_and_are_in_the_changelog(self):

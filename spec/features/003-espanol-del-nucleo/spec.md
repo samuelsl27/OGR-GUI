@@ -1,6 +1,7 @@
 # Spec 003 — El español de los mensajes del núcleo
 
-> Estado: hecha (2026-11-27, v0.1.2)
+> Estado: hecha (2026-11-27, v0.1.2). Cambio del 2026-12-30, abajo: el núcleo de los tests, a la v0.2.38
+> (RF-10, v0.2.12)
 
 ## Contexto y objetivo
 
@@ -68,6 +69,9 @@ pocas más. OGR FEM2D (núcleo v0.2.9) no tiene ninguna.
   campos como pide RF-4 (por ejemplo, `«{name}»` donde la plantilla dice `{name!r}`), ENTONCES EL
   SISTEMA dará las palabras de Slip2D con los campos de la plantilla y la nombrará, con la de Slip2D
   al lado, en el changelog de la versión.
+- **RF-10** (no deseado): SI el núcleo cambia el texto de una plantilla y conserva su código, ENTONCES EL
+  SISTEMA conservará también la traducción del texto anterior, nombrada en su test, mientras un
+  programa pueda fijar el núcleo que lo tenía. (Añadido el 2026-12-30.)
 
 ## Requisitos no funcionales
 
@@ -154,6 +158,7 @@ extra `[test]`). Los tests son de `tests/test_core_messages_v012.py` salvo donde
 | RF-7 | `TestANewerCoreStaysInEnglish` | verde |
 | RF-8 | `TestTheWordsAreSlip2Ds.test_those_that_differ_do_and_are_in_the_changelog` (lista vacía: la búsqueda y la lectura a mano no encontraron ninguna; el changelog lo dice) | verde |
 | RF-9 | `TestTheWordsAreSlip2Ds.test_rf9_keeps_slip2ds_words` y `test_those_that_differ_do_and_are_in_the_changelog` | verde |
+| RF-10 | `TestEveryTemplateIsTranslated.test_every_entry_is_a_template_of_the_core` (no sobra ninguna más) y `test_an_earlier_wording_is_of_a_code_the_core_still_has` (del 2026-12-30) | verde |
 
 Las de siempre, en verde: `test_i18n_v010` (con `IDENTICAL` ampliada), `test_layering_v010`,
 `test_license_v010`, `test_no_vendor_names_v010`, `test_version_v010` (0.1.2.dev0 con
@@ -170,3 +175,31 @@ casos, 806 en verde. `test_the_installed_one` falla como tiene que fallar (compa
 instalado, v0.1.0, con este árbol). `test_gui_interpret_v0015.py::TestD15::test_case_005` es un test
 de tiempos de FEM2D: falla también solo y **con su propio `ogr_ui` v0.1.0** (2,74 s contra un límite
 de 2 s). No es de este cambio, y FEM2D tenía trabajo sin publicar en su árbol al correrla.
+
+## Cambio del 2026-12-30: el núcleo de los tests, a la v0.2.38 (RF-10)
+
+**Qué se encontró.** Con NumPy 2.6.0 (2026-12-28), la suite de este repositorio falla en 6 de 881 casos
+(Windows, Python 3.14): `'_FakePytest' object has no attribute 'mark'`. Al importar `numpy.testing`, y
+SciPy lo importa, NumPy busca `pytest.mark`, y el `pytest` simulado del runner no lo tenía hasta el núcleo
+v0.2.37. El extra `[test]` seguía en la v0.2.12. La última corrida de la CI (2026-12-26) es anterior a ese
+NumPy, así que la siguiente habría salido en rojo. Con `numpy<2.6`, 881 de 881.
+
+Entre la v0.2.12 y la v0.2.38 el núcleo tiene un catálogo más (`STRENGTH_MESSAGES`, el 21), 25 plantillas
+sin español aquí y dos que cambiaron de texto en la v0.2.35 con el mismo código, `dxf.dangling_end` y
+`seismic.step_not_constant`.
+
+**Qué cambia.**
+
+- El extra `[test]` fija `ogr-core` **v0.2.38**, la última etiqueta y la que fija OGR Slip2D.
+- Las 25 plantillas nuevas, con las palabras de Slip2D (RF-3), que las tiene todas: su copia congelada es
+  `tests/data/slip2d_core_es_fcbbbfc.json` (v0.1.633).
+- Las dos de texto cambiado llevan el nuevo y conservan el anterior (RF-10): lo que se instala en un
+  programa no depende del núcleo que fije, y uno anterior a la v0.2.35 perdería el español.
+- Dos traducciones de Slip2D han cambiado desde `67faf4f` y aquí se quedan como estaban: las de los
+  materiales anisótropos guardados con versiones antiguas. Nombran ahora un botón de Slip2D («Adoptar esta
+  forma») que la plantilla inglesa no nombra y que otro programa no tiene.
+
+**Compatible**: ningún programa tiene que cambiar nada. El paquete sigue sin depender del núcleo.
+
+**Validación** (2026-12-30, rama `dev/003-nucleo-0.2.38`, Windows, Python 3.14, NumPy 2.6.0, `ogr_core`
+0.2.38): la suite entera, sin filtrar y sin fugas, **883 casos y 883 en verde**, en serie y con `--jobs 4`.

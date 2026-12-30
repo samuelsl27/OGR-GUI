@@ -9,10 +9,11 @@ says it with the program's ``tr()``. The templates are the same in every
 program, so their Spanish lives here, once, and :func:`ogr_ui.i18n.tr`
 has it from the start.
 
-Every template of the coded catalogues of ``ogr_core`` v0.2.12 (the tag
-of the ``[test]`` extra), the singular forms included, grouped by
-catalogue, with the code of each entry in a comment. Written once from
-two sources, and edited by hand from then on:
+Every template of the coded catalogues of ``ogr_core`` v0.2.38 (the tag
+of the ``[test]`` extra; v0.2.12 until 0.2.12 of this package), the
+singular forms included, grouped by catalogue, with the code of each
+entry in a comment. Written once from two sources, and edited by hand
+from then on:
 
 * OGR Slip2D's dictionary (``ogr_gui/i18n/__init__.py`` at ``67faf4f``,
   v0.1.492, on the core v0.2.12): the same words, entry by entry (RF-3).
@@ -22,6 +23,11 @@ two sources, and edited by hand from then on:
 * the entries Slip2D does not have (``ogr_core.api`` and the mesher's
   ``REFINE_MESSAGES``), written for 0.1.2 in Slip2D's terms and marked
   "new in 0.1.2".
+
+The templates the core gained between the two tags are marked "core
+v0.2.38", with the words of OGR Slip2D at ``fcbbbfc`` (v0.1.633, on the
+core v0.2.38). The two that it reworded keep their old entry too, marked
+"before core v0.2.35": a program may still pin an earlier core (RF-10).
 
 A template with no words (only fields and signs, such as
 ``{first}; {second}``) has no entry: it reads the same in every language.
@@ -285,7 +291,10 @@ CORE_ES: dict[str, str] = {
     # dxf.external_multiple
     '{count} external boundaries were found; the largest will be used and the rest ignored.':
         'Se han encontrado {count} contornos exteriores; se usará el mayor y se ignorará el resto.',
-    # dxf.dangling_end
+    # dxf.dangling_end; core v0.2.38
+    'A material boundary end does not reach any other boundary: if it is inside the model, it will be extended in a straight line to the external boundary.':
+        'Un extremo de un contorno de material no llega a ningún otro contorno: si está dentro del modelo, se prolongará en línea recta hasta el contorno exterior.',
+    # dxf.dangling_end; before core v0.2.35 (RF-10)
     'A material boundary end does not reach any other boundary, so the region will not close.':
         'Un extremo de un contorno de material no llega a ningún otro contorno, así que la región no se cerrará.',
     # dxf.regions
@@ -567,7 +576,13 @@ CORE_ES: dict[str, str] = {
     # seismic.time_not_increasing
     'non-increasing time column':
         'la columna de tiempo no es creciente',
-    # seismic.step_not_constant
+    # seismic.step_not_constant; core v0.2.38
+    'The time step is not constant: resampled every {step:g} s by linear interpolation ({read} samples read, {made} made, {duration:g} s).':
+        'El paso de tiempo no es constante: el registro se ha remuestreado cada {step:g} s por interpolación lineal ({read} muestras leídas, {made} generadas, {duration:g} s).',
+    # seismic.no_common_step; core v0.2.38
+    'no reasonable common time step: every {step:g} s it would take {made} samples, and the limit is {limit}':
+        'no hay un paso de tiempo común razonable: cada {step:g} s harían falta {made} muestras, y el límite es {limit}',
+    # seismic.step_not_constant; before core v0.2.35 (RF-10)
     'time step is not constant':
         'el paso de tiempo no es constante',
     # seismic.needs_interval
@@ -609,6 +624,12 @@ CORE_ES: dict[str, str] = {
     # factoring.snowden_note.rock_mass
     'rock mass: {note}':
         'macizo rocoso: {note}',
+    # ==================================================================
+    # ogr_core.materials.messages.STRENGTH_MESSAGES
+    # ==================================================================
+    # strength.unreadable; core v0.2.38
+    "The strength of material '{material}' ({model}) cannot be read at an effective normal stress of {sigma_n:.6g} kPa: its model gives a shear strength of {tau}.":
+        'No se puede leer la resistencia del material «{material}» ({model}) a una tensión normal efectiva de {sigma_n:.6g} kPa: su modelo da una resistencia al corte de {tau}.',
     # ==================================================================
     # ogr_core.project.design_messages.DESIGN_NOTES
     # ==================================================================
@@ -669,6 +690,33 @@ CORE_ES: dict[str, str] = {
     # rule.optimize_technique_unknown
     'Unknown optimisation technique {value!r}: it has to be one of {allowed}.':
         'Técnica de optimización desconocida {value!r}: tiene que ser una de {allowed}.',
+    # rule.optimize_tolerance_not_positive; core v0.2.38
+    'The Optimize Surfaces tolerance must be a positive number, got {value}.':
+        'La tolerancia de Optimizar superficies tiene que ser un número positivo; vale {value}.',
+    # rule.min_lambda_below_floor; core v0.2.38
+    'The minimum λ must be a finite number of at least {floor:g}, the lowest λ the interslice-force search of Spencer and GLE can reach (a lower value would change nothing); got {value}.':
+        'El λ mínimo tiene que ser un número finito no menor que {floor:g}, el λ más bajo que alcanza la búsqueda de la fuerza entre dovelas de Spencer y GLE (un valor menor no cambiaría nada); vale {value}.',
+    # rule.pso_max_minima_invalid; core v0.2.38
+    'The maximum number of minima the Particle Swarm reports must be a whole number of at least 1, got {value}.':
+        'El número máximo de mínimos que da el enjambre de partículas tiene que ser un número entero no menor que 1; vale {value}.',
+    # rule.pso_max_minima_fos_invalid; core v0.2.38
+    'The factor of safety below which the Particle Swarm reports a minimum must be a finite number above 0, got {value}.':
+        'El factor de seguridad por debajo del cual el enjambre de partículas da un mínimo tiene que ser un número finito mayor que 0; vale {value}.',
+    # rule.tension_crack_height_invalid; core v0.2.38
+    "The height of the water in the tension crack, measured from the crack's boundary, must be a finite number of at least 0, got {value}.":
+        'La altura del agua en la grieta de tracción, medida desde su contorno, tiene que ser un número finito no menor que 0; vale {value}.',
+    # rule.corps1_interslice_angle_invalid; core v0.2.38
+    'The interslice force angle of Corps of Engineers #1 must be a finite number of degrees above -90 and below 90, or none to use the chord of the surface, got {value}.':
+        'El ángulo de las fuerzas entre dovelas de Corps of Engineers #1 tiene que ser un número finito de grados mayor que -90 y menor que 90, o ninguno para usar la cuerda de la superficie; vale {value}.',
+    # rule.ordinary_pore_force_unknown; core v0.2.38
+    'Unknown form of the pore-water force of the Ordinary method {value!r}: it has to be one of {allowed}.':
+        'Forma desconocida de la fuerza del agua intersticial del método ordinario {value!r}: tiene que ser una de {allowed}.',
+    # rule.support_force_at_head_invalid; core v0.2.38
+    'The force of support {name!r} can be applied in the slice of its head only for an end-anchored support, with true or false; the support is {type_id!r} and got {value}.':
+        'La fuerza del soporte {name!r} solo se puede aplicar en la dovela de su cabeza en un soporte anclado en el extremo, con verdadero o falso; el soporte es {type_id!r} y vale {value}.',
+    # rule.janbu_gps_thrust_ratio_invalid; core v0.2.38
+    "The line of thrust of Janbu's generalized procedure must be a finite fraction of the height of the side above 0 and below 1, got {value}.":
+        'La línea de empujes del procedimiento generalizado de Janbu tiene que estar a una fracción finita de la altura de la cara de la dovela mayor que 0 y menor que 1; vale {value}.',
     # rule.slope_limit_windows_overlap
     'The two sets of Slope Limits overlap ([{a0:g}, {a1:g}] and [{b0:g}, {b1:g}]). With two sets, a Grid Search generates the circles that run from one window to the other, a rule measured on separate windows only: on the stretch two windows share it gives every crossing to the window that starts further left, which nothing measured supports, and with a window inside one that starts further left it generates no circle at all. Make the two windows separate, or use a single set.':
         'Los dos juegos de límites del talud se solapan ([{a0:g}, {a1:g}] y [{b0:g}, {b1:g}]). Con dos juegos, una búsqueda por rejilla genera los círculos que van de una ventana a la otra, una regla medida solo con ventanas separadas: en el tramo que comparten dos ventanas da cada corte a la ventana que empieza más a la izquierda, algo que nada medido respalda, y con una ventana dentro de otra que empieza más a la izquierda no genera ningún círculo. Separa las dos ventanas o usa un solo juego.',
@@ -795,6 +843,42 @@ CORE_ES: dict[str, str] = {
     # rule.migration_path_optimize
     'This model carries path_optimize = True, removed in v0.1.104. Path Search used to optimise its best surfaces whether or not anything asked it to, because that field defaulted to True and the interface never showed it. The optimisation is now the Optimize Surfaces checkbox, which is UNTICKED here, so this run does not optimise. Tick it to get the old behaviour.':
         'Este modelo lleva path_optimize = True, retirado en v0.1.104. La búsqueda por caminos optimizaba sus mejores superficies tanto si se le pedía como si no, porque ese campo valía True por defecto y la interfaz nunca lo enseñaba. La optimización es ahora la casilla Optimizar superficies, que aquí está DESMARCADA, así que este cálculo no optimiza. Márcala para volver al comportamiento de antes.',
+    # rule.duplicate_boundary_id; core v0.2.38
+    "The boundaries {boundaries} share the id '{id}': whatever refers to that id (the water surface or the anisotropic surface of a material, a support, a face of Sarma's method) may read either of them.":
+        "Los contornos {boundaries} comparten el id '{id}': lo que se refiera a ese id (la superficie de agua o la superficie anisótropa de un material, un soporte, una cara del método de Sarma) puede leer cualquiera de ellos.",
+    # rule.duplicate_user_surface_id; core v0.2.38
+    "The user surfaces {surfaces} share the id '{id}': whatever refers to that id may read either of them.":
+        "Las superficies de usuario {surfaces} comparten el id '{id}': lo que se refiera a ese id puede leer cualquiera de ellas.",
+    # rule.polyline_id_renewed; core v0.2.38
+    "The boundaries {boundaries} shared the polyline id '{id}'; it was renewed on reading for all but the first. Nothing reads it, so the model is the same.":
+        "Los contornos {boundaries} compartían el id de polilínea '{id}'; al leer se ha renovado en todos menos el primero. Nada lo lee, así que el modelo es el mismo.",
+    # rule.user_circle_label; core v0.2.38
+    'user circle #{n}':
+        'círculo de usuario #{n}',
+    # rule.user_polyline_label; core v0.2.38
+    'user polyline #{n}':
+        'polilínea de usuario #{n}',
+    # rule.stale_water_link; core v0.2.38
+    "The material '{material}' takes its water surface from {boundary}, which its pore-pressure model does not read: assign it a water surface again.":
+        "El material '{material}' toma su superficie de agua de {boundary}, que su modelo de presión intersticial no lee: vuelve a asignarle una superficie de agua.",
+    # rule.stale_anisotropic_link; core v0.2.38
+    "The material '{material}' takes its anisotropic surface from {boundary}, which is not an anisotropic surface: its strength does not read it.":
+        "El material '{material}' toma su superficie anisótropa de {boundary}, que no es una superficie anisótropa: su resistencia no la lee.",
+    # rule.contacts_welded; core v0.2.38
+    'The material boundaries {first} and {second} end {distance:.3f} m apart, within the welding tolerance, and were joined at ({x:.3f}, {y:.3f}): whatever lay between those two ends is not a region of its own. Move them apart, or end them on the same point.':
+        'Los contornos de material {first} y {second} terminan a {distance:.3f} m uno de otro, dentro de la tolerancia de soldadura, y se han unido en ({x:.3f}, {y:.3f}): lo que hubiera entre esos dos extremos no es una región propia. Sepáralos, o haz que terminen en el mismo punto.',
+    # rule.contacts_extended; core v0.2.38
+    'An end of {boundary} is at ({x:.3f}, {y:.3f}), inside the model and on no other boundary: the regions are built with it extended in a straight line to the external boundary, at ({reach_x:.3f}, {reach_y:.3f}). End it on another boundary, or draw it as far as it should go.':
+        'Un extremo de {boundary} está en ({x:.3f}, {y:.3f}), dentro del modelo y sin tocar ningún otro contorno: las regiones se forman prolongándolo en línea recta hasta el contorno exterior, en ({reach_x:.3f}, {reach_y:.3f}). Haz que termine en otro contorno, o dibújalo hasta donde deba llegar.',
+    # rule.contacts_extended_crossing; core v0.2.38
+    'An end of {boundary} is at ({x:.3f}, {y:.3f}), inside the model and on no other boundary: the regions are built with it extended in a straight line to the external boundary, at ({reach_x:.3f}, {reach_y:.3f}), across {crosses}. End it on another boundary, or draw it as far as it should go.':
+        'Un extremo de {boundary} está en ({x:.3f}, {y:.3f}), dentro del modelo y sin tocar ningún otro contorno: las regiones se forman prolongándolo en línea recta hasta el contorno exterior, en ({reach_x:.3f}, {reach_y:.3f}), a través de {crosses}. Haz que termine en otro contorno, o dibújalo hasta donde deba llegar.',
+    # rule.contacts_extended_reentering; core v0.2.38
+    'An end of {boundary} is at ({x:.3f}, {y:.3f}), inside the model and on no other boundary: the regions are built with it extended in a straight line to the external boundary, at ({reach_x:.3f}, {reach_y:.3f}), and beyond it, where the line enters the model again. End it on another boundary, or draw it as far as it should go.':
+        'Un extremo de {boundary} está en ({x:.3f}, {y:.3f}), dentro del modelo y sin tocar ningún otro contorno: las regiones se forman prolongándolo en línea recta hasta el contorno exterior, en ({reach_x:.3f}, {reach_y:.3f}), y más allá, donde la línea vuelve a entrar en el modelo. Haz que termine en otro contorno, o dibújalo hasta donde deba llegar.',
+    # rule.contacts_extended_both; core v0.2.38
+    'An end of {boundary} is at ({x:.3f}, {y:.3f}), inside the model and on no other boundary: the regions are built with it extended in a straight line to the external boundary, at ({reach_x:.3f}, {reach_y:.3f}), and beyond it, where the line enters the model again, across {crosses}. End it on another boundary, or draw it as far as it should go.':
+        'Un extremo de {boundary} está en ({x:.3f}, {y:.3f}), dentro del modelo y sin tocar ningún otro contorno: las regiones se forman prolongándolo en línea recta hasta el contorno exterior, en ({reach_x:.3f}, {reach_y:.3f}), y más allá, donde la línea vuelve a entrar en el modelo, a través de {crosses}. Haz que termine en otro contorno, o dibújalo hasta donde deba llegar.',
     # ==================================================================
     # ogr_core.project.messages.STRENGTH_REFUSALS
     # ==================================================================
