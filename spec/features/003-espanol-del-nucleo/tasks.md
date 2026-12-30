@@ -40,3 +40,12 @@ suite entera en verde. Una tarea cada vez.
   - Hecho cuando: cada RF tiene su test en verde en la tabla «Validación» de la spec, la lista de
     diseño de la spec está marcada, la suite entera pasa sin filtrar y sin fugas en serie y con
     `--jobs 4`, y la CI de la PR en verde en Linux, Windows y macOS.
+- [x] **T7** (cambio del 2026-12-30) El extra `[test]` a `ogr-core` v0.2.38; las 25 plantillas nuevas, con
+  las palabras de Slip2D en `fcbbbfc` y su copia congelada; las dos de texto cambiado, con las dos
+  traducciones — RF-1, RF-3, RF-4, RF-5, RF-10
+  - Hecho cuando: `tests/test_core_messages_v012.py` y la suite entera, en verde con NumPy 2.6.0.
+- [x] **T8** (cambio del 2026-12-30) `docs/changelog/PENDIENTE_v0.2.12.md`, `roadmap.md` y la validación del
+  cambio en la spec — RF-10
+  - Hecho cuando: los tres dicen lo mismo.
+  - Nota: la versión pasa a `0.2.12.dev0`. El changelog se renombra a `CHANGELOG_v0.2.12.md` en el commit
+    de la versión.
