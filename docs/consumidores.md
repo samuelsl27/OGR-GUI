@@ -13,7 +13,7 @@ más que para su runner de tests, que entra por el extra `[test]`.
 | Programa | Repositorio | `ogr-gui` que fija | Desde | Suite entera |
 |---|---|---|---|---|
 | OGR FEM2D | `samuelsl27/OGR-FEM2D` | `v0.2.0` | 2026-11-28 (`7f44ad4`; antes, la `v0.1.3` desde el 2026-11-27, `41a6c5d`, y la `v0.1.0` desde el 2026-11-24, `c49831d`) | `python tests/_runner.py` |
-| OGR-CoreBlock | `samuelsl27/OGR-CoreBlock` | `v0.2.8`, en su extra `[gui]` | su `v0.1.27` (`16b8097`, 2026-12-23; antes, la `v0.2.7` desde su `v0.1.25`, `9729b63`; la `v0.2.6` desde su `v0.1.22`, `c242135`; la `v0.2.5` desde su `v0.1.19`, `18242e7`; la `v0.2.4` desde su `v0.1.15`, `5c4c8b2`; la `v0.2.3` desde su `v0.1.13`, `47dc172`; la `v0.2.2` desde su `v0.1.9`, `2a47814`, y la `v0.2.1` desde su `v0.1.1`, `76021c7`) | `python tests/_runner.py` |
+| OGR-CoreBlock | `samuelsl27/OGR-CoreBlock` | `v0.2.11`, en su extra `[gui]` | su `v0.1.30` (`8da6bcf`, 2026-12-25; antes, la `v0.2.8` desde su `v0.1.27`, `16b8097`; la `v0.2.7` desde su `v0.1.25`, `9729b63`; la `v0.2.6` desde su `v0.1.22`, `c242135`; la `v0.2.5` desde su `v0.1.19`, `18242e7`; la `v0.2.4` desde su `v0.1.15`, `5c4c8b2`; la `v0.2.3` desde su `v0.1.13`, `47dc172`; la `v0.2.2` desde su `v0.1.9`, `2a47814`, y la `v0.2.1` desde su `v0.1.1`, `76021c7`) | `python tests/_runner.py` |
 
 - **La verdad es el `pyproject.toml` de cada programa**
   (`ogr-gui @ git+https://github.com/samuelsl27/OGR-GUI@vX.Y.Z`). Esta tabla la repite para que se
@@ -30,10 +30,10 @@ más que para su runner de tests, que entra por el extra `[test]`.
   (2026-12-16; su `v0.1.14` sigue en ella), a la `v0.2.4` con su `v0.1.15`, a la `v0.2.5` con su `v0.1.19`
   (2026-12-19; sus `v0.1.20` y `v0.1.21` siguen en ella), a la `v0.2.6` con su `v0.1.22` (2026-12-20; sus
   `v0.1.23` y `v0.1.24` siguen en ella), a la `v0.2.7` con su `v0.1.25` (2026-12-22; su `v0.1.26` sigue en
-  ella) y a la `v0.2.8` con su `v0.1.27` (2026-12-23).
-  SupraBlock e InfraBlock la reciben cuando fijen esa etiqueta (comprobado el 2026-12-23 en su `main`:
-  SupraBlock fija la `v0.1.27`, es decir, la `v0.2.8`, desde `3ec718f`;
-  InfraBlock fija la `v0.1.25`, es decir, la `v0.2.7`). La tabla decía la `v0.2.3` hasta el 2026-12-20:
+  ella), a la `v0.2.8` con su `v0.1.27` (2026-12-23) y a la `v0.2.11` con su `v0.1.30` (2026-12-25; sus `v0.1.31` y
+  `v0.1.32` siguen en ella).
+  SupraBlock e InfraBlock la reciben cuando fijen esa etiqueta (comprobado el 2027-01-01 en su copia local de `main`,
+  `4912d19` y `8043979`: los dos fijan la `v0.1.32`, es decir, la `v0.2.11`). La tabla decía la `v0.2.3` hasta el 2026-12-20:
   se corrigió al publicar la 0.2.6.
 - **«Suite entera»** es el comando que el `AGENTS.md` del programa da para publicar, con el Python
   de su `.venv` y desde su carpeta.
@@ -53,7 +53,7 @@ Lo que en OGR Slip2D estaba atado al programa o al núcleo y aquí se recibe:
 | Modo de los *data tips* | `ogr_gui.data_tips.DataTipMode` | `ogr_ui.data_tip_mode.DataTipMode` (los *data tips* siguen en el programa) |
 | Entrada X,Y | solo absolutos con punto decimal; la ayuda habla de la polilínea de Slip2D | desde la 0.1.3, relativos (`@dx, dy`) y polares (`@d<a`), desde el punto que el programa da con `set_point_reference`; lo que no se puede leer se queda con su motivo en la barra. Desde la 0.2.0, `x.x,x.x`: solo la coma separa y el decimal es el punto. Desde la 0.2.7, también `x.x x.x` (sin coma, el espacio separa), y lo rechazado se queda seleccionado |
 | Números en pantalla | f-strings y `QDoubleSpinBox` con la configuración de la máquina | desde la 0.1.4, siempre con punto: `ogr_ui.numbers.format_number` para escribir y `ogr_ui.widgets.NumberBox` para las casillas, en las que la coma no se escribe |
-| Casillas y celdas numéricas | `ogr_gui/widgets/number_box.py` | desde la 0.2.8, las mismas piezas: `NumberBox`, `PreciseNumberBox`, `NumberCellDelegate`, `number_columns`, `keep_value` y `kept_value` en `ogr_ui.widgets`; `ask_number` en `ogr_ui.dialogs.number_prompt` (mismos argumentos y orden; no usa `QInputDialog` ni toca el idioma por defecto); `exact_text` y `read_number` en `ogr_ui.numbers` |
+| Casillas y celdas numéricas | `ogr_gui/widgets/number_box.py` | desde la 0.2.12, también `number_cell` y `cell_number`: con los mismos argumentos que las de Slip2D, y dos más para las unidades; la coma se rechaza en vez de leerse como punto. Desde la 0.2.8, las mismas piezas: `NumberBox`, `PreciseNumberBox`, `NumberCellDelegate`, `number_columns`, `keep_value` y `kept_value` en `ogr_ui.widgets`; `ask_number` en `ogr_ui.dialogs.number_prompt` (mismos argumentos y orden; no usa `QInputDialog` ni toca el idioma por defecto); `exact_text` y `read_number` en `ogr_ui.numbers` |
 | Iconos | solo el catálogo | `register()` para las claves propias; una clave de la suite no se redefine |
 | `tr()` | el diccionario entero del programa | el mecanismo y el español de estas piezas; desde la 0.1.2, también el de las plantillas de los mensajes con código del núcleo, que el programa ya no lleva; el programa añade el suyo con `add_translations()`, que devuelve las claves que cambió |
 | Buscador de órdenes | no lo tiene | desde la 0.2.1, `command_search.install(window)` y su `action` (Ctrl+K) en un menú; `tr_key` en cada acción si se quiere; `ogr_ui.testing.commands` para sus tests |
@@ -89,7 +89,10 @@ Matplotlib), con `ogr_ui` en lugar de `ogr_gui`.
 | Spec 016: la casilla numérica dice por qué rechaza, y lo que muestra es lo que vale | OGR-CoreBlock, OGR SupraBlock y OGR InfraBlock (por el `[gui]` de OGR-CoreBlock), OGR FEM2D; OGR Slip2D, que la pide, al adoptar | Hecha en la 0.2.8; compatible, pero **se nota al teclear**: la coma se avisa, no entra la cifra que se sale del rango o de los decimales, e Intro sobre un número que no vale lo corrige sin aceptar el diálogo. OGR-CoreBlock la fija desde su `v0.1.27` (`16b8097`, 2026-12-23), sin cambios en su código; SupraBlock e InfraBlock la reciben al fijar esa etiqueta (`Block/Promps/2026_12_23_coreblock_avisa_suprablock_e_infrablock_v0.1.27.md`), y SupraBlock cambia dos tests de `test_typed_cells.py` que teclean `-3` en un campo de 0 a 360. OGR FEM2D, cuando suba: el `s` de Hoek-Brown a `PreciseNumberBox` (en `NumberBox`, con máximo 1, `4.54e-5` deja de poderse teclear) y el `getDouble` de Interpretar a `ask_number` (`docs/changelog/CHANGELOG_v0.2.8.md`, §4) |
 | Spec 017: un botón de texto se ve como un botón | OGR InfraBlock, que la pide, y OGR SupraBlock (por el `[gui]` de OGR-CoreBlock); los editores de OGR-CoreBlock | Hecha en la 0.2.9; compatible, **se nota al mirar**: un `QToolButton` con texto fuera de una barra lleva borde. La pide InfraBlock (R01-11; `Block/Promps/_completados/ogr_gui/2026_12_22_infrablock_pide_ogr_gui_y_coreblock_botones_de_texto_y_fila_de_estadistica.md`). OGR-CoreBlock sube su `[gui]`; después InfraBlock quita `gui/text_buttons.py` (`docs/changelog/CHANGELOG_v0.2.9.md`, §4) |
 | Spec 018: el borde de los botones y de los campos se ve | Todos los que tienen una versión de `ogr-gui`: OGR-CoreBlock, OGR SupraBlock, OGR InfraBlock y OGR FEM2D | Hecha en la 0.2.10; compatible, **se nota al mirar en todos los diálogos**: el borde pasa de 1,9:1 a 3,61 (claro) y 4,10 (oscuro), y los del botón por defecto y del foco cambian de color. La pide la propietaria. OGR-CoreBlock sube su `[gui]`; nada que cambiar en ningún programa (`docs/changelog/CHANGELOG_v0.2.10.md`, §4) |
-| Spec 019: más paletas, el intervalo por su tamaño y una tabla de colores propia | OGR SupraBlock, que la pide, y OGR InfraBlock (por el `[gui]` de OGR-CoreBlock); OGR FEM2D al subir | Hecha en la 0.2.11; compatible. Lo pide SupraBlock (R02-28; `Block/Promps/2026_12_24_suprablock_pide_ogr_gui_paletas_e_intervalos.md`). OGR-CoreBlock sube su `[gui]`; FEM2D llama a `apply_interval_size()` donde pone los límites a mano (`docs/changelog/CHANGELOG_v0.2.11.md`, §4) |
+| Spec 019: más paletas, el intervalo por su tamaño y una tabla de colores propia | OGR SupraBlock, que la pide, y OGR InfraBlock (por el `[gui]` de OGR-CoreBlock); OGR FEM2D al subir | Hecha en la 0.2.11; compatible. Lo pide SupraBlock (R02-28; `Block/Promps/2026_12_24_suprablock_pide_ogr_gui_paletas_e_intervalos.md`). OGR-CoreBlock sube su `[gui]`; FEM2D llama a `apply_interval_size()` donde pone los límites a mano (`docs/changelog/CHANGELOG_v0.2.11.md`, §4). OGR-CoreBlock la fija desde su `v0.1.30` |
+| Spec 020: un campo constante, de un color, y solo los modos que se dibujan | Todos los que dibujan contornos; lo avisa OGR Slip2D (D570 y D572) | Hecha en la 0.2.12; compatible. OGR-CoreBlock sube su `[gui]`; OGR SupraBlock y OGR InfraBlock declaran en su `ContourField` los modos que la vista 3D no dibuja (`docs/changelog/CHANGELOG_v0.2.12.md`, §4). OGR FEM2D ajusta su rango por su cuenta y tiene que mirarlo |
+| Spec 021: el motivo de una entrada en gris se lee entero | Todos los que llaman a `disabled_reasons.install`; lo avisa OGR Slip2D (D519) | Hecha en la 0.2.12; compatible, **se nota al dejar el ratón sobre una entrada en gris**. Nada que cambiar en ningún programa |
+| Spec 022: una tabla de números aceptada sin tocarla no cambia ninguno | OGR FEM2D, OGR-CoreBlock, OGR SupraBlock y OGR InfraBlock, que pierden cifras en alguna tabla; lo avisa OGR Slip2D (D559) | Hecha en la 0.2.12; compatible. Cada programa llena esas tablas con `number_cell` y las lee con `cell_number` (`docs/changelog/CHANGELOG_v0.2.12.md`, §2 y §4). OGR FEM2D fija la `v0.2.0` y antes tiene que subir |
 
 ## Pendiente de OGR Slip2D, para cuando lo adopte
 
@@ -146,13 +149,30 @@ escribirlos al adoptarlo. Se anotan al recibirlos; se tachan cuando Slip2D fije 
   `add_translations()`. Tampoco iría allí la fila «Critical surface» del informe si OGR-Core la
   saca: es un `T("...")` del informe, no un mensaje con código.
 - **Slip2D 0.1.592 a 0.1.597, la casilla numérica (D507, D511).** Traída con la spec 016 (0.2.8), con tres
-  diferencias que Slip2D puede querer en la suya mientras no adopte esta (medidas el 2026-12-23 en su 0.1.597):
-  - los decimales se comparan con una tolerancia de `1e-12 · |valor|`: con 3 decimales, `123456789.0001` entra, se ve
-    `123456789.000` y vale lo escrito. Aquí la comparación es exacta;
-  - el signo se mira en el valor, y `-0` vale 0: en una casilla de rango negativo (de −0.5 a −0.01), al teclear
-    `-0.02` se rechazan los ceros y queda `-.2`, que vale −0.2. Aquí el signo es el escrito;
+  diferencias que Slip2D podía querer en la suya mientras no adoptara esta (medidas el 2026-12-23 en su 0.1.597). Las dos
+  primeras las arregló en su 0.1.599 (`2a62fb84`; leído el 2027-01-01):
+  - ~~los decimales se comparan con una tolerancia de `1e-12 · |valor|`: con 3 decimales, `123456789.0001` entra, se ve
+    `123456789.000` y vale lo escrito. Aquí la comparación es exacta~~;
+  - ~~el signo se mira en el valor, y `-0` vale 0: en una casilla de rango negativo (de −0.5 a −0.01), al teclear
+    `-0.02` se rechazan los ceros y queda `-.2`, que vale −0.2. Aquí el signo es el escrito~~;
   - `4.54e-5` en una `NumberBox` de 0 a 1 deja escrito `.54e-` y vale 0.54. Es así en las dos: esos campos van en
     `PreciseNumberBox`.
+- **Slip2D 0.1.598 a 0.1.653, su traspaso del 2027-01-01.** Entraron en la 0.2.12 el campo constante (D570), los modos que no se
+  dibujan (D572), el motivo entero (D519) y las celdas (D559): specs 020 a 022. Al adoptarlo, `has_iso_lines` y
+  `no_iso_lines_reason` son el `modes_not_drawn` del `ContourField` del factor. El resto no entra hoy:
+  - **`clear_layout`** (0.1.614, D523; `50faf682`): vacía un *layout* escondiendo cada widget antes de borrarlo. Mirados los
+    `deleteLater` de OGR FEM2D, OGR-CoreBlock, OGR SupraBlock y OGR InfraBlock, no se ha visto ninguno que rehaga editores antes de enseñar el
+    diálogo. Si uno lo necesita, entra.
+  - **La leyenda en una esquina** (0.1.625, su spec 012, RF-12; `b7fb77e1`): `stick_to(view, corner, inset)` y `leave_view()`.
+    Hoy solo OGR InfraBlock coloca una sobre su vista, con código suyo, y nadie lo pide.
+  - **Gráficas** (0.1.625, su spec 012, RF-7 a RF-9; `1a5be460`): el `mark` de `show_xy_chart` y `show_value_chart`. Ningún
+    programa llama hoy a `show_xy_chart`: OGR FEM2D tiene sus gráficas y de aquí usa `keep_chart`.
+  - **Los datos de usuario del agua** (0.1.650 y 0.1.651, D573; `f17e79a0` y `dae5e160`): `user_field`, `USER_FIELD` y
+    `UserFieldError`, de Slip2D. Evalúan con `eval` lo que el usuario teclea en la sesión: si algún día se traen, **no pueden
+    leer una expresión de un archivo** sin cambiar antes el evaluador, porque quitar las funciones incorporadas no lo hace
+    seguro. Al adoptar, es un `ContourField` más, con la expresión por nombre, y ese nombre no se traduce.
+  - **`background`** (0.1.636, D560; `87c33624`): el archivo de resultados se escribe desde `ogr_api`. De Slip2D.
+  - **`user_prefs`** (0.1.623, D529; `6f5491ac`): quién firma los proyectos nuevos. De Slip2D.
 - **El censo de términos retirados de Slip2D** (`\bFoS\b` sobre los valores en castellano) tomó el
   campo `{fos:.4f}` por el término. Aquí no hay censo de términos; los que miran letras en un
   texto quitan antes los campos (`ogr_ui.testing.texts._letters` y `wordless` de

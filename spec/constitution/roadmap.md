@@ -26,10 +26,13 @@
 | [017 — Un botón de texto se ve como un botón](../features/017-borde-de-los-botones-de-texto/spec.md) | 0.2.9 (2026-12-23) | Un `QToolButton` con texto fuera de una barra de herramientas lleva un borde a 3:1 o más en los dos temas y en todos sus estados, sin que el programa llame a nada; papel nuevo `button_border`. Lo pide OGR InfraBlock (R01-11) |
 | [018 — El borde de los botones y de los campos se ve](../features/018-borde-de-botones-y-campos/spec.md) | 0.2.10 (2026-12-23) | El borde de un `QPushButton` y de un campo pasa de 1,9:1 a 3,61 y 4,10; el del botón por defecto y el del foco, en colores que se distinguen de él. Papeles `field_border` y `focus_border`. La pide la propietaria |
 | [019 — Más paletas, el intervalo por su tamaño y una tabla de colores propia](../features/019-paletas-intervalo-y-tabla-propia/spec.md) | 0.2.11 (2026-12-25) | Turbo, Magma, Plasma, Cividis y Batlow; `interval_size`; la tabla propia, editada en el diálogo de contornos. Lo pide OGR SupraBlock (R02-28). |
+| [020 — Un campo constante, de un color; y solo los modos que se dibujan](../features/020-campo-constante-y-modos-que-se-dibujan/spec.md) | 0.2.12 (2027-01-01) | `fit_to` no ajusta la escala al ruido de redondeo; `ContourField.modes_not_drawn`: los modos que un programa no dibuja salen en gris con su motivo. Lo avisa OGR Slip2D (D570, D572) |
+| [021 — El motivo de una entrada en gris se lee entero](../features/021-motivo-entero-junto-a-la-entrada/spec.md) | 0.2.12 (2027-01-01) | Una ayuda junto a la entrada, al dejar el ratón sobre ella, con cualquier ancho de ventana. Lo avisa OGR Slip2D (D519) |
+| [022 — Una tabla de números aceptada sin tocarla no cambia ninguno](../features/022-celdas-que-guardan-su-numero/spec.md) | 0.2.12 (2027-01-01) | `number_cell` y `cell_number`: la celda enseña un texto y guarda el número entero, también en otra unidad, y se abre con él. Lo avisa OGR Slip2D (D559) |
 
 ## En curso
 
-Nada. La spec 019, del 2026-12-25, está hecha.
+Nada. Las specs 020 a 022, del 2027-01-01, están hechas.
 
 ## Pendiente de decidir
 

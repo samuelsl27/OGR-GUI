@@ -46,6 +46,7 @@ from __future__ import annotations
 
 import math
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import Enum
 from numbers import Real
@@ -371,6 +372,11 @@ class ContourSettings:
 
         With an ``interval_size`` the number of bands is worked out again
         and the maximum goes up to the end of the last one (0.2.11).
+
+        Values that differ in 1e-9 of their size or less are one value with
+        the round-off of the calculation, and have one colour (0.2.12, spec
+        020): fitted to that noise, a constant field filled the palette.
+        Noise around zero cannot be told from a small field, and is not.
         """
         vals = sorted(v for v in values if math.isfinite(v))
         if not vals:
@@ -378,7 +384,7 @@ class ContourSettings:
         lo = vals[0]
         k = min(len(vals) - 1, int(round(percentile * (len(vals) - 1))))
         hi = vals[k]
-        if hi <= lo:
+        if hi - lo <= 1e-9 * max(abs(lo), abs(hi)):
             hi = lo + max(abs(lo) * 0.1, 1.0)
         self.vmin, self.vmax = float(lo), float(hi)
         self.apply_interval_size()
@@ -449,12 +455,19 @@ class ContourField:
     program that fits the range itself when it draws passes the same one
     to :meth:`ContourSettings.fit_to`, or the drawing and the dialog
     disagree. A wrong one is refused here, where it is declared, not when
-    the dialog opens."""
+    the dialog opens.
+
+    ``modes_not_drawn`` (0.2.12, spec 020) is each :class:`ContourMode` the
+    program does not draw for this field, with the reason: English, shown
+    through ``tr()``. The dialog offers them disabled, saying it. The mode
+    the field starts from cannot be one of them."""
 
     key: str
     label: str
     start: "ContourSettings | None" = None
     fit_percentile: float = 0.98
+    modes_not_drawn: "Mapping[ContourMode, str] | None" = field(
+        default=None, hash=False)
 
     def __post_init__(self) -> None:
         p = self.fit_percentile
@@ -464,6 +477,18 @@ class ContourField:
             raise ValueError(
                 f"the fit percentile of the field {self.key!r} must be a "
                 f"number in (0, 1], not {p!r}")
+        modes = dict(self.modes_not_drawn or {})
+        for mode, reason in modes.items():
+            if not isinstance(mode, ContourMode):
+                raise ValueError(f"the field {self.key!r} does not draw "
+                                 f"{mode!r}, which is not a ContourMode")
+            if not isinstance(reason, str) or not reason.strip():
+                raise ValueError(f"the field {self.key!r} does not draw "
+                                 f"{mode} and does not say why")
+        if modes and self.defaults().mode in modes:
+            raise ValueError(f"the field {self.key!r} starts from "
+                             f"{self.defaults().mode}, which it does not draw")
+        object.__setattr__(self, "modes_not_drawn", modes)
 
     def defaults(self) -> ContourSettings:
         if self.start is None:
