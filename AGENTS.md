@@ -84,12 +84,12 @@ py -3.14 -m venv .venv                                  # Windows; en otro siste
 | `ogr_ui/resources/icons.py` | ~90 claves semánticas sobre Font Awesome 6; `register()` para las de cada programa |
 | `ogr_ui/i18n/` | `tr()` y su mecanismo; `es.py`, el español de los textos de este paquete y nada más |
 | `ogr_ui/canvas/snap_engine.py` | SNAP, ORTHO y OSNAP, con tolerancias en píxeles, sobre `SnapShape` |
-| `ogr_ui/widgets/` | La barra de estado con sus palancas y la entrada X,Y; el rótulo de la barra que no ensancha la ventana (`StatusLabel`); la leyenda de color; las casillas numéricas (`NumberBox`, `PreciseNumberBox`), las celdas de números de una tabla (`number_columns`) y el valor que nadie ha tocado (`keep_value`) |
+| `ogr_ui/widgets/` | La barra de estado con sus palancas y la entrada X,Y; el rótulo de la barra que no ensancha la ventana (`StatusLabel`); la leyenda de color; las casillas numéricas (`NumberBox`, `PreciseNumberBox`), las celdas de números de una tabla (`number_columns`) y el valor que nadie ha tocado (`keep_value`; en una celda, `number_cell` y `cell_number`) |
 | `ogr_ui/contours.py`, `palette_tables.py` | Paletas (las de otros autores, con su licencia en `LICENSE-PALETTES.txt`), niveles por número o por tamaño, tabla propia y rango, sin Qt; `ContourField` y `RangePreset` los da cada programa |
 | `ogr_ui/dialogs/` | Enganche, contornos, preferencias y progreso; pedir un número suelto (`number_prompt.ask_number`) |
 | `ogr_ui/background.py` | Tareas en un hilo, cancelables |
 | `ogr_ui/user_prefs.py` | `Preferences(programa, archivo)`: idioma y tema guardados |
-| `ogr_ui/disabled_reasons.py` | El motivo de una entrada deshabilitada, en la barra de estado |
+| `ogr_ui/disabled_reasons.py` | El motivo de una entrada deshabilitada, en la barra de estado y, entero, junto a ella |
 | `ogr_ui/command_search.py` | El buscador de órdenes (Ctrl+K) sobre la barra de menús real de una ventana; las palabras de búsqueda de una acción (`search_words`) |
 | `ogr_ui/dialog_size.py`, `button_floor.py`, `wheel_guard.py`, `gc_guard.py` | Las guardas; en `dialog_size`, también `hold_buttons` y `SteadyScrollArea`: un diálogo que no cambia de tamaño cuando cambia su contenido |
 | `ogr_ui/columns.py` | Columnas de tabla que se leen enteras (`fit_columns`, la cabecera en dos líneas, `open_at_table_size`, `fit_list`) |

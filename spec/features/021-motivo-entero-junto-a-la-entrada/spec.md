@@ -1,6 +1,6 @@
 # Spec 021 — El motivo de una entrada en gris se lee entero
 
-> Estado: aprobada (2027-01-01)
+> Estado: hecha (2027-01-01, v0.2.12)
 
 ## Contexto y objetivo
 
@@ -55,3 +55,27 @@ Compatible: va en la **0.2.12**. Nada que cambiar en ninguno. Se nota al dejar e
 ## Dudas abiertas
 
 Ninguna.
+
+## Validación
+
+2027-01-01, en la rama `dev/020-022-traspaso-slip2d`. Suite entera sin filtrar, con `--jobs 4`: 914 de 914, sin fugas. Los
+tests son de `tests/test_reason_tooltip_v0212.py`, clase `TestTheWholeReason`.
+
+| RF | Test que lo cubre | Resultado |
+|---|---|---|
+| RF-1 | `test_it_is_beside_the_entry_where_the_bar_cuts_it`, a 500 y a 1366 px, también en un submenú | verde |
+| RF-2 | `test_its_signs_are_not_read_as_markup` y el de RF-1, que compara el texto entero | verde |
+| RF-3 | `test_other_entries_show_nothing_new` | verde, también en la 0.2.11 |
+| RF-4 | `test_the_bar_goes_on_saying_it` | verde, también en la 0.2.11 |
+
+Contra la 0.2.11 fallan dos de los cuatro; los otros dos vigilan lo que no cambia.
+
+Lista de diseño:
+
+- [x] No importa el núcleo ni ningún programa.
+- [x] Sus textos: ninguno nuevo.
+- [x] Sus colores, los de la ayuda de Qt con el tema; una ayuda igual, mirada en los dos temas (spec 020).
+- [x] Probada sin pantalla, sin `exec()` y sin dejar estado.
+- [x] Lo que no cabe se corta con «…» y se puede leer entero.
+
+Las suites de los programas contra este árbol, en `docs/changelog/CHANGELOG_v0.2.12.md`, §5.

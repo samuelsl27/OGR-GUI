@@ -1,6 +1,6 @@
 # Spec 022 — Una tabla de números aceptada sin tocarla no cambia ninguno
 
-> Estado: aprobada (2027-01-01)
+> Estado: hecha (2027-01-01, v0.2.12)
 
 ## Contexto y objetivo
 
@@ -77,3 +77,30 @@ cuatro de arriba. OGR FEM2D fija la `v0.2.0`, así que antes tiene que subir.
 ## Dudas abiertas
 
 Ninguna.
+
+## Validación
+
+2027-01-01, en la rama `dev/020-022-traspaso-slip2d`. Suite entera sin filtrar, con `--jobs 4`: 914 de 914, sin fugas. Los
+tests son de `tests/test_number_cells_v0212.py`.
+
+| RF | Test que lo cubre | Resultado |
+|---|---|---|
+| RF-1 | `TestTheCell.test_untouched_it_gives_its_number_back`, `test_writing_in_one_changes_that_one`, `test_moved_to_another_row_it_keeps_its_number` | verde |
+| RF-2 | `TestTheCell.test_what_the_user_writes_is_the_users`, `test_in_a_real_view` | verde |
+| RF-3 | `TestTheCell.test_a_text_the_program_sets_counts` | verde |
+| RF-4 | `TestTheCell.test_it_opens_with_its_whole_number_and_left_alone_it_stays`, `test_in_a_real_view` | verde |
+| RF-5 | `TestAnotherUnit`, los dos | verde |
+| RF-6 | `TestWithoutANumber`, los dos | verde |
+| RF-7 | `TestWhatDoesNotChange`, los dos | verde |
+
+Las funciones son nuevas: contra la 0.2.11 fallan los 13 porque no existen.
+
+Lista de diseño:
+
+- [x] No importa el núcleo ni ningún programa.
+- [x] Sus textos: ninguno nuevo; la coma se dice como en la spec 016.
+- [x] Sus colores: no aplica.
+- [x] Probada sin pantalla, sin `exec()` y sin dejar estado.
+- [x] Lo que la celda enseña al abrirse es lo que vale.
+
+Las suites de los programas contra este árbol, en `docs/changelog/CHANGELOG_v0.2.12.md`, §5.

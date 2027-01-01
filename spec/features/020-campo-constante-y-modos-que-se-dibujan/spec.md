@@ -1,6 +1,6 @@
 # Spec 020 — Un campo constante, de un color; y solo los modos que se dibujan
 
-> Estado: aprobada (2027-01-01)
+> Estado: hecha (2027-01-01, v0.2.12)
 
 ## Contexto y objetivo
 
@@ -82,3 +82,31 @@ Compatible: va en la **0.2.12**.
 ## Dudas abiertas
 
 Ninguna.
+
+## Validación
+
+2027-01-01, en la rama `dev/020-022-traspaso-slip2d`. Suite entera sin filtrar, con `--jobs 4`: 914 de 914, sin fugas. Los
+tests son de `tests/test_constant_field_v0212.py` y `tests/test_contour_modes_v0212.py`.
+
+| RF | Test que lo cubre | Resultado |
+|---|---|---|
+| RF-1 | `TestAConstantField`, los cuatro: signo, tamaño, modo, dirección, percentil y tamaño de intervalo | verde |
+| RF-2 | `TestAFieldThatVaries.test_it_keeps_its_own_ends` | verde, también en la 0.2.11 |
+| RF-3 | `TestWhatAFieldDeclares.test_by_default_it_draws_them_all`, `test_what_it_declares_is_its_own_copy`; `TestTheDialog.test_a_field_that_says_nothing_has_the_five` | verde |
+| RF-4 | `TestWhatAFieldDeclares.test_a_wrong_declaration_is_refused_naming_the_field` | verde |
+| RF-5 | `TestTheDialog.test_what_is_not_drawn_is_disabled_with_its_whole_reason`, `test_the_keyboard_does_not_reach_it`, `test_the_reason_is_translated_by_the_program` | verde |
+| RF-6 | `TestTheDialog.test_a_stored_mode_that_is_not_drawn_goes_to_the_start` | verde |
+| RF-7 | `TestTheDialog.test_the_modes_follow_the_field` | verde |
+
+Contra la 0.2.11 fallan 12 de los 14; los otros dos vigilan lo que no cambia.
+
+Lista de diseño:
+
+- [x] No importa el núcleo ni ningún programa.
+- [x] Sus textos: ninguno nuevo; el motivo lo traduce el programa.
+- [x] Sus colores, los del tema; la lista abierta y la ayuda, miradas en una captura con la plataforma `windows`, en los dos temas.
+- [x] Probada sin pantalla, sin `exec()` y sin dejar estado.
+- [x] Cada control mueve lo que el diálogo devuelve: un modo que no se dibuja ya no se puede elegir.
+- [x] El diálogo no cambia de tamaño: no tiene controles nuevos.
+
+Las suites de los programas contra este árbol, en `docs/changelog/CHANGELOG_v0.2.12.md`, §5.
