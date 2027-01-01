@@ -43,7 +43,8 @@ a maximum of 1), and left like that it becomes the nearest end.
 :class:`PreciseNumberBox` does the same and shows every figure.
 
 :func:`keep_value` and :func:`kept_value` load a number into any spin box
-and get it back to the last bit while nobody edits it.
+and get it back to the last bit while nobody edits it. For the cells of a
+table, :func:`number_cell` and :func:`cell_number` (0.2.12, spec 022).
 
 A box sets a locale of its own (the C one, rejecting group separators)
 and never the application's default one.
@@ -52,6 +53,7 @@ Author: Samuel Sáez López
 """
 from __future__ import annotations
 
+import math
 import re
 import weakref
 
@@ -59,7 +61,7 @@ import shiboken6
 from PySide6.QtCore import QLocale, QPoint, Qt, QTimer, Signal
 from PySide6.QtGui import QValidator
 from PySide6.QtWidgets import (QApplication, QDoubleSpinBox, QLineEdit,
-                               QStyledItemDelegate, QToolTip)
+                               QStyledItemDelegate, QTableWidgetItem, QToolTip)
 
 from ogr_ui.i18n import tr
 from ogr_ui.numbers import NUMBER, exact_text, format_number, read_number
@@ -348,6 +350,57 @@ def kept_value(box):
 # ----------------------------------------------------------------------
 # The cells of a table
 # ----------------------------------------------------------------------
+#: What :func:`number_cell` keeps in a cell: the number stored, the one
+#: shown and the text it was shown with. Far from ``UserRole``, where the
+#: programs keep their own data of a cell.
+_STORED = Qt.ItemDataRole.UserRole + 0x4F4752
+_NUMBER = _STORED + 1
+_TEXT = _STORED + 2
+
+
+def number_cell(stored, text: str, shown=None) -> QTableWidgetItem:
+    """A cell that shows ``text`` and holds the number ``stored``, whole:
+    :func:`keep_value` for a table (0.2.12, spec 022; OGR Slip2D's D559).
+
+    A table shows a number with a few figures and was read back from that
+    text: accepting one with nothing touched moved an elevation of 4171234.5
+    to 4171230. ``shown`` is for a table in another unit than the one stored:
+    the number ``text`` writes, which the cell opens with. ``ValueError`` if
+    a number is not finite: a cell with none is a ``QTableWidgetItem("")``.
+    """
+    stored = float(stored)
+    number = stored if shown is None else float(shown)
+    if not (math.isfinite(stored) and math.isfinite(number)):
+        raise ValueError(f"not a finite number: {stored!r}, {shown!r}")
+    item = QTableWidgetItem(text)
+    item.setData(_TEXT, text)
+    item.setData(_NUMBER, number)
+    item.setData(_STORED, stored)
+    return item
+
+
+def _holds(data) -> bool:
+    """Whether the cell, given its ``data``, still holds the number
+    :func:`number_cell` put in it: nobody has written, and the program has
+    not changed its text."""
+    return (data(_STORED) is not None
+            and data(Qt.ItemDataRole.EditRole) == data(_TEXT))
+
+
+def cell_number(item, convert=None) -> float:
+    """The number of a cell: what :func:`number_cell` stored in it while
+    nobody writes there, and else the one its text says, through ``convert``
+    if given (from the unit shown to the one stored). ``ValueError`` with no
+    cell, an empty one or a text that is not a number with a decimal
+    point."""
+    if item is None:
+        raise ValueError("there is no cell")
+    if _holds(item.data):
+        return item.data(_STORED)
+    number = read_number(item.text())
+    return number if convert is None else convert(number)
+
+
 class _CellValidator(QValidator):
     """The rule of :class:`NumberBox` for the text editor of a cell. An
     empty cell is a finished one: Qt does not take an editor whose text is
@@ -374,12 +427,36 @@ class NumberCellDelegate(QStyledItemDelegate):
     Such a table reads each cell with ``float`` and skips the row that does
     not read: a vertex typed «2,5» vanished without a word. With this
     delegate the comma does not go in, and is said.
+
+    A cell of :func:`number_cell` opens with its whole number, so changing
+    one figure does not lose the ones the table does not show. What the user
+    writes is the user's, also when it is the text that was shown; opened
+    and left, the cell does not change (0.2.12, spec 022).
     """
 
     def createEditor(self, parent, option, index):  # noqa: N802 (Qt API)
         edit = QLineEdit(parent)
         edit.setValidator(_CellValidator(edit))
         return edit
+
+    def setEditorData(self, editor, index) -> None:  # noqa: N802 (Qt API)
+        editor._opened_with = None
+        if not _holds(index.data):
+            super().setEditorData(editor, index)
+            return
+        editor._opened_with = exact_text(index.data(_NUMBER))
+        editor.setText(editor._opened_with)
+
+    def setModelData(self, editor, model, index) -> None:  # noqa: N802
+        if index.data(_STORED) is None:
+            super().setModelData(editor, model, index)
+            return
+        text = editor.text()
+        if not editor.isModified() and text == editor._opened_with:
+            return
+        # the text first: each change reloads the open editor
+        model.setData(index, text, Qt.ItemDataRole.EditRole)
+        model.setData(index, None, _STORED)
 
 
 def number_columns(table, *columns: int) -> None:

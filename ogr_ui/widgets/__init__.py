@@ -4,11 +4,12 @@
 widen the window, the colour legend, the number boxes and the number cells of a table."""
 from .legend import ColourScaleLegend, StatusIndicators, ToggleLabel
 from .number_box import (NumberBox, NumberCellDelegate, PreciseNumberBox,
-                         keep_value, kept_value, number_columns)
+                         cell_number, keep_value, kept_value, number_cell,
+                         number_columns)
 from .status_bar import ElidingStatusBar, OgrStatusBar
 from .status_label import StatusLabel
 
 __all__ = ["ColourScaleLegend", "StatusIndicators", "ToggleLabel",
            "ElidingStatusBar", "OgrStatusBar", "StatusLabel", "NumberBox",
            "PreciseNumberBox", "NumberCellDelegate", "number_columns",
-           "keep_value", "kept_value"]
+           "keep_value", "kept_value", "number_cell", "cell_number"]

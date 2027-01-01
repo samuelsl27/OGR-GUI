@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Samuel Sáez López
 """
-Why a menu entry is disabled, on the status bar of its window.
+Why a menu entry is disabled, on the status bar of its window and beside the
+entry.
 
 v0.1.288 (D289) wrote ``DisabledReasonFilter`` for the main window, and
 v0.1.294 (D289b) gave every disabled entry of its menus a reason. The
@@ -14,8 +15,10 @@ Author: Samuel Sáez López
 """
 from __future__ import annotations
 
+from html import escape
+
 from PySide6.QtCore import QEvent, QObject
-from PySide6.QtWidgets import QMenu
+from PySide6.QtWidgets import QMenu, QToolTip
 
 
 class DisabledReasonFilter(QObject):
@@ -27,6 +30,13 @@ class DisabledReasonFilter(QObject):
     a disabled one (``SH_Menu_AllowActiveAndDisabled`` is 0): the reason a
     groundwater entry is disabled would never be seen. Enabled entries are
     left to Qt.
+
+    OGR GUI 0.2.12 (spec 021; OGR Slip2D's D519) — and whole, in a tooltip
+    beside the entry, once the pointer rests on it: the bar cuts a long
+    reason with «…» on a narrow window, and the message goes away when the
+    pointer leaves the menu to read the bar's own tooltip. Not
+    ``QMenu.setToolTipsVisible``, which would bring out the tooltips of the
+    enabled entries too.
 
     v0.1.328 — it reaches its window as its Qt parent and keeps no Python
     reference to it: the window keeps the filter, and a cycle between the
@@ -43,6 +53,14 @@ class DisabledReasonFilter(QObject):
                 window = self.parent()
                 if window is not None:
                     window.statusBar().showMessage(act.statusTip(), 5000)
+        elif event.type() == QEvent.Type.ToolTip and isinstance(obj, QMenu):
+            act = obj.actionAt(event.pos())
+            if act is not None and not act.isEnabled() and act.statusTip():
+                # as rich text: Qt breaks the lines of no other tooltip
+                QToolTip.showText(event.globalPos(),
+                                  f"<qt>{escape(act.statusTip())}</qt>",
+                                  obj, obj.actionGeometry(act))
+                return True
         return False
 
 
