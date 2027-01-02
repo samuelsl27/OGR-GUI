@@ -185,16 +185,20 @@ class TestWhatItPaints:
         with _over(title="") as (_view, legend):
             legend.set_background(True)
             images = []
+            # the window in a colour and not in a grey: the soft edge of a
+            # black letter on white goes through any grey
+            window = QColor("#205080")
             for ink in ("#000000", "#ffffff", "#ff00ff"):
                 palette = legend.palette()
                 palette.setColor(QPalette.ColorRole.WindowText, QColor(ink))
-                palette.setColor(QPalette.ColorRole.Window, QColor("#202020"))
+                palette.setColor(QPalette.ColorRole.Window, window)
                 legend.setPalette(palette)
                 images.append(legend.paper_image(2.0))
-            assert images[0] == images[1] == images[2]
+            assert images[0] == images[1] == images[2], [
+                sorted(_colours(i) ^ _colours(images[0]))[:9] for i in images]
             shown = _colours(images[0])
-            assert "#ffffffff" in shown and "#ff000000" in shown
-            assert "#ff202020" not in shown
+            assert {"#ffffffff", "#ff000000"} <= shown, sorted(shown)[:9]
+            assert "#ff205080" not in shown, sorted(shown)[:9]
 
     def test_on_paper_it_has_the_pixels_asked_for(self):
         with _over() as (_view, legend):
