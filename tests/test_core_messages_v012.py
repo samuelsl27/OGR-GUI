@@ -25,13 +25,14 @@ The invariants:
   ``translate=tr`` says an error of ``ogr_core.api`` in Spanish (RF-2);
 * **the words are Slip2D's**: every entry of the frozen copy of Slip2D's
   dictionary at ``67faf4f`` is the same here, but those of RF-8 (none, at
-  this version) and RF-9, which differ and are named in the changelog
-  (RF-3, RF-8, RF-9). The templates the core gained up to v0.2.38 have
+  this version), which differ and are named in the changelog (RF-3, RF-8).
+  The templates the core gained up to v0.2.38 have
   their own frozen copy, of Slip2D at ``fcbbbfc``;
 * **a template the core reworded keeps its old Spanish**, named in
   ``EARLIER``, and nothing else is left over (RF-10);
 * **the fields are the template's**: name, conversion and format of every
-  field, as a multiset (RF-4);
+  field, as a multiset (RF-4); only the four of RF-9 write a name as
+  «{name}» where the template says {name!r};
 * **a template with no words has no entry** (RF-6), and **one of a newer
   core stays in English** (RF-7).
 
@@ -86,9 +87,9 @@ CATALOGUES = frozenset({
 #: such word is in its English template too.
 RF8: dict = {}
 
-#: RF-9: Slip2D's translations that do not keep the fields of their
-#: template -- «{name}» where the template says {name!r} -- taken with
-#: Slip2D's words and the template's fields (the owner, 2026-11-27).
+#: RF-9: the translations that write a name as «{name}» where the template
+#: says {name!r}, as Slip2D's do (the owner, 2027-01-02; from 2026-11-27 to
+#: 0.2.12 they kept the template's field, and read 'Clay' in Spanish).
 RF9: dict = {
     "{name!r} used a water surface of the other project; assign one of "
     "this model to it.": "import.water_dropped",
@@ -181,6 +182,11 @@ def fields(template: str) -> collections.Counter:
         (name, conversion, spec)
         for _, name, spec, conversion in string.Formatter().parse(template)
         if name is not None)
+
+
+def unquoted(spanish: str) -> str:
+    """«{name}» as the {name!r} it stands for (RF-9)."""
+    return re.sub(r"«\{(\w+)\}»", r"{\1!r}", spanish)
 
 
 def missing(table: dict, found=None) -> list:
@@ -324,7 +330,7 @@ class TestTheWordsAreSlip2Ds:
         assert len(slip2d) == 237
         es = _core_es()
         differ = sorted(k for k, v in slip2d.items()
-                        if es.get(k) != v and k not in RF8 and k not in RF9)
+                        if es.get(k) != v and k not in RF8)
         assert differ == [], differ
 
     def test_the_frozen_copy_of_the_new_ones(self):
@@ -341,26 +347,29 @@ class TestTheWordsAreSlip2Ds:
         notes = [p for p in (_ROOT / "docs" / "changelog").glob("*0.1.2.md")]
         assert len(notes) == 1, notes
         text = notes[0].read_text(encoding="utf-8")
-        for key, code in {**RF8, **RF9}.items():
+        for key, code in RF8.items():
             assert key in slip2d, code
             assert es[key] != slip2d[key], code
             assert f"`{code}`" in text, code
 
-    def test_rf9_keeps_slip2ds_words(self):
-        """Only the quotes of the field change."""
-        slip2d = json.loads(_SLIP2D.read_text(encoding="utf-8"))
+    def test_rf9_quotes_a_name_as_spanish_does(self):
+        """The four differ from their template only in the quotes, and a
+        name is read between them and not as Python writes it."""
         es = _core_es()
         for key in RF9:
-            ours = re.sub(r"\{(\w+)!r\}", r"«{\1}»", es[key])
-            assert ours == slip2d[key], key
-            assert fields(es[key]) == fields(key), key
+            assert "!r}" not in es[key], key
+            assert fields(es[key]) != fields(key), key
+            assert fields(unquoted(es[key])) == fields(key), key
+            said = es[key].format(name="Arcilla d'Alt", who="B", here="C")
+            assert "«Arcilla d'Alt»" in said and '"' not in said, said
 
 
 class TestTheFieldsAreTheTemplates:
     def test_every_translation(self):
         es = _core_es()
         wrong = [code for _, _, code, _, t in _templates()
-                 if t in es and fields(es[t]) != fields(t)]
+                 if t in es and fields(
+                     unquoted(es[t]) if t in RF9 else es[t]) != fields(t)]
         assert wrong == [], wrong
 
     def test_the_comparison_sees_a_bad_one(self):

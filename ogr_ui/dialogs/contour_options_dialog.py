@@ -37,6 +37,8 @@ Two choices worth stating:
 * **Only the modes the program draws can be chosen** (OGR GUI 0.2.12, spec
   020). The others are shown disabled, with the reason the field gives
   (``ContourField.modes_not_drawn``).
+* **So with the one-click ranges** (OGR GUI 0.2.13, spec 024): the ones that
+  mean nothing for the selected field (``RangePreset.not_for``).
 
 **OGR GUI 0.1.0.** The fields came from Slip2D's ``SCALAR_FIELDS`` and
 the one-click range was its factor-of-safety «0 to 6»; both are now the
@@ -236,11 +238,10 @@ class ContourOptionsDialog(QDialog):
         row = QWidget()
         hb = QVBoxLayout(row)
         hb.setContentsMargins(0, 0, 0, 0)
+        self._presets = tuple(presets)
         self.preset_buttons = []
-        for preset in presets:
+        for preset in self._presets:
             btn = QPushButton(tr(preset.label))
-            if preset.tooltip:
-                btn.setToolTip(tr(preset.tooltip))
             btn.clicked.connect(
                 lambda _=False, pr=preset: self._range_preset(pr))
             hb.addWidget(btn)
@@ -316,6 +317,7 @@ class ContourOptionsDialog(QDialog):
 
         self._auto_help()
         self._gate_modes()
+        self._gate_presets()
         self._on_auto_toggled(self.chk_auto.isChecked())
         self._refresh()
 
@@ -508,6 +510,7 @@ class ContourOptionsDialog(QDialog):
         and the help of the checkbox says what the new one's fit does."""
         self._auto_help()
         self._gate_modes()
+        self._gate_presets()
         self._defaults()
 
     def _gate_modes(self) -> None:
@@ -525,6 +528,16 @@ class ContourOptionsDialog(QDialog):
         if self.cbo_mode.currentData() in field.modes_not_drawn:
             self.cbo_mode.setCurrentIndex(
                 self.cbo_mode.findData(field.defaults().mode))
+
+    def _gate_presets(self) -> None:
+        """The ranges that mean nothing for the selected field, disabled
+        saying why; the others, with their own help (0.2.13, spec 024)."""
+        key = self._field_key()
+        for preset, btn in zip(self._presets, self.preset_buttons):
+            reason = preset.not_for.get(key)
+            btn.setEnabled(reason is None)
+            btn.setToolTip(tr(preset.tooltip) if reason is None
+                           else f"<qt>{escape(tr(reason))}</qt>")
 
     def _auto_help(self) -> None:
         """The help of the automatic-range checkbox, for the selected

@@ -1,7 +1,7 @@
 # Spec 003 — El español de los mensajes del núcleo
 
 > Estado: hecha (2026-11-27, v0.1.2). Cambio del 2026-12-30, abajo: el núcleo de los tests, a la v0.2.38
-> (RF-10, v0.2.12)
+> (RF-10, v0.2.12). Cambio del 2027-01-02, al final: las comillas de cuatro mensajes (RF-9, v0.2.13)
 
 ## Contexto y objetivo
 
@@ -51,9 +51,9 @@ pocas más. OGR FEM2D (núcleo v0.2.9) no tiene ninguna.
 - **RF-2** (ubicuo): EL SISTEMA tendrá esas traducciones sin que el programa haga nada más que usar
   `tr()` de `ogr_ui`, como las de sus piezas.
 - **RF-3** (ubicuo): EL SISTEMA usará, para cada plantilla que OGR Slip2D ya traduce, las mismas
-  palabras que el diccionario de Slip2D, salvo las de RF-8 y las de RF-9.
+  palabras que el diccionario de Slip2D, salvo las de RF-8.
 - **RF-4** (ubicuo): EL SISTEMA conservará en cada traducción los mismos campos (`{nombre}` y su
-  formato) que su plantilla inglesa, ni uno más ni uno menos.
+  formato) que su plantilla inglesa, ni uno más ni uno menos, salvo las de RF-9.
 - **RF-5** (no deseado): SI una plantilla de un catálogo del núcleo de esa etiqueta no tiene su
   traducción, ENTONCES EL SISTEMA fallará un test que la nombra con su catálogo y su código.
 - **RF-6** (no deseado): SI una plantilla no tiene palabras que traducir (solo campos y signos,
@@ -65,10 +65,9 @@ pocas más. OGR FEM2D (núcleo v0.2.9) no tiene ninguna.
 - **RF-8** (no deseado): SI la traducción de Slip2D de una plantilla del núcleo usa palabras de
   equilibrio límite donde la plantilla inglesa es general, ENTONCES EL SISTEMA dará una traducción
   neutra y la nombrará, con la de Slip2D al lado, en el changelog de la versión.
-- **RF-9** (no deseado): SI la traducción de Slip2D de una plantilla del núcleo no conserva sus
-  campos como pide RF-4 (por ejemplo, `«{name}»` donde la plantilla dice `{name!r}`), ENTONCES EL
-  SISTEMA dará las palabras de Slip2D con los campos de la plantilla y la nombrará, con la de Slip2D
-  al lado, en el changelog de la versión.
+- **RF-9** (ubicuo): EL SISTEMA escribirá entre comillas españolas, `«{name}»`, el nombre que cuatro
+  plantillas de `IMPORT_NOTES` dan como `{name!r}`, con las palabras de Slip2D, y un test las nombrará.
+  (Cambiado el 2027-01-02; hasta la 0.2.12 conservaban el campo de la plantilla.)
 - **RF-10** (no deseado): SI el núcleo cambia el texto de una plantilla y conserva su código, ENTONCES EL
   SISTEMA conservará también la traducción del texto anterior, nombrada en su test, mientras un
   programa pueda fijar el núcleo que lo tenía. (Añadido el 2026-12-30.)
@@ -157,7 +156,7 @@ extra `[test]`). Los tests son de `tests/test_core_messages_v012.py` salvo donde
 | RF-6 | `TestAWordlessTemplate` | verde |
 | RF-7 | `TestANewerCoreStaysInEnglish` | verde |
 | RF-8 | `TestTheWordsAreSlip2Ds.test_those_that_differ_do_and_are_in_the_changelog` (lista vacía: la búsqueda y la lectura a mano no encontraron ninguna; el changelog lo dice) | verde |
-| RF-9 | `TestTheWordsAreSlip2Ds.test_rf9_keeps_slip2ds_words` y `test_those_that_differ_do_and_are_in_the_changelog` | verde |
+| RF-9 | `TestTheWordsAreSlip2Ds.test_rf9_quotes_a_name_as_spanish_does` y `test_the_frozen_copy` (del 2027-01-02) | verde |
 | RF-10 | `TestEveryTemplateIsTranslated.test_every_entry_is_a_template_of_the_core` (no sobra ninguna más) y `test_an_earlier_wording_is_of_a_code_the_core_still_has` (del 2026-12-30) | verde |
 
 Las de siempre, en verde: `test_i18n_v010` (con `IDENTICAL` ampliada), `test_layering_v010`,
@@ -203,3 +202,15 @@ sin español aquí y dos que cambiaron de texto en la v0.2.35 con el mismo códi
 
 **Validación** (2026-12-30, rama `dev/003-nucleo-0.2.38`, Windows, Python 3.14, NumPy 2.6.0, `ogr_core`
 0.2.38): la suite entera, sin filtrar y sin fugas, **883 casos y 883 en verde**, en serie y con `--jobs 4`.
+
+## Cambio del 2027-01-02: las comillas de cuatro mensajes (RF-9)
+
+Lo pide la sesión de OGR Slip2D. Cuatro avisos de la importación de propiedades citan el nombre de un material: en
+español salía `'Arcilla'`, como lo escribe Python, y en Slip2D, «Arcilla». La propietaria acepta las cuatro de Slip2D (2027-01-02)
+y cambia con eso su decisión del 2026-11-27.
+
+- Son `import.water_dropped`, `import.anisotropic_dropped`, `import.link_renamed` e `import.link_dropped`.
+- Las otras plantillas que llevan `!r` se quedan: Slip2D las escribe igual que aquí.
+- **Compatible**: cambian las comillas de esos cuatro mensajes en todos los programas que los enseñan.
+
+**Validación** (2027-01-02, rama `dev/024-026-slip2d-pasos-4-y-5`): `tests/test_core_messages_v012.py`, en verde.

@@ -29,10 +29,14 @@
 | [020 — Un campo constante, de un color; y solo los modos que se dibujan](../features/020-campo-constante-y-modos-que-se-dibujan/spec.md) | 0.2.12 (2027-01-01) | `fit_to` no ajusta la escala al ruido de redondeo; `ContourField.modes_not_drawn`: los modos que un programa no dibuja salen en gris con su motivo. Lo avisa OGR Slip2D (D570, D572) |
 | [021 — El motivo de una entrada en gris se lee entero](../features/021-motivo-entero-junto-a-la-entrada/spec.md) | 0.2.12 (2027-01-01) | Una ayuda junto a la entrada, al dejar el ratón sobre ella, con cualquier ancho de ventana. Lo avisa OGR Slip2D (D519) |
 | [022 — Una tabla de números aceptada sin tocarla no cambia ninguno](../features/022-celdas-que-guardan-su-numero/spec.md) | 0.2.12 (2027-01-01) | `number_cell` y `cell_number`: la celda enseña un texto y guarda el número entero, también en otra unidad, y se abre con él. Lo avisa OGR Slip2D (D559) |
+| [024 — Un rango de un clic que no aplica se deshabilita con su motivo](../features/024-rango-de-un-clic-que-no-aplica/spec.md) | 0.2.13 (2027-01-02) | `RangePreset.not_for`: para qué campos no vale un rango, y por qué. Lo pide OGR Slip2D (su spec 014) |
+| [025 — La leyenda sobre una esquina de la vista, y en papel](../features/025-leyenda-en-una-esquina-y-en-papel/spec.md) | 0.2.13 (2027-01-02) | `stick_to`, `leave_view`, el fondo y `paper_image` de `ColourScaleLegend`. Lo pide OGR Slip2D |
+| [026 — Un punto señalado en una gráfica, y un valor por nombre](../features/026-punto-senalado-y-valor-por-nombre/spec.md) | 0.2.13 (2027-01-02) | `mark` de `show_xy_chart` y `show_value_chart`. Lo pide OGR Slip2D |
 
 ## En curso
 
-Nada. Las specs 020 a 022, del 2027-01-01, están hechas.
+Nada. Las specs 024 a 026, del 2027-01-02, están hechas. El número 023 es para el borrador del paquete básico de Qt y la barra de
+menús, que nació como 020 en otra rama (`dev/020-qt-basico-y-barra-de-menus`).
 
 ## Pendiente de decidir
 

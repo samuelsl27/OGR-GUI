@@ -502,10 +502,23 @@ class ContourField:
 class RangePreset:
     """A one-click range of the Contour Options dialog: it sets the bounds
     and the intervals once and turns the automatic range off. ``label`` and
-    ``tooltip`` are English, shown through ``tr()``."""
+    ``tooltip`` are English, shown through ``tr()``.
+
+    ``not_for`` (0.2.13, spec 024) is each field the range means nothing
+    for, by its key, with the reason: English, shown through ``tr()``. With
+    that field selected the dialog offers the range disabled, saying it."""
 
     label: str
     vmin: float
     vmax: float
     intervals: int
     tooltip: str = ""
+    not_for: "Mapping[str, str] | None" = field(default=None, hash=False)
+
+    def __post_init__(self) -> None:
+        fields = dict(self.not_for or {})
+        for key, reason in fields.items():
+            if not isinstance(reason, str) or not reason.strip():
+                raise ValueError(f"the range {self.label!r} is not for the "
+                                 f"field {key!r} and does not say why")
+        object.__setattr__(self, "not_for", fields)
