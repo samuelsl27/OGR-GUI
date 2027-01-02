@@ -17,9 +17,9 @@ from then on:
 
 * OGR Slip2D's dictionary (``ogr_gui/i18n/__init__.py`` at ``67faf4f``,
   v0.1.492, on the core v0.2.12): the same words, entry by entry (RF-3).
-  Four of them keep the fields of their template instead of Slip2D's
-  quotes (RF-9; ``tests/test_core_messages_v012.py`` and the changelog
-  of 0.1.2 name them);
+  Four of them write a name between the Spanish quotes, «{name}», where
+  the template has ``{name!r}`` (RF-9; they kept the template's field
+  until 0.2.13);
 * the entries Slip2D does not have (``ogr_core.api`` and the mesher's
   ``REFINE_MESSAGES``), written for 0.1.2 in Slip2D's terms and marked
   "new in 0.1.2".
@@ -666,18 +666,18 @@ CORE_ES: dict[str, str] = {
     # ==================================================================
     # ogr_core.project.messages.IMPORT_NOTES
     # ==================================================================
-    # import.water_dropped; RF-9: the fields of the template
+    # import.water_dropped; RF-9: «» for !r
     '{name!r} used a water surface of the other project; assign one of this model to it.':
-        '{name!r} usaba una superficie de agua del otro proyecto; asígnale una de este modelo.',
-    # import.anisotropic_dropped; RF-9: the fields of the template
+        '«{name}» usaba una superficie de agua del otro proyecto; asígnale una de este modelo.',
+    # import.anisotropic_dropped; RF-9: «» for !r
     '{name!r} lost its anisotropic surface, which belonged to the other project.':
-        '{name!r} ha perdido su superficie anisótropa, que era del otro proyecto.',
-    # import.link_renamed; RF-9: the fields of the template
+        '«{name}» ha perdido su superficie anisótropa, que era del otro proyecto.',
+    # import.link_renamed; RF-9: «» for !r
     '{name!r}: {who} now takes the strength of {here!r}, the material of that name in this model.':
-        '{name!r}: {who} toma ahora la resistencia de {here!r}, el material de ese nombre en este modelo.',
-    # import.link_dropped; RF-9: the fields of the template
+        '«{name}»: {who} toma ahora la resistencia de «{here}», el material de ese nombre en este modelo.',
+    # import.link_dropped; RF-9: «» for !r
     '{name!r}: {who} linked a material this model cannot link; it keeps the strength it had, unlinked.':
-        '{name!r}: {who} enlazaba un material que este modelo no puede enlazar; conserva la resistencia que tenía, sin enlace.',
+        '«{name}»: {who} enlazaba un material que este modelo no puede enlazar; conserva la resistencia que tenía, sin enlace.',
     # import.max_materials
     '{n} material(s) not imported: the model already has the maximum of {limit}.':
         'Materiales no importados ({n}): el modelo ya tiene el máximo de {limit}.',

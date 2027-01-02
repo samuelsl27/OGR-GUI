@@ -49,3 +49,5 @@ suite entera en verde. Una tarea cada vez.
   - Hecho cuando: los tres dicen lo mismo.
   - Nota: la versión pasa a `0.2.12.dev0`. El changelog se renombra a `CHANGELOG_v0.2.12.md` en el commit
     de la versión.
+- [x] **T9** (cambio del 2027-01-02) Las comillas españolas de las cuatro de RF-9 — RF-4, RF-9
+  - Hecho cuando: `tests/test_core_messages_v012.py` en verde, con las cuatro iguales a las de Slip2D.

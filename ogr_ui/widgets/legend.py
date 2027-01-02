@@ -11,7 +11,9 @@ numeric value. It replaces a hand-written HTML table whose bands were
 hard-coded, and which therefore said the same thing whatever the results
 actually contained. Being generated from the live colour function means
 the legend can never disagree with what is drawn on the canvas: both ask
-the same object for the colour of a value.
+the same object for the colour of a value. It stands in a panel or over a
+corner of a view, and gives itself as an image for paper (0.2.13, spec 025;
+OGR Slip2D's, v0.1.625).
 
 **StatusIndicators** — the clickable SNAP / GRID / ORTHO / OSNAP and
 DATA TIPS labels of the status bar, plus the coordinate read-out. The
@@ -22,13 +24,23 @@ Author: Samuel Sáez López
 """
 from __future__ import annotations
 
-from PySide6.QtCore import QRect, QRectF, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPen
+from PySide6.QtCore import QEvent, QRect, QRectF, Qt, Signal
+from PySide6.QtGui import (QColor, QFont, QImage, QLinearGradient, QPainter,
+                           QPen)
 from PySide6.QtWidgets import QLabel, QSizePolicy, QWidget
 
 from ogr_ui.i18n import tr
 from ogr_ui.numbers import format_number
 from ogr_ui.themes import theme_color
+
+#: Where a program may put the legend: in its panel, or over one of the
+#: ``CORNERS`` of a view (:meth:`ColourScaleLegend.stick_to`).
+PANEL = "panel"
+TOP_LEFT, TOP_RIGHT = "top_left", "top_right"
+BOTTOM_LEFT, BOTTOM_RIGHT = "bottom_left", "bottom_right"
+CORNERS = (TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT)
+#: Pixels from the edges of the view, and round the scale that is over one
+_AWAY, _PADDING = 8, 6
 
 
 class ColourScaleLegend(QWidget):
@@ -56,6 +68,10 @@ class ColourScaleLegend(QWidget):
         # exactly that reason.
         self._bands = None           # list of colours, low → high
         self._labels = None          # len(bands) + 1 boundary labels
+        # 0.2.13 (spec 025) -- over a view: which, which corner, how far
+        # from its edges, and whether what is behind is covered
+        self._view, self._corner, self._inset = None, None, (0, 0)
+        self._background = False
         self.setMinimumWidth(96)
         self.setMinimumHeight(180)
         self.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Expanding)
@@ -110,10 +126,107 @@ class ColourScaleLegend(QWidget):
         return format_number(v, self._decimals, scientific=self._scientific)
 
     # ------------------------------------------------------------------
+    # Over a corner of a view (0.2.13, spec 025)
+    # ------------------------------------------------------------------
+    def stick_to(self, view, corner: str, inset=(0, 0)) -> None:
+        """Stand over ``corner`` (one of ``CORNERS``) of ``view``, a scroll
+        area, whatever its size becomes. ``inset`` is what the view draws on
+        its left and bottom edges (rulers), in pixels, to be left clear. The
+        mouse goes through to the view. Changing view hides it, as any
+        change of parent: the program shows it."""
+        if corner not in CORNERS:
+            raise ValueError(f"unknown corner: {corner!r}")
+        if self._view is not view:
+            self.leave_view()
+            self._view = view
+            self.setParent(view)
+            self.setAttribute(Qt.WA_TransparentForMouseEvents, True)
+            view.viewport().installEventFilter(self)
+        self._corner, self._inset = corner, tuple(inset)
+        self._sit()
+        self.raise_()
+        self.update()
+
+    def leave_view(self) -> None:
+        """Back to being a widget its window puts in a layout, hidden and
+        with no parent."""
+        if self._view is None:
+            return
+        self._view.viewport().removeEventFilter(self)
+        self._view, self._corner, self._inset = None, None, (0, 0)
+        self.setAttribute(Qt.WA_TransparentForMouseEvents, False)
+        self.setParent(None)
+
+    def corner(self):
+        """The corner it stands over, or None in a panel."""
+        return self._corner
+
+    def set_background(self, on: bool) -> None:
+        """Cover what is behind it while it is over a view."""
+        self._background = bool(on)
+        self.update()
+
+    def has_background(self) -> bool:
+        return self._background
+
+    def eventFilter(self, watched, event) -> bool:  # noqa: N802
+        # the view still sends events while Python takes this object apart,
+        # and then it has no ``_view`` any more
+        if (getattr(self, "_view", None) is not None
+                and event.type() == QEvent.Resize):
+            self._sit()
+        return False
+
+    def _sit(self) -> None:
+        room = self._view.viewport().geometry()
+        left, below = self._inset
+        w = self.minimumWidth() + 2 * (_PADDING + 6)
+        h = max(self.minimumHeight(), min(300, (room.height() - below) // 2))
+        x = (room.left() + left + _AWAY
+             if self._corner in (TOP_LEFT, BOTTOM_LEFT)
+             else room.right() + 1 - w - _AWAY)
+        y = (room.top() + _AWAY if self._corner in (TOP_LEFT, TOP_RIGHT)
+             else room.bottom() + 1 - below - h - _AWAY)
+        # A view smaller than the legend shows its beginning: the title and
+        # the left of the bar say more than the last labels
+        x = max(room.left(), min(x, room.right() + 1 - w))
+        y = max(room.top(), min(y, room.bottom() + 1 - h))
+        self.setGeometry(x, y, w, h)
+
+    def paper_image(self, ratio: float) -> QImage:
+        """The legend as it stands, for paper: black text in any theme, on
+        white, or on nothing without a background. ``ratio`` is the pixels
+        of the image each one of the screen takes."""
+        image = QImage(max(1, round(self.width() * ratio)),
+                       max(1, round(self.height() * ratio)),
+                       QImage.Format_ARGB32_Premultiplied)
+        image.setDevicePixelRatio(ratio)
+        image.fill(Qt.GlobalColor.transparent)
+        p = QPainter(image)
+        self._paint(p, QColor("#000000"), QColor("#ffffff"))
+        p.end()
+        return image
+
+    # ------------------------------------------------------------------
     def paintEvent(self, _event) -> None:  # noqa: N802
         p = QPainter(self)
+        self._paint(p, self.palette().windowText().color(),
+                    self.palette().window().color())
+        p.end()
+
+    def _paint(self, p, ink, paper) -> None:
+        """The legend with ``p``: its texts in ``ink``, and ``paper`` behind
+        when it covers the view it is over."""
         p.setRenderHint(QPainter.Antialiasing, True)
         w, h = self.width(), self.height()
+        if self._view is not None:
+            if self._background:
+                p.setPen(QPen(QColor("#808080"), 1))
+                p.setBrush(paper)
+                p.drawRect(QRectF(0.5, 0.5, w - 1, h - 1))
+                p.setBrush(Qt.NoBrush)
+            p.translate(_PADDING, _PADDING)
+            w, h = w - 2 * _PADDING, h - 2 * _PADDING
 
         font = QFont(self.font())
         font.setPointSizeF(max(7.0, font.pointSizeF() - 1.0))
@@ -123,7 +236,7 @@ class ColourScaleLegend(QWidget):
         # v0.1.421 (D363) -- the title on as many lines as the width asks:
         # on one it was cut at 96 px («Factor de segu» of 153 px in Spanish)
         title_h = self.title_rect(w).height() + 4
-        p.setPen(QPen(self.palette().windowText().color()))
+        p.setPen(QPen(ink))
         p.drawText(QRectF(0, 0, w, title_h),
                    Qt.AlignLeft | Qt.AlignTop | Qt.TextWordWrap, self._title)
 
@@ -133,7 +246,6 @@ class ColourScaleLegend(QWidget):
         bar = QRectF(2, top, bar_w, max(bottom - top, 10))
 
         if self._colour_fn is None:
-            p.end()
             return
 
         n_bands = len(self._bands) if self._bands else 0
@@ -174,7 +286,7 @@ class ColourScaleLegend(QWidget):
         # they would overprint each other, so labels are thinned until
         # they fit — the reference legend does the same, labelling every
         # second band.
-        p.setPen(QPen(self.palette().windowText().color()))
+        p.setPen(QPen(ink))
         n_ticks = n_bands if n_bands else self._steps
         stride = 1
         while (n_ticks / stride) > max(bar.height() / (fm.height() + 2), 2):

@@ -14,14 +14,17 @@ más que para su runner de tests, que entra por el extra `[test]`.
 |---|---|---|---|---|
 | OGR FEM2D | `samuelsl27/OGR-FEM2D` | `v0.2.0` | 2026-11-28 (`7f44ad4`; antes, la `v0.1.3` desde el 2026-11-27, `41a6c5d`, y la `v0.1.0` desde el 2026-11-24, `c49831d`) | `python tests/_runner.py` |
 | OGR-CoreBlock | `samuelsl27/OGR-CoreBlock` | `v0.2.11`, en su extra `[gui]` | su `v0.1.30` (`8da6bcf`, 2026-12-25; antes, la `v0.2.8` desde su `v0.1.27`, `16b8097`; la `v0.2.7` desde su `v0.1.25`, `9729b63`; la `v0.2.6` desde su `v0.1.22`, `c242135`; la `v0.2.5` desde su `v0.1.19`, `18242e7`; la `v0.2.4` desde su `v0.1.15`, `5c4c8b2`; la `v0.2.3` desde su `v0.1.13`, `47dc172`; la `v0.2.2` desde su `v0.1.9`, `2a47814`, y la `v0.2.1` desde su `v0.1.1`, `76021c7`) | `python tests/_runner.py` |
+| OGR Slip2D | `samuelsl27/OGR-Slip2D` | `v0.2.12` | su `0.1.654` (`0bf3e634`, 2027-01-01) | `python tests/_runner.py --jobs 4` |
+| OGR Core3D | `samuelsl27/OGR-Core3D` | `v0.2.11`, en `gui/pyproject.toml` | su `v0.1.0` (`70c5852`) | `python tests/_runner.py` |
 
 - **La verdad es el `pyproject.toml` de cada programa**
   (`ogr-gui @ git+https://github.com/samuelsl27/OGR-GUI@vX.Y.Z`). Esta tabla la repite para que se
   vea quién se queda atrás, y se corrige aquí cuando un programa sube su fijación.
-- **OGR Slip2D y OGR Data** no lo usan: llevan sus propias copias de estas piezas (Slip2D, el
-  original; OGR Data, una copia a mano de los temas, de `tr()` y del patrón de operaciones en
-  `ogr_data/gui/`). Lo adoptan cuando sus sesiones lo decidan; nada de esto les obliga. Cuando uno
-  lo fije, entra en la tabla.
+- **OGR Slip2D** lo adopta por pasos (su spec 014), del 2027-01-01 en adelante. Lo que aún no ha cambiado sigue siendo su
+  original.
+- **OGR Data** no lo usa: lleva una copia a mano de los temas, de `tr()` y del patrón de operaciones en
+  `ogr_data/gui/`. Lo adopta cuando su sesión lo decida; nada de esto le obliga. Cuando lo fije, entra en la tabla.
+- **OGR Core3D** es de los programas 3D, que lo reciben con su etiqueta: por eso OGR Slip3D no lleva fila.
 - **OGR-CoreBlock** fija `ogr-gui` en su extra `[gui]` (los widgets de `ogr_coreblock.ui`), y
   **es el único de los programas de bloques que la fija**: OGR SupraBlock y OGR InfraBlock la
   reciben con la etiqueta de OGR-CoreBlock que fijan (decisión de la propietaria del 2026-12-06).
@@ -93,6 +96,10 @@ Matplotlib), con `ogr_ui` en lugar de `ogr_gui`.
 | Spec 020: un campo constante, de un color, y solo los modos que se dibujan | Todos los que dibujan contornos; lo avisa OGR Slip2D (D570 y D572) | Hecha en la 0.2.12; compatible. OGR-CoreBlock sube su `[gui]`; OGR SupraBlock y OGR InfraBlock declaran en su `ContourField` los modos que la vista 3D no dibuja (`docs/changelog/CHANGELOG_v0.2.12.md`, §4). OGR FEM2D ajusta su rango por su cuenta y tiene que mirarlo |
 | Spec 021: el motivo de una entrada en gris se lee entero | Todos los que llaman a `disabled_reasons.install`; lo avisa OGR Slip2D (D519) | Hecha en la 0.2.12; compatible, **se nota al dejar el ratón sobre una entrada en gris**. Nada que cambiar en ningún programa |
 | Spec 022: una tabla de números aceptada sin tocarla no cambia ninguno | OGR FEM2D, OGR-CoreBlock, OGR SupraBlock y OGR InfraBlock, que pierden cifras en alguna tabla; lo avisa OGR Slip2D (D559) | Hecha en la 0.2.12; compatible. Cada programa llena esas tablas con `number_cell` y las lee con `cell_number` (`docs/changelog/CHANGELOG_v0.2.12.md`, §2 y §4). OGR FEM2D fija la `v0.2.0` y antes tiene que subir |
+| Spec 024: un rango de un clic que no aplica, en gris con su motivo | OGR Slip2D, que la pide (paso 4 de su spec 014) | Hecha en la 0.2.13; compatible. Slip2D la usa al adoptar los contornos |
+| Spec 025: la leyenda sobre una esquina de la vista, y en papel | OGR Slip2D, que la pide (paso 5); OGR InfraBlock, si quiere dejar la suya | Hecha en la 0.2.13; compatible |
+| Spec 026: un punto señalado en una gráfica, y un valor por nombre | OGR Slip2D, que la pide (paso 5) | Hecha en la 0.2.13; compatible |
+| Spec 003, cambio del 2027-01-02: las comillas de cuatro mensajes del núcleo | OGR Slip2D, que lo pide; todos los que enseñan los avisos de importar propiedades | Hecho en la 0.2.13; compatible. Slip2D quita de su diccionario las cuatro |
 
 ## Pendiente de OGR Slip2D, para cuando lo adopte
 
@@ -163,10 +170,8 @@ escribirlos al adoptarlo. Se anotan al recibirlos; se tachan cuando Slip2D fije 
   - **`clear_layout`** (0.1.614, D523; `50faf682`): vacía un *layout* escondiendo cada widget antes de borrarlo. Mirados los
     `deleteLater` de OGR FEM2D, OGR-CoreBlock, OGR SupraBlock y OGR InfraBlock, no se ha visto ninguno que rehaga editores antes de enseñar el
     diálogo. Si uno lo necesita, entra.
-  - **La leyenda en una esquina** (0.1.625, su spec 012, RF-12; `b7fb77e1`): `stick_to(view, corner, inset)` y `leave_view()`.
-    Hoy solo OGR InfraBlock coloca una sobre su vista, con código suyo, y nadie lo pide.
-  - **Gráficas** (0.1.625, su spec 012, RF-7 a RF-9; `1a5be460`): el `mark` de `show_xy_chart` y `show_value_chart`. Ningún
-    programa llama hoy a `show_xy_chart`: OGR FEM2D tiene sus gráficas y de aquí usa `keep_chart`.
+  - ~~**La leyenda en una esquina** (0.1.625, su spec 012, RF-12; `b7fb77e1`)~~: entró en la 0.2.13 (spec 025), al pedirla Slip2D.
+  - ~~**Gráficas** (0.1.625, su spec 012, RF-7 a RF-9; `1a5be460`)~~: entraron en la 0.2.13 (spec 026), al pedirlas Slip2D.
   - **Los datos de usuario del agua** (0.1.650 y 0.1.651, D573; `f17e79a0` y `dae5e160`): `user_field`, `USER_FIELD` y
     `UserFieldError`, de Slip2D. Evalúan con `eval` lo que el usuario teclea en la sesión: si algún día se traen, **no pueden
     leer una expresión de un archivo** sin cambiar antes el evaluador, porque quitar las funciones incorporadas no lo hace
