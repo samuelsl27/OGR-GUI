@@ -58,4 +58,31 @@ Nada es obligatorio al subir.
 
 ## 5. Tests
 
-Se completa antes de etiquetar: las suites de los programas están corriendo.
+OGR-GUI, Windows, Python 3.14: la suite entera sin filtrar, con `--jobs 4`, 943 de 943, sin fugas. 29 son nuevos.
+
+Los programas, enteros, desde una copia de cada uno y con este árbol por delante en el `PYTHONPATH`:
+
+| Programa | Pasan | Fallan | Omitidos |
+|---|---|---|---|
+| OGR Slip2D, 0.1.655 (`501f9a3a`) | 8864 | 2 | 4 |
+| OGR FEM2D, `15565c1` | 3337 | 4 | 0 |
+| OGR Core3D, `03d0e06` | 633 | 0 | 0 |
+| OGR-CoreBlock, `815a501` | 1381 | 13 | 19 |
+| OGR SupraBlock, `d099b5f` | 1910 | 5 | 24 |
+| OGR InfraBlock, `61120fd` | 1611 | 9 | 5 |
+
+Los fallos:
+
+- **OGR Slip2D, dos**, de esta versión y esperados: comprueban que su español de los cuatro mensajes es distinto del de `ogr_ui`, y ya es
+  el mismo. Se arreglan quitándolos de su diccionario (§4).
+- **OGR FEM2D, cuatro**, de versiones anteriores: fija la `v0.2.0`. Uno comprueba la versión instalada; los otros tres fallan igual con la
+  0.2.12, y los tiene que adaptar cuando suba: `test_what_is_refused` (`1.5 2.5` ya vale en la entrada X,Y),
+  `test_typed_it_is_kept_and_seen` y `test_every_text_has_its_spanish`.
+- **OGR-CoreBlock, uno**: la versión de su código no es la instalada en su entorno.
+- **OGR InfraBlock, dos**: pasan al repetirlos solos; uno se quedó sin memoria.
+- **Los otros 24 son tests de tiempo.** Repetidos uno a uno con la 0.2.11 y con esta, varias veces los que salieron distintos, ninguno
+  falla solo con esta.
+
+Con todas las suites a la vez, el PC se quedó sin memoria y se cortó un trozo de dos de ellas: uno de los ocho de OGR Slip2D y uno de los
+diez de OGR FEM2D. Los dos se repitieron enteros, y la tabla los cuenta así. También se repitió, y pasa, el test de OGR FEM2D que cuenta
+los procesos de un grupo que se rompe.

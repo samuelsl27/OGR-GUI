@@ -71,7 +71,7 @@ Ninguna.
 
 ## Validación
 
-2027-01-02, en la rama `dev/024-026-slip2d-pasos-4-y-5`. Suite entera sin filtrar, con `--jobs 8`: 943 de 943, sin fugas. Los
+2027-01-02, en la rama `dev/024-026-slip2d-pasos-4-y-5`. Suite entera sin filtrar, con `--jobs 4`: 943 de 943, sin fugas. Los
 tests son de `tests/test_value_chart_v0213.py`.
 
 | RF | Test que lo cubre | Resultado |
